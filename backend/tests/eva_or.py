@@ -394,7 +394,7 @@ def evaluar_corpus():
     # EXPORTAR CSV
     # ============================================================
 
-    output_path = Path(__file__).parent / "evaluacion_resultados_flax.csv"
+    output_path = Path(__file__).parent / "test_DeepESP.csv"
     campos = [
         "N",
         "Estructura",
@@ -418,7 +418,7 @@ def evaluar_corpus():
 
     print(f"\nResultados exportados a: {output_path}")
     print(
-        "Abre evaluacion_resultados_flax.csv para revisar el detalle oración por oración."
+        "Abre test_DeepESP.csv para revisar el detalle oración por oración."
     )
 
 
