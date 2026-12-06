@@ -190,8 +190,8 @@ CORPUS = [
 # ============================================================
 
 
-def analizar_oracion(texto):
-    analizador = Analizador()
+# Recibe el analizador ya creado para no recargar spaCy (es_core_news_lg) en cada oración.
+def analizar_oracion(analizador, texto):
     return analizador.analizar_oracion(texto)
 
 
@@ -252,6 +252,8 @@ def evaluar_corpus():
     Corre las 56 oraciones del corpus, registra evidencia por capas
     y exporta los resultados a evaluacion_resultados.csv
     """
+    # Se carga spaCy una sola vez en memoria (evita agotar la RAM en las 56 iteraciones).
+    analizador = Analizador()
     evaluador = EvaluadorNaturalidad(mostrar_logs=False)
     resultados = []
 
@@ -261,7 +263,7 @@ def evaluar_corpus():
 
     for i, (estructura, gold, entrada) in enumerate(CORPUS, 1):
         # --- Capa 1: etiquetado ---
-        tokens = analizar_oracion(entrada)
+        tokens = analizar_oracion(analizador, entrada)
         pos_tags = [(t.texto, t.pos) for t in tokens]
 
         # --- Capa 2: construcción de chunks ---
