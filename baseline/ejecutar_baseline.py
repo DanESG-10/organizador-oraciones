@@ -18,7 +18,7 @@ import urllib.request
 BASE_DIR = Path(__file__).resolve().parent
 REPO_ROOT = BASE_DIR.parent
 DEFAULT_ENTRADAS = BASE_DIR / "entradas.json"
-DEFAULT_REQUIREMENTS = REPO_ROOT / "analizador_oraciones" / "requirements.txt"
+DEFAULT_REQUIREMENTS = REPO_ROOT / "backend" / "requirements.txt"
 RUTAS_ESTATICAS = ["/", "/js/api.js", "/css/styles.css"]
 
 
