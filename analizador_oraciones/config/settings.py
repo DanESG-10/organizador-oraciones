@@ -82,7 +82,7 @@ class Settings:
         "cuarto": {"pos": "NOUN", "gen": "Masc", "num": "Sing"},
         "horno": {"pos": "NOUN", "gen": "Masc", "num": "Sing"},
         "armario": {"pos": "NOUN", "gen": "Masc", "num": "Sing"},
-        "agua": {"pos": "NOUN", "gen": "Masc", "num": "Sing"},
+        "agua": {"pos": "NOUN", "gen": "Masc", "num": "Sing"},  #por conveción
         "médico": {"pos": "NOUN", "gen": "Masc", "num": "Sing"},
         "paciente": {"pos": "NOUN", "gen": "Masc", "num": "Sing"},
         "anciano": {"pos": "NOUN", "gen": "Masc", "num": "Sing"},
