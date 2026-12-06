@@ -8,8 +8,29 @@ from core.servicios.validar_concor import ValidarConcordancia
 
 
 class ConstructorDeChunks:
+    """
+    Fachada sin estado mutable compartido: puede vivir en app.state y usarse
+    desde varios hilos a la vez sin mezclar datos entre oraciones.
+    """
+
     def __init__(self):
+        # ValidarConcordancia no guarda atributos; es seguro compartirlo.
         self.validador = ValidarConcordancia()
+
+    def generar_chunks(self, tokens: List[Token]) -> Chunks:
+        # Cambio Fase 4: cada oración estrena su propio _ConstructorPorOracion
+        # para que indices_usados y total_dets no se pisen entre peticiones simultáneas.
+        return _ConstructorPorOracion(self.validador).generar_chunks(tokens)
+
+
+class _ConstructorPorOracion:
+    """Ejecuta el armado de chunks de UNA sola oración con su propio estado."""
+
+    def __init__(self, validador: ValidarConcordancia):
+        self.validador = validador
+        # Antes vivían en ConstructorDeChunks (compartidos); ahora son locales a esta oración:
+        self.indices_usados: set[int] = set()
+        self.total_dets: int = 0
 
     def generar_chunks(self, tokens: List[Token]) -> Chunks:
         """
@@ -17,7 +38,6 @@ class ConstructorDeChunks:
         el contenedor de chunks
         """
         chunks = Chunks()
-        self.indices_usados = set()
 
         # ORDEN DE PROCESAMIENTO
         self._agregar_verbo(chunks, tokens)
