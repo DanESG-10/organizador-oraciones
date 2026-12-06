@@ -68,7 +68,7 @@ app.add_middleware(
 
 # Servir archivos estáticos
 # El mount va DESPUES de los endpoints para no interceptar / ni /corregir
-static_path = os.path.join(root_path, "static")
+static_path = root_path.parent / "frontend"
 
 
 @app.get("/")
