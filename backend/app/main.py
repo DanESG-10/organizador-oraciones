@@ -1,9 +1,10 @@
+from contextlib import asynccontextmanager
 import os
 import sys
 from pathlib import Path
 from typing import List, Optional
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -39,24 +40,26 @@ class CorreccionResponse(BaseModel):  # lo que responde la api
     tokens: List[TokenResponse]
 
 
-# ============ INICIALIZACIÓN GLOBAL (Carga única) ============
-print("🚀 Cargando modelos y servicios... (esto solo ocurre una vez)")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    print("🚀 Cargando modelos y servicios... (esto solo ocurre una vez)")
+    app.state.analizador = Analizador()  # Esto ya carga spaCy internamente
+    app.state.constructor_chunks = ConstructorDeChunks()
+    app.state.generador = GeneradorOraciones()
+    evaluador = EvaluadorNaturalidad(mostrar_logs=True)
 
-# Inicializamos los servicios
-analizador = Analizador()  # Esto ya carga spaCy internamente
-constructor_chunks = ConstructorDeChunks()
-generador = GeneradorOraciones()
-evaluador = EvaluadorNaturalidad(mostrar_logs=True)
+    # FORZAMOS LA CARGA DE GPT-2 AHORA MISMO
+    print("🔄 Forzando carga de GPT-2 en memoria...")
+    evaluador._cargar_modelo_si_es_necesario()  # <--- Llamada explícita para cargar GPT-2
+    app.state.evaluador = evaluador
+    print("✅ GPT-2 cargado y listo en memoria")
 
-# FORZAMOS LA CARGA DE GPT-2 AHORA MISMO
-print("🔄 Forzando carga de GPT-2 en memoria...")
-evaluador._cargar_modelo_si_es_necesario()  # <--- Llamada explícita para cargar GPT-2
-print("✅ GPT-2 cargado y listo en memoria")
+    print("✅ Todo listo. Servidor esperando peticiones.")
+    yield
 
-print("✅ Todo listo. Servidor esperando peticiones.")
 
 # ============ CONFIGURACIÓN FASTAPI ============
-app = FastAPI(title="Corrector Gramatical")
+app = FastAPI(title="Corrector Gramatical", lifespan=lifespan)
 
 cors_origins = [
     o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()
@@ -82,18 +85,19 @@ async def read_index():
 
 # ============ ENDPOINT ============
 @app.post("/corregir", response_model=CorreccionResponse)
-async def corregir(request: CorreccionRequest):
+async def corregir(request: CorreccionRequest, http_request: Request):
+    state = http_request.app.state
     # Procesar la oración
-    tokens_obj = analizador.analizar_oracion(request.texto)
+    tokens_obj = state.analizador.analizar_oracion(request.texto)
 
-    chunks = constructor_chunks.generar_chunks(tokens_obj)
-    frases = generador.generar_frases(chunks)
+    chunks = state.constructor_chunks.generar_chunks(tokens_obj)
+    frases = state.generador.generar_frases(chunks)
 
     texto_corregido = request.texto
     if len(frases) > 0:
         if len(frases) > 1:
             # GPT-2 ya está en memoria
-            mejor = evaluador.elegir_mejor_frase(frases, chunks)
+            mejor = state.evaluador.elegir_mejor_frase(frases, chunks)
             texto_corregido = mejor.texto if mejor else frases[0].texto
         else:
             texto_corregido = frases[0].texto
