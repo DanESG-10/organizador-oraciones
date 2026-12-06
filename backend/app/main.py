@@ -74,7 +74,7 @@ if cors_origins:
     )
 
 # Servir archivos estáticos
-# El mount va DESPUES de los endpoints para no interceptar / ni /corregir
+# El mount va DESPUES de los endpoints para no interceptar / ni /api/corregir
 static_path = root_path.parent / "frontend"
 
 
@@ -85,7 +85,6 @@ async def read_index():
 
 # ============ ENDPOINT ============
 @app.post("/api/corregir", response_model=CorreccionResponse)
-@app.post("/corregir", response_model=CorreccionResponse)
 async def corregir(request: CorreccionRequest, http_request: Request):
     state = http_request.app.state
     # Procesar la oración
