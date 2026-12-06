@@ -130,7 +130,7 @@ CORPUS = [
     ),
     (
         "GERUNDIO",
-        "Los niños están trepando el arbol",
+        "Los niños están trepando el árbol",
         "árbol el trepando están niños los",
     ),
     (
