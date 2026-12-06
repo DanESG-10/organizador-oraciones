@@ -1,0 +1,201 @@
+{
+  "procedencia": {
+    "git_commit": "48355068a9b5740bacdf6cf78b3a7027296eb8a1",
+    "python_version": "3.14.10",
+    "platform": "Linux-7.3.6-200.fc44.x86_64-x86_64-with-glibc2.43",
+    "dependencias": {
+      "fastapi": "0.141.1",
+      "uvicorn": "0.53.0",
+      "pydantic": "2.13.5",
+      "spacy": "3.8.16",
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "es_core_news_lg": "3.8.0"
+    },
+    "entradas_sha256": "21cb5d1fb91a6e63ef5d65428db95cbe1d7d034986a9f30c431a82cc80d96180",
+    "fecha": "2026-12-06T05:23:59.634076+00:00",
+    "url_usada": "http://127.0.0.1:8000"
+  },
+  "estaticos": [
+    {
+      "ruta": "/",
+      "http_status": 200,
+      "ok_200": true
+    },
+    {
+      "ruta": "/js/api.js",
+      "http_status": 200,
+      "ok_200": true
+    },
+    {
+      "ruta": "/css/styles.css",
+      "http_status": 200,
+      "ok_200": true
+    }
+  ],
+  "resultados": [
+    {
+      "id": 1,
+      "entrada": "manzana una niño el come",
+      "http_status": 200,
+      "es_json": true,
+      "texto_corregido": "el niño come una manzana",
+      "opciones": [
+        "una manzana come el niño",
+        "el niño come una manzana"
+      ]
+    },
+    {
+      "id": 2,
+      "entrada": "ganó rojo el carrera la coche",
+      "http_status": 200,
+      "es_json": true,
+      "texto_corregido": "el coche rojo ganó la carrera",
+      "opciones": [
+        "el coche rojo ganó la carrera",
+        "la carrera ganó el coche rojo"
+      ]
+    },
+    {
+      "id": 3,
+      "entrada": "preciosa una mujer baila canción la",
+      "http_status": 200,
+      "es_json": true,
+      "texto_corregido": "una mujer preciosa baila la canción",
+      "opciones": [
+        "una mujer preciosa baila la canción",
+        "la canción preciosa baila una mujer",
+        "una mujer baila la canción preciosa",
+        "la canción baila una mujer preciosa"
+      ]
+    },
+    {
+      "id": 4,
+      "entrada": "por Luciano escrita fue carta la",
+      "http_status": 200,
+      "es_json": true,
+      "texto_corregido": "la carta fue escrita por Luciano",
+      "opciones": [
+        "la carta fue escrita por Luciano"
+      ]
+    },
+    {
+      "id": 5,
+      "entrada": "Carlos de casa la es",
+      "http_status": 200,
+      "es_json": true,
+      "texto_corregido": "la casa es de Carlos",
+      "opciones": [
+        "la casa es de Carlos",
+        "Carlos es de la casa"
+      ]
+    },
+    {
+      "id": 6,
+      "entrada": "teléfono por hablando maneja conductor el",
+      "http_status": 200,
+      "es_json": true,
+      "texto_corregido": "el conductor maneja hablando por teléfono",
+      "opciones": [
+        "el teléfono maneja hablando por conductor",
+        "el conductor maneja hablando por teléfono"
+      ]
+    },
+    {
+      "id": 7,
+      "entrada": "perro mío no ese es",
+      "http_status": 200,
+      "es_json": true,
+      "texto_corregido": "mío no es ese perro",
+      "opciones": [
+        "ese perro no es mío",
+        "mío no es ese perro"
+      ]
+    },
+    {
+      "id": 8,
+      "entrada": "servicio el mejorar quiere empresa la",
+      "http_status": 200,
+      "es_json": true,
+      "texto_corregido": "la empresa quiere mejorar el servicio",
+      "opciones": [
+        "el servicio quiere mejorar la empresa",
+        "la empresa quiere mejorar el servicio"
+      ]
+    },
+    {
+      "id": 9,
+      "entrada": "libros los leen niños los",
+      "http_status": 200,
+      "es_json": true,
+      "texto_corregido": "los niños leen los libros",
+      "opciones": [
+        "los libros leen los niños",
+        "los niños leen los libros"
+      ]
+    },
+    {
+      "id": 10,
+      "entrada": "se cayó escaleras las de",
+      "http_status": 200,
+      "es_json": true,
+      "texto_corregido": "se cayó de las escaleras",
+      "opciones": [
+        "se cayó de las escaleras",
+        "las escaleras se cayó de"
+      ]
+    },
+    {
+      "id": 11,
+      "entrada": "ayudó Val con me tesis la",
+      "http_status": 200,
+      "es_json": true,
+      "texto_corregido": "Val me ayudó con la tesis",
+      "opciones": [
+        "la tesis me ayudó con Val",
+        "Val me ayudó con la tesis"
+      ]
+    },
+    {
+      "id": 12,
+      "entrada": "",
+      "http_status": 200,
+      "es_json": true,
+      "texto_corregido": "No se pudo construir oración (falta verbo)",
+      "opciones": [
+        "No se pudo construir oración (falta verbo)"
+      ]
+    },
+    {
+      "id": 13,
+      "entrada": "casa",
+      "http_status": 200,
+      "es_json": true,
+      "texto_corregido": "No se pudo construir oración (falta verbo)",
+      "opciones": [
+        "No se pudo construir oración (falta verbo)"
+      ]
+    },
+    {
+      "id": 14,
+      "entrada": "el perro la",
+      "http_status": 200,
+      "es_json": true,
+      "texto_corregido": "No se pudo construir oración (falta verbo)",
+      "opciones": [
+        "No se pudo construir oración (falta verbo)"
+      ]
+    },
+    {
+      "id": 15,
+      "entrada": "libro el a María di le",
+      "http_status": 200,
+      "es_json": true,
+      "texto_corregido": "el libro le a di",
+      "opciones": [
+        "el libro le a di",
+        "el di le a libro"
+      ]
+    }
+  ]
+}

@@ -120,9 +120,12 @@ def procesar_cuerpo_respuesta(codigo: int, cuerpo_bytes: bytes) -> dict:
     }
 
 
-def consultar_corregir(url_base: str, entrada: dict, timeout: float) -> dict:
-    """Envía POST /corregir con {"texto": ...} sin abortar ante errores."""
-    url = f"{url_base.rstrip('/')}/corregir"
+def consultar_corregir(
+    url_base: str, entrada: dict, timeout: float, endpoint: str = "/corregir"
+) -> dict:
+    """Envía POST al endpoint indicado con {"texto": ...} sin abortar ante errores."""
+    ruta_endpoint = "/" + endpoint.lstrip("/")
+    url = f"{url_base.rstrip('/')}{ruta_endpoint}"
     payload = json.dumps({"texto": entrada["texto"]}).encode("utf-8")
     req = urllib.request.Request(
         url,
@@ -176,12 +179,20 @@ def main() -> int:
         default=60.0,
         help="Timeout por petición en segundos (por defecto 60)",
     )
+    parser.add_argument(
+        "--endpoint",
+        default="/corregir",
+        help="Ruta del endpoint POST a consultar (por defecto /corregir)",
+    )
     args = parser.parse_args()
 
     entradas = json.loads(args.entradas.read_text(encoding="utf-8"))
     procedencia = recopilar_procedencia(args.url, args.entradas)
     estaticos = [verificar_estatico(args.url, ruta, args.timeout) for ruta in RUTAS_ESTATICAS]
-    resultados = [consultar_corregir(args.url, entrada, args.timeout) for entrada in entradas]
+    resultados = [
+        consultar_corregir(args.url, entrada, args.timeout, args.endpoint)
+        for entrada in entradas
+    ]
 
     documento = {
         "procedencia": procedencia,
