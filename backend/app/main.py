@@ -1,7 +1,8 @@
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, nullcontext
 import os
 import sys
 from pathlib import Path
+import threading
 from typing import List, Optional
 
 from fastapi import FastAPI, Request
@@ -43,6 +44,9 @@ class CorreccionResponse(BaseModel):  # lo que responde la api
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     print("🚀 Cargando modelos y servicios... (esto solo ocurre una vez)")
+    # Por defecto serializa el acceso a spaCy/GPT-2; USAR_LOCK_INFERENCIA=0 permite probar sin Lock.
+    usar_lock = os.getenv("USAR_LOCK_INFERENCIA", "1") != "0"
+    app.state.lock_inferencia = threading.Lock() if usar_lock else nullcontext()
     app.state.analizador = Analizador()  # Esto ya carga spaCy internamente
     app.state.constructor_chunks = ConstructorDeChunks()
     app.state.generador = GeneradorOraciones()
@@ -85,22 +89,23 @@ async def read_index():
 
 # ============ ENDPOINT ============
 @app.post("/api/corregir", response_model=CorreccionResponse)
-async def corregir(request: CorreccionRequest, http_request: Request):
+def corregir(request: CorreccionRequest, http_request: Request):
     state = http_request.app.state
-    # Procesar la oración
-    tokens_obj = state.analizador.analizar_oracion(request.texto)
+    with state.lock_inferencia:
+        # Procesar la oración
+        tokens_obj = state.analizador.analizar_oracion(request.texto)
 
-    chunks = state.constructor_chunks.generar_chunks(tokens_obj)
-    frases = state.generador.generar_frases(chunks)
+        chunks = state.constructor_chunks.generar_chunks(tokens_obj)
+        frases = state.generador.generar_frases(chunks)
 
-    texto_corregido = request.texto
-    if len(frases) > 0:
-        if len(frases) > 1:
-            # GPT-2 ya está en memoria
-            mejor = state.evaluador.elegir_mejor_frase(frases, chunks)
-            texto_corregido = mejor.texto if mejor else frases[0].texto
-        else:
-            texto_corregido = frases[0].texto
+        texto_corregido = request.texto
+        if len(frases) > 0:
+            if len(frases) > 1:
+                # GPT-2 ya está en memoria
+                mejor = state.evaluador.elegir_mejor_frase(frases, chunks)
+                texto_corregido = mejor.texto if mejor else frases[0].texto
+            else:
+                texto_corregido = frases[0].texto
 
     return CorreccionResponse(
         texto_original=request.texto,
