@@ -12,8 +12,8 @@ class Actantes:
     Representa una Actantes, eje:"los estudiantes"
     """
     texto: str
-    genero: Optional[str] = None
-    numero: Optional[str] = None
+    genero: str | None = None
+    numero: str | None = None
     es_propio: bool = False
 
     def to_token(self) -> Token:
@@ -50,13 +50,13 @@ class Chunks:
     adv: list[str] = field(default_factory=list)
     #nombres: List[str] = field(default_factory=list)
     pron_imp: list[str] = field(default_factory=list) # "se" no siempre es un pronomobre imp, pero no varía
-    verbo_num: Optional[str] = None
-    verbo_gen: Optional[str] = None
-    adv_negacion: Optional[str] = None
+    verbo_num: str | None = None
+    verbo_gen: str | None = None
+    adv_negacion: str | None = None
     combinaciones_ambiguas: list[dict] = field(default_factory=list)
     
-    def agregar_frase_nominal(self, texto: str, genero: Optional[str] = None, 
-                              numero: Optional[str] = None, es_propio: bool = False):
+    def agregar_frase_nominal(self, texto: str, genero: str | None = None, 
+                              numero: str | None = None, es_propio: bool = False):
         """Agrega una Actantes al chunk"""
         fn = Actantes(texto=texto, genero=genero, numero=numero, es_propio=es_propio)
         self.fn.append(fn)

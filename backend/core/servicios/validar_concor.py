@@ -57,8 +57,8 @@ class ValidarConcordancia:
 
     def _concordancia_parcial(
         self,
-        genero_ref: Optional[str],
-        numero_ref: Optional[str],
+        genero_ref: str | None,
+        numero_ref: str | None,
         nuevo_token: Token,
         permitir_plural: bool = False,
     ) -> bool:

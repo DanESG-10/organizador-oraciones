@@ -44,7 +44,7 @@ class EvaluadorNaturalidad:
     # PUNTO DE ENTRADA PRINCIPAL
     # -------------------------------------------------------------------------
  
-    def elegir_mejor_frase(self, frases: list[FraseGenerada], chunks: Chunks) -> Optional[FraseGenerada]:
+    def elegir_mejor_frase(self, frases: list[FraseGenerada], chunks: Chunks) -> FraseGenerada | None:
         """
         Elige la mejor frase. Si solo hay una, la devuelve sin cargar GPT-2.
         Si hay varias, GPT-2 puntúa y se aplican reglas sintácticas si hay PROPN/PRON.

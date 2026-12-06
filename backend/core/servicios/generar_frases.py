@@ -232,12 +232,12 @@ class GeneradorOraciones:
 
     def _construir_frase(
         self,
-        sujeto: Optional[str],
-        adv_negacion: Optional[str],
-        pron_imp: Optional[str],
+        sujeto: str | None,
+        adv_negacion: str | None,
+        pron_imp: str | None,
         verbo_completo: str,
-        objeto: Optional[str],
-        adj: Optional[str] = None,
+        objeto: str | None,
+        adj: str | None = None,
     ) -> str:
         """
         Construye la frase en el orden sintáctico correcto.

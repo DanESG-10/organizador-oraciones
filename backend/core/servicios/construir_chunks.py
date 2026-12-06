@@ -94,7 +94,7 @@ class _ConstructorPorOracion:
         if not chunks.tiene_verbo():
             self._buscar_sustantivo_verbal(chunks, tokens)
 
-    def _buscar_auxiliar(self, chunks: Chunks, tokens: list[Token]) -> Optional[int]:
+    def _buscar_auxiliar(self, chunks: Chunks, tokens: list[Token]) -> int | None:
         """
         Busca verbo auxiliar (AUX). -- Índice del AUX encontrado, o None
         """
@@ -227,7 +227,7 @@ class _ConstructorPorOracion:
     ## AMBIGUEDAD
     def _detectar_ambiguedad(
         self, tokens: list[Token]
-    ) -> tuple[bool, Optional[tuple], list[tuple], list[tuple]]:
+    ) -> tuple[bool, tuple | None, list[tuple], list[tuple]]:
         """
         Detecta si hay ambigüedad sintáctica.
         Ambigüedad: UN DET + DOS+ NOUNs compatibles
@@ -474,7 +474,7 @@ class _ConstructorPorOracion:
 
     def _buscar_adj_compatible(
         self, chunk_actual: list[Token], tokens: list[Token]
-    ) -> tuple[Optional[int], Optional[Token]]:
+    ) -> tuple[int | None, Token | None]:
         """
         Busca el primer ADJ compatible con el chunk actual.
 

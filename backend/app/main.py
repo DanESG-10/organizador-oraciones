@@ -30,8 +30,8 @@ class CorreccionRequest(BaseModel):  # lo que envía el usuario
 class TokenResponse(BaseModel):  # token serializado para el frontend
     texto: str
     pos: str
-    gen: Optional[str] = ""
-    num: Optional[str] = ""
+    gen: str | None = ""
+    num: str | None = ""
 
 
 class CorreccionResponse(BaseModel):  # lo que responde la api

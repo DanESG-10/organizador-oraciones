@@ -12,8 +12,8 @@ class FraseGenerada:
         es_ambigua: Si la oración proviene de un caso ambiguo
     """
     texto: str
-    puntaje_naturalidad: Optional[float] = None
-    tiempo_evaluacion: Optional[float] = None
+    puntaje_naturalidad: float | None = None
+    tiempo_evaluacion: float | None = None
     es_ambigua: bool = False
     
     def __post_init__(self):
@@ -56,8 +56,8 @@ class Resultados:
     """
     texto_original: str
     oraciones_generadas: list[FraseGenerada]
-    mejor_oracion: Optional[FraseGenerada] = None
-    chunks_info: Optional[dict] = None
+    mejor_oracion: FraseGenerada | None = None
+    chunks_info: dict | None = None
     
     def tiene_resultados(self) -> bool:
         """Verifica si se generaron oraciones"""
