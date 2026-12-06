@@ -53,7 +53,7 @@ async function mostrarYProcesar() {
     ocultarEstado(elEstadoMsg);
     mostrarError(
       elErrorMsg,
-      "No se pudo conectar. ¿Está corriendo localhost:8000?",
+      "No se pudo conectar con el servidor.",
     );
     elBtnEnviar.disabled = false;
     expandirInput(elInputWrap, elInput);

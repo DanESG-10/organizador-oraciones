@@ -4,7 +4,7 @@
 // Si cambia la URL o el protocolo, solo se toca este archivo.
 // =========================
 
-const API_URL = "http://localhost:8000/corregir";
+const API_URL = "/corregir";
 // para una app local — si tarda más, algo está mal y es mejor avisar.
 const TIMEOUT_MS = 31000;
 
@@ -33,7 +33,7 @@ async function consultarAPI(texto) {
     // Cualquier otro error (red caída, CORS, etc.) se reenvía tal cual.
     if (error.name === "AbortError") {
       throw new Error(
-        "La solicitud tardó demasiado. ¿Está corriendo localhost:8000?",
+        "La solicitud tardó demasiado en responder.",
       );
     }
     throw error; // deja que app.js o drag-mode.js lo muestren al usuario
