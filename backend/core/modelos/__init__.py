@@ -9,7 +9,7 @@ from core.modelos.enunciado import FraseGenerada, Resultados
 __all__ = [
     'Token',
     'Chunks',
-    'FraseNominal',
+    'Actantes',
     'FraseGenerada',
-    'ResultadoAnalisis'
+    'Resultados',
 ]
