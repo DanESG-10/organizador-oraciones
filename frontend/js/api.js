@@ -4,7 +4,7 @@
 // Si cambia la URL o el protocolo, solo se toca este archivo.
 // =========================
 
-const API_URL = "/corregir";
+const API_URL = "/api/corregir";
 // para una app local — si tarda más, algo está mal y es mejor avisar.
 const TIMEOUT_MS = 31000;
 
