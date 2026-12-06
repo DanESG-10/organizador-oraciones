@@ -1,5 +1,4 @@
 import spacy
-from typing import List
 from core.modelos.token_datos import Token
 from config.settings import settings
 

@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from typing import Optional
 
 """Aquí se representa todo lo que tiene que ver con un token"""
 

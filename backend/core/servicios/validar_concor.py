@@ -1,4 +1,3 @@
-from typing import List, Optional
 
 from core.modelos.token_datos import Token
 

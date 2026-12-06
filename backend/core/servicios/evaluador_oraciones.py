@@ -1,5 +1,4 @@
 import time
-from typing import List, Optional
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
 from core.modelos.enunciado import FraseGenerada

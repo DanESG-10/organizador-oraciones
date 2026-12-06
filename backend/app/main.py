@@ -3,7 +3,6 @@ import os
 import sys
 from pathlib import Path
 import threading
-from typing import List, Optional
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware

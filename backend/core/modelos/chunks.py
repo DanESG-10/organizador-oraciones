@@ -1,5 +1,4 @@
 from dataclasses import dataclass, field
-from typing import List, Optional
 from core.modelos.token_datos import Token
 from config.settings import settings
 

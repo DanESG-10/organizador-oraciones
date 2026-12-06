@@ -1,4 +1,3 @@
-from typing import List, Optional
 
 # from config import settings
 from core.modelos.chunks import Chunks
