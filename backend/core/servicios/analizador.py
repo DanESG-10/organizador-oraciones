@@ -48,7 +48,7 @@ class Analizador:
             )
         return token
     
-    def analizar_oracion(self, oracion: str) -> List[Token]:
+    def analizar_oracion(self, oracion: str) -> list[Token]:
         """
         Analiza una oración completa y retorna lista de tokens.
         
@@ -69,7 +69,7 @@ class Analizador:
         
         return tokens
     # esto lo podemos convertir a una tabla/lista
-    def analizar_oracion_dict(self, oracion: str) -> List[dict]:
+    def analizar_oracion_dict(self, oracion: str) -> list[dict]:
         """
         Retorna tokens como lista de diccionarios.
         oracion: Texto de la oración --- Lista de diccionarios

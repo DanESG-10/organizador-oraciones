@@ -37,8 +37,8 @@ class TokenResponse(BaseModel):  # token serializado para el frontend
 class CorreccionResponse(BaseModel):  # lo que responde la api
     texto_original: str
     texto_corregido: str
-    opciones: List[str]
-    tokens: List[TokenResponse]
+    opciones: list[str]
+    tokens: list[TokenResponse]
 
 
 @asynccontextmanager

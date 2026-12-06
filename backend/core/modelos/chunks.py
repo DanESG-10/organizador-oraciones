@@ -44,16 +44,16 @@ class Chunks:
         ...
         combinaciones_ambiguas: Lista de combinaciones posibles en casos ambiguos
     """
-    fn: List[Actantes] = field(default_factory=list)
-    verbo_pre: List[str] = field(default_factory=list)
-    adj: List[str] = field(default_factory=list)
-    adv: List[str] = field(default_factory=list)
+    fn: list[Actantes] = field(default_factory=list)
+    verbo_pre: list[str] = field(default_factory=list)
+    adj: list[str] = field(default_factory=list)
+    adv: list[str] = field(default_factory=list)
     #nombres: List[str] = field(default_factory=list)
-    pron_imp: List[str] = field(default_factory=list) # "se" no siempre es un pronomobre imp, pero no varía
+    pron_imp: list[str] = field(default_factory=list) # "se" no siempre es un pronomobre imp, pero no varía
     verbo_num: Optional[str] = None
     verbo_gen: Optional[str] = None
     adv_negacion: Optional[str] = None
-    combinaciones_ambiguas: List[dict] = field(default_factory=list)
+    combinaciones_ambiguas: list[dict] = field(default_factory=list)
     
     def agregar_frase_nominal(self, texto: str, genero: Optional[str] = None, 
                               numero: Optional[str] = None, es_propio: bool = False):

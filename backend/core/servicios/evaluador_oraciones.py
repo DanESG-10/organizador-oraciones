@@ -44,7 +44,7 @@ class EvaluadorNaturalidad:
     # PUNTO DE ENTRADA PRINCIPAL
     # -------------------------------------------------------------------------
  
-    def elegir_mejor_frase(self, frases: List[FraseGenerada], chunks: Chunks) -> Optional[FraseGenerada]:
+    def elegir_mejor_frase(self, frases: list[FraseGenerada], chunks: Chunks) -> Optional[FraseGenerada]:
         """
         Elige la mejor frase. Si solo hay una, la devuelve sin cargar GPT-2.
         Si hay varias, GPT-2 puntúa y se aplican reglas sintácticas si hay PROPN/PRON.
@@ -72,7 +72,7 @@ class EvaluadorNaturalidad:
     # PUNTUACIÓN GPT-2
     # -------------------------------------------------------------------------
  
-    def _puntuar_frases(self, frases: List[FraseGenerada]) -> None:
+    def _puntuar_frases(self, frases: list[FraseGenerada]) -> None:
         """
         Asigna puntaje de naturalidad GPT-2 a cada frase.
         """
@@ -113,7 +113,7 @@ class EvaluadorNaturalidad:
         """
         return any(fn.es_propio for fn in chunks.fn)
  
-    def _obtener_textos_propios(self, chunks: Chunks) -> List[str]:
+    def _obtener_textos_propios(self, chunks: Chunks) -> list[str]:
         """
         Retorna los textos de las FNs que son PROPN o PRON.
         """
@@ -123,7 +123,7 @@ class EvaluadorNaturalidad:
     # ORQUESTADOR DE REGLAS
     # -------------------------------------------------------------------------
  
-    def _aplicar_bonus_si_aplica_regla(self, frases: List[FraseGenerada], chunks: Chunks) -> None:
+    def _aplicar_bonus_si_aplica_regla(self, frases: list[FraseGenerada], chunks: Chunks) -> None:
         """
         Detecta qué regla aplica y suma bonus a la frase donde el PROPN/PRON
         está al final (posición de objeto/agente).
@@ -143,7 +143,7 @@ class EvaluadorNaturalidad:
     # REGLAS SINTÁCTICAS
     # -------------------------------------------------------------------------
  
-    def _regla_voz_pasiva(self, frases: List[FraseGenerada], chunks: Chunks) -> bool:
+    def _regla_voz_pasiva(self, frases: list[FraseGenerada], chunks: Chunks) -> bool:
         """
         Regla 1: AUX + participio + "por"
         Ejemplo: "el perro fue encontrado por José"
@@ -159,7 +159,7 @@ class EvaluadorNaturalidad:
         self._bonificar_frase_con_propio_al_final(frases, chunks, BONUS_VOZ_PASIVA)
         return True
 
-    def _regla_copulativa(self, frases: List[FraseGenerada], chunks: Chunks) -> bool:
+    def _regla_copulativa(self, frases: list[FraseGenerada], chunks: Chunks) -> bool:
         """
         Regla 2: Verbo copulativo ("es", "parece") + preposición "de"
         Ejemplo: "el libro es de Juan"
@@ -177,7 +177,7 @@ class EvaluadorNaturalidad:
         self._bonificar_frase_con_propio_al_final(frases, chunks, BONUS_COPULATIVA)
         return True
 
-    def _regla_pronombre_impersonal(self, frases: List[FraseGenerada], chunks: Chunks) -> bool:
+    def _regla_pronombre_impersonal(self, frases: list[FraseGenerada], chunks: Chunks) -> bool:
         """
         Regla 3: pron_imp + preposición "a"
         Ejemplo: "le di el libro a María"
@@ -196,7 +196,7 @@ class EvaluadorNaturalidad:
     # APLICACIÓN DEL BONUS
     # -------------------------------------------------------------------------
  
-    def _bonificar_frase_con_propio_al_final(self, frases: List[FraseGenerada], chunks: Chunks, bonus: float) -> None:
+    def _bonificar_frase_con_propio_al_final(self, frases: list[FraseGenerada], chunks: Chunks, bonus: float) -> None:
         """
         Suma el bonus al puntaje de la frase donde el PROPN/PRON
         aparece como última palabra (posición de objeto/agente).

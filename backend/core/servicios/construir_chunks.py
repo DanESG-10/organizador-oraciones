@@ -17,7 +17,7 @@ class ConstructorDeChunks:
         # ValidarConcordancia no guarda atributos; es seguro compartirlo.
         self.validador = ValidarConcordancia()
 
-    def generar_chunks(self, tokens: List[Token]) -> Chunks:
+    def generar_chunks(self, tokens: list[Token]) -> Chunks:
         # Cambio Fase 4: cada oración estrena su propio _ConstructorPorOracion
         # para que indices_usados y total_dets no se pisen entre peticiones simultáneas.
         return _ConstructorPorOracion(self.validador).generar_chunks(tokens)
@@ -32,7 +32,7 @@ class _ConstructorPorOracion:
         self.indices_usados: set[int] = set()
         self.total_dets: int = 0
 
-    def generar_chunks(self, tokens: List[Token]) -> Chunks:
+    def generar_chunks(self, tokens: list[Token]) -> Chunks:
         """
         se usan las funciones necesaria para llenar
         el contenedor de chunks
@@ -66,7 +66,7 @@ class _ConstructorPorOracion:
 
     # EMPEZAMOS CON EL VERBO
 
-    def _agregar_verbo(self, chunks: Chunks, tokens: List[Token]) -> None:
+    def _agregar_verbo(self, chunks: Chunks, tokens: list[Token]) -> None:
         """
         Orden de búsqueda:
         1. AUX + participio ("ha comido")
@@ -94,7 +94,7 @@ class _ConstructorPorOracion:
         if not chunks.tiene_verbo():
             self._buscar_sustantivo_verbal(chunks, tokens)
 
-    def _buscar_auxiliar(self, chunks: Chunks, tokens: List[Token]) -> Optional[int]:
+    def _buscar_auxiliar(self, chunks: Chunks, tokens: list[Token]) -> Optional[int]:
         """
         Busca verbo auxiliar (AUX). -- Índice del AUX encontrado, o None
         """
@@ -106,7 +106,7 @@ class _ConstructorPorOracion:
                 return i
         return None
 
-    def _buscar_participio(self, chunks: Chunks, tokens: List[Token]) -> None:
+    def _buscar_participio(self, chunks: Chunks, tokens: list[Token]) -> None:
         """
         Busca participio después de AUX. Primero busca como NOUN, luego como ADJ.
         """
@@ -138,7 +138,7 @@ class _ConstructorPorOracion:
                 self.indices_usados.add(i)
                 return
 
-    def _buscar_verbo_simple(self, chunks: Chunks, tokens: List[Token]) -> bool:
+    def _buscar_verbo_simple(self, chunks: Chunks, tokens: list[Token]) -> bool:
         """
         Busca verbo principal (VERB). True si encontró verbo, False si no
         """
@@ -158,7 +158,7 @@ class _ConstructorPorOracion:
 
         return False
 
-    def _buscar_sustantivo_verbal(self, chunks: Chunks, tokens: List[Token]) -> None:
+    def _buscar_sustantivo_verbal(self, chunks: Chunks, tokens: list[Token]) -> None:
         """
         Busca sustantivos que pueden funcionar como verbos.
         Ssi no hay verbo hasta ahora.
@@ -183,7 +183,7 @@ class _ConstructorPorOracion:
         return any(palabra.endswith(t) for t in settings.TERMINACIONES_PARTICIPIO)
 
     def _buscar_gerundio_o_infinitivo(
-        self, chunks: Chunks, tokens: List[Token]
+        self, chunks: Chunks, tokens: list[Token]
     ) -> bool:
         """
         Busca un verbo gerundio o infinitivo. Devuelve True si encontró uno.
@@ -206,7 +206,7 @@ class _ConstructorPorOracion:
         return False
 
     # PREPOSICIONES
-    def _agregar_preposiciones(self, chunks: Chunks, tokens: List[Token]) -> None:
+    def _agregar_preposiciones(self, chunks: Chunks, tokens: list[Token]) -> None:
         """
         Agrega preposiciones al chunk verbal.
         """
@@ -226,8 +226,8 @@ class _ConstructorPorOracion:
 
     ## AMBIGUEDAD
     def _detectar_ambiguedad(
-        self, tokens: List[Token]
-    ) -> Tuple[bool, Optional[Tuple], List[Tuple], List[Tuple]]:
+        self, tokens: list[Token]
+    ) -> tuple[bool, Optional[tuple], list[tuple], list[tuple]]:
         """
         Detecta si hay ambigüedad sintáctica.
         Ambigüedad: UN DET + DOS+ NOUNs compatibles
@@ -273,9 +273,9 @@ class _ConstructorPorOracion:
     def _procesar_ambiguedad(
         self,
         chunks: Chunks,
-        det_info: Tuple[int, Token],
-        nouns_compatibles: List[Tuple[int, Token]],
-        adjs_compatibles: List[Tuple[int, Token]],
+        det_info: tuple[int, Token],
+        nouns_compatibles: list[tuple[int, Token]],
+        adjs_compatibles: list[tuple[int, Token]],
     ) -> None:
         """
         Procesa casos ambiguos generando combinaciones posibles.
@@ -320,7 +320,7 @@ class _ConstructorPorOracion:
 
     # FRASES NOMINALES
 
-    def _agregar_frases_nominales(self, chunks: Chunks, tokens: List[Token]) -> None:
+    def _agregar_frases_nominales(self, chunks: Chunks, tokens: list[Token]) -> None:
         """
         Construye frases nominales DET + NOUN.
         Por cada DET busca el primer NOUN que concuerde.
@@ -382,7 +382,7 @@ class _ConstructorPorOracion:
                 break
 
     def _noun_puede_ser_plural(
-        self, noun: Token, tokens: List[Token], i_noun: int
+        self, noun: Token, tokens: list[Token], i_noun: int
     ) -> bool:
         """
         Determina si un NOUN que termina en -s pero tiene num=Sing
@@ -405,7 +405,7 @@ class _ConstructorPorOracion:
 
         return True
 
-    def _agregar_det_huerfano(self, chunks: Chunks, tokens: List[Token]) -> None:
+    def _agregar_det_huerfano(self, chunks: Chunks, tokens: list[Token]) -> None:
         """
         Si quedó algún DET sin emparejar, busca un ADJ compatible.
         Cubre casos donde spaCy clasifica un sustantivo como ADJ.
@@ -444,8 +444,8 @@ class _ConstructorPorOracion:
                 break
 
     def _extraer_determinantes(
-        self, tokens: List[Token]
-    ) -> Tuple[List[Tuple[int, Token]], int]:
+        self, tokens: list[Token]
+    ) -> tuple[list[tuple[int, Token]], int]:
         """
         Extrae y clasifica determinantes en definidos e indefinidos.
         Refactoriza: extraer_determinantes()
@@ -473,8 +473,8 @@ class _ConstructorPorOracion:
         return dets_ordenados, total_dets
 
     def _buscar_adj_compatible(
-        self, chunk_actual: List[Token], tokens: List[Token]
-    ) -> Tuple[Optional[int], Optional[Token]]:
+        self, chunk_actual: list[Token], tokens: list[Token]
+    ) -> tuple[Optional[int], Optional[Token]]:
         """
         Busca el primer ADJ compatible con el chunk actual.
 
@@ -492,7 +492,7 @@ class _ConstructorPorOracion:
 
     # OTROS ELEMENTOS
 
-    def _agregar_nouns_sin_articulos(self, chunks: Chunks, tokens: List[Token]) -> None:
+    def _agregar_nouns_sin_articulos(self, chunks: Chunks, tokens: list[Token]) -> None:
         """
         Agrega sustantivos sueltos (sin determinante).
         Refactoriza: agregar_nombres_sin_articulos() de orden.py (líneas 401-412)
@@ -507,7 +507,7 @@ class _ConstructorPorOracion:
                 )
                 self.indices_usados.add(i)
 
-    def _agregar_nombres_propios(self, chunks: Chunks, tokens: List[Token]) -> None:
+    def _agregar_nombres_propios(self, chunks: Chunks, tokens: list[Token]) -> None:
         """
         Agrega nombres propios y pronombres.
 
@@ -539,7 +539,7 @@ class _ConstructorPorOracion:
                 self.indices_usados.add(i)
 
     def _agregar_pronombres_impersonales(
-        self, chunks: Chunks, tokens: List[Token]
+        self, chunks: Chunks, tokens: list[Token]
     ) -> None:
         """
         Agrega pronombres impersonales.
@@ -575,7 +575,7 @@ class _ConstructorPorOracion:
             chunks.pron_imp.append(token.texto)
             self.indices_usados.add(i)
 
-    def _agregar_adjetivos(self, chunks: Chunks, tokens: List[Token]) -> None:
+    def _agregar_adjetivos(self, chunks: Chunks, tokens: list[Token]) -> None:
         """Coordina la lógica de adjetivos según el número de DETs en la oración.
         - 2 DETs → _adj_dos_dets (valida contra fn1 y fn2)
         - 1 DET  → _adj_un_det  (valida contra fn1, depende de PROPN)
@@ -586,7 +586,7 @@ class _ConstructorPorOracion:
         else:
             self._adj_un_det(chunks, tokens)
 
-    def _agregar_adverbios(self, chunks: Chunks, tokens: List[Token]) -> None:
+    def _agregar_adverbios(self, chunks: Chunks, tokens: list[Token]) -> None:
         """
         Agrega adverbios de negación.
 
@@ -604,7 +604,7 @@ class _ConstructorPorOracion:
                 self.indices_usados.add(i)
                 break
 
-    def _adj_dos_dets(self, chunks: Chunks, tokens: List[Token]) -> None:
+    def _adj_dos_dets(self, chunks: Chunks, tokens: list[Token]) -> None:
         """
         Cuando hay 2 DETs, busca ADJs y valida concordancia contra fn1 y fn2.
         - Concuerda con ambas  → 4 combinaciones ambiguas
@@ -654,7 +654,7 @@ class _ConstructorPorOracion:
 
             self.indices_usados.add(i)
 
-    def _adj_un_det(self, chunks: Chunks, tokens: List[Token]) -> None:
+    def _adj_un_det(self, chunks: Chunks, tokens: list[Token]) -> None:
         """
         Cuando hay 1 DET, busca ADJs y decide dónde colocarlos:
         - Si hay más de 1 actante (NOUN + PROPN/PRON) → adj se adjunta al NOUN que concuerde

@@ -18,7 +18,7 @@ class ValidarConcordancia:
 
     def validar_concordancia(
         self,
-        chunk_actual: List[Token],
+        chunk_actual: list[Token],
         nuevo_token: Token,
         permitir_plural: bool = False,
     ) -> bool:
@@ -109,7 +109,7 @@ class ValidarConcordancia:
         return True
 
     def validar_concordancia_dict(
-        self, chunk_actual: List[dict], nuevo_token: dict
+        self, chunk_actual: list[dict], nuevo_token: dict
     ) -> bool:
         """
         Versión compatible con diccionarios.

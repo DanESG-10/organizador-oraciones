@@ -15,7 +15,7 @@ class GeneradorOraciones:
     Sujeto + Negación + Pronombre + Verbo + Objeto + Adjetivo
     """
 
-    def generar_frases(self, chunks: Chunks) -> List[FraseGenerada]:
+    def generar_frases(self, chunks: Chunks) -> list[FraseGenerada]:
         """
         Decide si hay ambigüedad y llama al método correspondiente.
         """
@@ -28,7 +28,7 @@ class GeneradorOraciones:
 
     # GENERACIÓN DE FRASES NORMALES
 
-    def _generar_frases_normales(self, chunks: Chunks) -> List[FraseGenerada]:
+    def _generar_frases_normales(self, chunks: Chunks) -> list[FraseGenerada]:
         """
         Genera frases siguiendo reglas de concordancia y orden.
         chunks: Objeto Chunks
@@ -270,7 +270,7 @@ class GeneradorOraciones:
 
     # GENERACIÓN DE FRASES AMBIGUAS
 
-    def _generar_frases_ambiguas(self, chunks: Chunks) -> List[FraseGenerada]:
+    def _generar_frases_ambiguas(self, chunks: Chunks) -> list[FraseGenerada]:
         """
         Genera frases para casos ambiguos.
         Caso ambiguo: UN DET que concuerda con MÚLTIPLES NOUNs.
@@ -302,7 +302,7 @@ class GeneradorOraciones:
 
         return frases
 
-    def generar_frases_dict(self, chunks_dict: dict) -> List[str]:
+    def generar_frases_dict(self, chunks_dict: dict) -> list[str]:
         """
         Versión compatible con diccionarios (tu código original).
             chunks_dict: Diccionario de chunks con formato:
