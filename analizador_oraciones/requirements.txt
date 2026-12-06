@@ -1,0 +1,8 @@
+# Python 3.14
+fastapi==0.141.1
+uvicorn==0.53.0
+pydantic==2.13.5
+spacy==3.8.16
+torch==2.14.0
+transformers==5.17.0
+es_core_news_lg @ https://github.com/explosion/spacy-models/releases/download/es_core_news_lg-3.8.0/es_core_news_lg-3.8.0-py3-none-any.whl
