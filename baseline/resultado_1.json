@@ -1,19 +1,19 @@
 {
   "procedencia": {
-    "git_commit": "6895fafe589d8caaa655306c6904a27a14db12fa",
+    "git_commit": "5ec5b0d41e0cf1f4cddb8ffb59f99a7a9531da78",
     "python_version": "3.14.10",
     "platform": "Linux-7.3.6-200.fc44.x86_64-x86_64-with-glibc2.43",
     "dependencias": {
-      "fastapi": "no_instalado",
-      "uvicorn": "no_instalado",
-      "pydantic": "no_instalado",
-      "spacy": "no_instalado",
-      "torch": "no_instalado",
-      "transformers": "no_instalado",
-      "es_core_news_lg": "no_instalado"
+      "fastapi": "0.141.1",
+      "uvicorn": "0.53.0",
+      "pydantic": "2.13.5",
+      "spacy": "3.8.16",
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "es_core_news_lg": "3.8.0"
     },
     "entradas_sha256": "21cb5d1fb91a6e63ef5d65428db95cbe1d7d034986a9f30c431a82cc80d96180",
-    "fecha": "2026-12-06T03:45:58.865827+00:00",
+    "fecha": "2026-12-06T03:54:01.528567+00:00",
     "url_usada": "http://127.0.0.1:8000"
   },
   "estaticos": [
