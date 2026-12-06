@@ -186,8 +186,8 @@ CORPUS = [
 ]
 
 
-def analizar_oracion(texto):
-    analizador = Analizador()
+# Recibe el analizador ya creado para no recargar spaCy (es_core_news_lg) en cada oración.
+def analizar_oracion(analizador, texto):
     return analizador.analizar_oracion(texto)
 
 
@@ -202,6 +202,8 @@ def generar_frases(chunks):
 
 
 def evaluar_corpus():
+    # Se carga spaCy una sola vez en memoria (evita agotar la RAM en las 56 iteraciones).
+    analizador = Analizador()
     evaluador = EvaluadorNaturalidad(mostrar_logs=False)
     resultados_finales = []
     correctas_global = 0
@@ -212,7 +214,7 @@ def evaluar_corpus():
 
     for i, (estructura, gold, entrada) in enumerate(CORPUS, 1):
         # Proceso del sistema
-        tokens = analizar_oracion(entrada)
+        tokens = analizar_oracion(analizador, entrada)
         chunks = generar_chunks(tokens)
         candidatas = generar_frases(chunks)
         mejor = evaluador.elegir_mejor_frase(candidatas, chunks)
