@@ -84,6 +84,7 @@ async def read_index():
 
 
 # ============ ENDPOINT ============
+@app.post("/api/corregir", response_model=CorreccionResponse)
 @app.post("/corregir", response_model=CorreccionResponse)
 async def corregir(request: CorreccionRequest, http_request: Request):
     state = http_request.app.state
