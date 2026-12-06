@@ -58,13 +58,17 @@ print("✅ Todo listo. Servidor esperando peticiones.")
 # ============ CONFIGURACIÓN FASTAPI ============
 app = FastAPI(title="Corrector Gramatical")
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+cors_origins = [
+    o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()
+]
+if cors_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_origins,
+        allow_credentials=False,
+        allow_methods=["POST"],
+        allow_headers=["Content-Type"],
+    )
 
 # Servir archivos estáticos
 # El mount va DESPUES de los endpoints para no interceptar / ni /corregir
