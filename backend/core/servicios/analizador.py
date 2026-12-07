@@ -1,6 +1,7 @@
 import spacy
-from core.modelos.token_datos import Token
 from config.settings import settings
+
+from core.modelos.token_datos import Token
 
 # no puedes usar dataclass por eso el constructor
 

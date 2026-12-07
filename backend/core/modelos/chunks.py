@@ -1,6 +1,8 @@
 from dataclasses import dataclass, field
-from core.modelos.token_datos import Token
+
 from config.settings import settings
+
+from core.modelos.token_datos import Token
 
 """se crean las frases nominales
 apartir de las palabras o tokens

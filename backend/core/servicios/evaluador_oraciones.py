@@ -1,9 +1,11 @@
 import time
+
 import torch
-from transformers import AutoTokenizer, AutoModelForCausalLM
-from core.modelos.enunciado import FraseGenerada
 from config.settings import settings
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
 from core.modelos import Chunks
+from core.modelos.enunciado import FraseGenerada
 
 BONUS_VOZ_PASIVA = 1.0
 BONUS_COPULATIVA = 2.5
