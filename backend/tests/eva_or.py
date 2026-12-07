@@ -288,8 +288,16 @@ def evaluar_corpus():
             ]
             margen = (
                 round(
-                    max(c.puntaje_naturalidad for c in candidatas)
-                    - min(c.puntaje_naturalidad for c in candidatas),
+                    max(
+                        c.puntaje_naturalidad
+                        for c in candidatas
+                        if c.puntaje_naturalidad is not None
+                    )
+                    - min(
+                        c.puntaje_naturalidad
+                        for c in candidatas
+                        if c.puntaje_naturalidad is not None
+                    ),
                     4,
                 )
                 if puntajes
