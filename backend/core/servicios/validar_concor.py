@@ -1,4 +1,3 @@
-from typing import List, Optional
 
 from core.modelos.token_datos import Token
 
@@ -18,7 +17,7 @@ class ValidarConcordancia:
 
     def validar_concordancia(
         self,
-        chunk_actual: List[Token],
+        chunk_actual: list[Token],
         nuevo_token: Token,
         permitir_plural: bool = False,
     ) -> bool:
@@ -57,8 +56,8 @@ class ValidarConcordancia:
 
     def _concordancia_parcial(
         self,
-        genero_ref: Optional[str],
-        numero_ref: Optional[str],
+        genero_ref: str | None,
+        numero_ref: str | None,
         nuevo_token: Token,
         permitir_plural: bool = False,
     ) -> bool:
@@ -109,7 +108,7 @@ class ValidarConcordancia:
         return True
 
     def validar_concordancia_dict(
-        self, chunk_actual: List[dict], nuevo_token: dict
+        self, chunk_actual: list[dict], nuevo_token: dict
     ) -> bool:
         """
         Versión compatible con diccionarios.

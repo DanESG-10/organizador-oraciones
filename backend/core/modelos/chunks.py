@@ -1,7 +1,8 @@
 from dataclasses import dataclass, field
-from typing import List, Optional
-from core.modelos.token_datos import Token
+
 from config.settings import settings
+
+from core.modelos.token_datos import Token
 
 """se crean las frases nominales
 apartir de las palabras o tokens
@@ -12,8 +13,8 @@ class Actantes:
     Representa una Actantes, eje:"los estudiantes"
     """
     texto: str
-    genero: Optional[str] = None
-    numero: Optional[str] = None
+    genero: str | None = None
+    numero: str | None = None
     es_propio: bool = False
 
     def to_token(self) -> Token:
@@ -44,19 +45,19 @@ class Chunks:
         ...
         combinaciones_ambiguas: Lista de combinaciones posibles en casos ambiguos
     """
-    fn: List[Actantes] = field(default_factory=list)
-    verbo_pre: List[str] = field(default_factory=list)
-    adj: List[str] = field(default_factory=list)
-    adv: List[str] = field(default_factory=list)
+    fn: list[Actantes] = field(default_factory=list)
+    verbo_pre: list[str] = field(default_factory=list)
+    adj: list[str] = field(default_factory=list)
+    adv: list[str] = field(default_factory=list)
     #nombres: List[str] = field(default_factory=list)
-    pron_imp: List[str] = field(default_factory=list) # "se" no siempre es un pronomobre imp, pero no varía
-    verbo_num: Optional[str] = None
-    verbo_gen: Optional[str] = None
-    adv_negacion: Optional[str] = None
-    combinaciones_ambiguas: List[dict] = field(default_factory=list)
+    pron_imp: list[str] = field(default_factory=list) # "se" no siempre es un pronomobre imp, pero no varía
+    verbo_num: str | None = None
+    verbo_gen: str | None = None
+    adv_negacion: str | None = None
+    combinaciones_ambiguas: list[dict] = field(default_factory=list)
     
-    def agregar_frase_nominal(self, texto: str, genero: Optional[str] = None, 
-                              numero: Optional[str] = None, es_propio: bool = False):
+    def agregar_frase_nominal(self, texto: str, genero: str | None = None, 
+                              numero: str | None = None, es_propio: bool = False):
         """Agrega una Actantes al chunk"""
         fn = Actantes(texto=texto, genero=genero, numero=numero, es_propio=es_propio)
         self.fn.append(fn)

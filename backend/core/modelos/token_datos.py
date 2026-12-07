@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from typing import Optional
 
 """Aquí se representa todo lo que tiene que ver con un token"""
 
@@ -7,8 +6,8 @@ from typing import Optional
 class Token:
     texto: str
     pos: str  # categoria gramatical
-    gen: Optional[str] = None  # género
-    num: Optional[str] = None  # número
+    gen: str | None = None  # género
+    num: str | None = None  # número
 
     def __post_init__(self):
         """Validación básica después de inicialización"""

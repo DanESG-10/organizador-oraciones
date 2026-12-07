@@ -1,9 +1,8 @@
-from contextlib import asynccontextmanager, nullcontext
 import os
 import sys
-from pathlib import Path
 import threading
-from typing import List, Optional
+from contextlib import asynccontextmanager, nullcontext
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -30,15 +29,15 @@ class CorreccionRequest(BaseModel):  # lo que envía el usuario
 class TokenResponse(BaseModel):  # token serializado para el frontend
     texto: str
     pos: str
-    gen: Optional[str] = ""
-    num: Optional[str] = ""
+    gen: str | None = ""
+    num: str | None = ""
 
 
 class CorreccionResponse(BaseModel):  # lo que responde la api
     texto_original: str
     texto_corregido: str
-    opciones: List[str]
-    tokens: List[TokenResponse]
+    opciones: list[str]
+    tokens: list[TokenResponse]
 
 
 @asynccontextmanager
