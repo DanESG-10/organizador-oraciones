@@ -2,6 +2,8 @@
 Configuración centralizada del proyecto.
 """
 
+from typing import ClassVar
+
 #from typing import Set
 
 # import os
@@ -18,7 +20,7 @@ class Settings:
 
     # === PALABRAS ESPECIALES ===
     # Sustantivos que pueden funcionar como verbos
-    SUSTANTIVOS_VERBALES: set[str] = {
+    SUSTANTIVOS_VERBALES: ClassVar[set[str]] = {
         "baila", "copia", "manda", "eres", "guarda", "cura", "compra",
         "canto", "uso", "copio", "pelea", "bebe", "mira", "ama", "odia",
         "baja", "caza", "pesca", "cosecha", "siembra", "barniza", "borda",
@@ -31,10 +33,10 @@ class Settings:
     # terminaciones de infinitivo y gerundio
     terminaciones_no_personales = ("ar", "er", "ir", "ando", "iendo", "yendo")
 
-    ARTICULOS_DEFINIDOS: set[str] = {"el", "la", "los", "las"}
+    ARTICULOS_DEFINIDOS: ClassVar[set[str]] = {"el", "la", "los", "las"}
 
     # Preposiciones especiales
-    PREPOSICIONES_ESPECIALES: set[str] = {
+    PREPOSICIONES_ESPECIALES: ClassVar[set[str]] = {
         "a",
         "desde",
         "entre",
@@ -46,7 +48,7 @@ class Settings:
     }
 
     # Terminaciones de participios
-    TERMINACIONES_PARTICIPIO: list[str] = [
+    TERMINACIONES_PARTICIPIO: ClassVar[list[str]] = [
         "oto",
         "lto",
         "ado",
@@ -65,7 +67,7 @@ class Settings:
     ]
 
     # Correcciones de POS tags
-    CORRECCIONES_POS: dict = {
+    CORRECCIONES_POS: ClassVar[dict[str, dict[str, str]]] = {
         # Palabras que spaCy etiqueta mal
         "perro": {"pos": "NOUN", "gen": "Masc", "num": "Sing"},
         "carpintero": {"pos": "NOUN", "gen": "Masc", "num": "Sing"},
