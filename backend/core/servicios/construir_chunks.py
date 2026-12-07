@@ -250,9 +250,12 @@ class _ConstructorPorOracion:
         # Buscar NOUNs compatibles con este DET
         nouns_compatibles = []
         for i, token in enumerate(tokens):
-            if token.pos == "NOUN" and i not in self.indices_usados:
-                if self.validador.validar_concordancia([det], token):
-                    nouns_compatibles.append((i, token))
+            if (
+                token.pos == "NOUN"
+                and i not in self.indices_usados
+                and self.validador.validar_concordancia([det], token)
+            ):
+                nouns_compatibles.append((i, token))
 
         # Debe haber 2 o más NOUNs
         if len(nouns_compatibles) <= 1:
