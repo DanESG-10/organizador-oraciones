@@ -48,7 +48,8 @@ class _ConstructorPorOracion:
         # Detectar y manejar ambigüedad
         hay_amb, det_info, nouns, adjs = self._detectar_ambiguedad(tokens)
 
-        if hay_amb:
+        # _detectar_ambiguedad solo devuelve hay_amb=True junto a una tupla (i_det, det), nunca None.
+        if hay_amb and det_info is not None:
             self._procesar_ambiguedad(chunks, det_info, nouns, adjs)
         else:
             self._agregar_frases_nominales(chunks, tokens)
@@ -226,7 +227,9 @@ class _ConstructorPorOracion:
     ## AMBIGUEDAD
     def _detectar_ambiguedad(
         self, tokens: list[Token]
-    ) -> tuple[bool, tuple | None, list[tuple], list[tuple]]:
+    ) -> tuple[
+        bool, tuple[int, Token] | None, list[tuple[int, Token]], list[tuple[int, Token]]
+    ]:
         """
         Detecta si hay ambigüedad sintáctica.
         Ambigüedad: UN DET + DOS+ NOUNs compatibles

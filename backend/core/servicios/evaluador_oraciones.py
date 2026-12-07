@@ -66,7 +66,16 @@ class EvaluadorNaturalidad:
         if self._hay_nombre_propio(chunks):
             self._aplicar_bonus_si_aplica_regla(frases, chunks)
  
-        mejor_frase = max(frases, key=lambda f: f.puntaje_naturalidad)
+        # Los puntajes de GPT-2 son negativos (-loss); nunca usar `or 0.0` porque 0.0 superaría
+        # a cualquier puntaje real (y además 0.0 es falso en Python). -inf es menor que todo float.
+        mejor_frase = max(
+            frases,
+            key=lambda f: (
+                f.puntaje_naturalidad
+                if f.puntaje_naturalidad is not None
+                else float("-inf")
+            ),
+        )
         return mejor_frase
  
     # -------------------------------------------------------------------------
@@ -92,6 +101,10 @@ class EvaluadorNaturalidad:
         """
         tiempo_inicio = time.time()
         
+        # Garantizado por elegir_mejor_frase, que llama antes a _cargar_modelo_si_es_necesario().
+        assert self.tokenizador is not None and self.modelo is not None, (
+            "GPT-2 debe cargarse antes de medir naturalidad"
+        )
         entrada_tokenizada = self.tokenizador(texto, return_tensors="pt")
         
         with torch.no_grad():
@@ -209,6 +222,10 @@ class EvaluadorNaturalidad:
             ultima_palabra = palabras[-1] if palabras else ""
 
             if ultima_palabra in textos_propios:
+                # Garantizado por elegir_mejor_frase, que ejecuta _puntuar_frases() antes de aplicar reglas.
+                assert frase.puntaje_naturalidad is not None, (
+                    "La frase debe estar puntuada antes de aplicar bonus"
+                )
                 frase.puntaje_naturalidad += bonus
                 if self.mostrar_logs:
                     print(f"✅ Bonus ({bonus}) aplicado a: '{frase.texto}'")
