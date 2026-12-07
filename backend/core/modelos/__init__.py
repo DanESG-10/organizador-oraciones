@@ -7,9 +7,9 @@ from core.modelos.chunks import Chunks, Actantes
 from core.modelos.enunciado import FraseGenerada, Resultados
 
 __all__ = [
-    'Token',
-    'Chunks',
     'Actantes',
+    'Chunks',
     'FraseGenerada',
     'Resultados',
+    'Token',
 ]
