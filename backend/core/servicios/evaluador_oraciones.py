@@ -37,7 +37,7 @@ class EvaluadorNaturalidad:
             self.modelo.eval()
             
             if self.mostrar_logs:
-                print(f"✅ Modelo GPT-2 cargado en memoria correctamente.")
+                print("✅ Modelo GPT-2 cargado en memoria correctamente.")
  
     # -------------------------------------------------------------------------
     # PUNTO DE ENTRADA PRINCIPAL
