@@ -1,5 +1,3 @@
-import time
-
 import torch
 from config.settings import settings
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -87,20 +85,18 @@ class EvaluadorNaturalidad:
         Asigna puntaje de naturalidad GPT-2 a cada frase.
         """
         for frase in frases:
-            puntaje, _ = self._medir_naturalidad(frase.texto)
+            puntaje = self._medir_naturalidad(frase.texto)
             frase.puntaje_naturalidad = puntaje
  
             if self.mostrar_logs:
                 texto_corto = frase.texto[:50].ljust(50)
                 print(f"📝 '{texto_corto}' → Score: {puntaje:.4f}")
  
-    def _medir_naturalidad(self, texto: str) -> tuple[float, float]:
+    def _medir_naturalidad(self, texto: str) -> float:
         """
         Mide la naturalidad de un texto con GPT-2.
-        Retorna (puntaje, tiempo). Puntaje más alto = más natural.
+        Retorna el puntaje de naturalidad (más alto = más natural).
         """
-        tiempo_inicio = time.time()
-        
         # Garantizado por elegir_mejor_frase, que llama antes a _cargar_modelo_si_es_necesario().
         assert self.tokenizador is not None and self.modelo is not None, (
             "GPT-2 debe cargarse antes de medir naturalidad"
@@ -114,8 +110,7 @@ class EvaluadorNaturalidad:
             )
             puntaje_naturalidad = -resultados.loss.item()
         
-        tiempo_total = time.time() - tiempo_inicio
-        return puntaje_naturalidad, tiempo_total
+        return puntaje_naturalidad
  
     # -------------------------------------------------------------------------
     # DETECCIÓN DE PROPN/PRON

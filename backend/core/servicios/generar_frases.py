@@ -296,7 +296,7 @@ class GeneradorOraciones:
                 adj=None,
             )
 
-            frase_generada = FraseGenerada(texto=frase, es_ambigua=True)
+            frase_generada = FraseGenerada(texto=frase)
             frases.append(frase_generada)
 
         return frases
