@@ -162,10 +162,14 @@ class GeneradorOraciones:
             )
             frases.append(FraseGenerada(texto=frase))
 
-        # Caso: 4 hay un fn pero con impersonal(posible tácito)
-        elif len(otras_fn) == 1 and len(sujetos_posibles) == 0 and pron_imp:
+        # INVARIANTE 3: el orden del if/elif define la salida.
+        # CASO 4 emite (None, verbo, actante), luego (actante, verbo, None);
+        # CASO 5 emite el orden inverso. No invertir ni fusionar estas ramas.
+        # CASO 4: actante único con pronombre impersonal.
+        # adj es None aquí porque CASO 1B ya captura el actante único con adjetivo;
+        # no reordenar sin revisar esto.
+        elif len(otras_fn) == 1 and pron_imp:
             actante = otras_fn[0].texto
-            adj = chunks.adj[0] if chunks.adj else None
 
             frase = self._construir_frase(
                 sujeto=None,
@@ -173,7 +177,7 @@ class GeneradorOraciones:
                 pron_imp=pron_imp,
                 verbo_completo=verbo_completo,
                 objeto=actante,
-                adj=adj,
+                adj=None,
             )
             frases.append(FraseGenerada(texto=frase))
 
@@ -183,13 +187,12 @@ class GeneradorOraciones:
                 pron_imp=pron_imp,
                 verbo_completo=verbo_completo,
                 objeto=None,
-                adj=adj,
+                adj=None,
             )
             frases.append(FraseGenerada(texto=frase2))
 
-        # CASO 5:
-        # Genera 2 frases: fn como sujeto directo + fn como objeto (sujeto tácito)
-        elif len(otras_fn) == 1 and len(sujetos_posibles) == 0:
+        # CASO 5: actante único sin pronombre impersonal.
+        elif len(otras_fn) == 1:
             actante = otras_fn[0].texto
 
             # Frase 1: fn actúa como sujeto (sujeto + verbo, objeto implícito)
