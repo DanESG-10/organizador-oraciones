@@ -317,32 +317,16 @@ class _ConstructorPorOracion:
             if i_det in self.indices_usados:
                 continue
 
-            # Prioridad: gen+num primero, luego parciales, luego None/None
-            nouns_con_todo = [
-                (i, t)
-                for i, t in enumerate(tokens)
-                if t.pos == "NOUN"
-                and i not in self.indices_usados
-                and t.tiene_gen()
-                and t.tiene_num()
-            ]
-            nouns_parciales = [
-                (i, t)
-                for i, t in enumerate(tokens)
-                if t.pos == "NOUN"
-                and i not in self.indices_usados
-                and (t.tiene_gen() or t.tiene_num())
-                and not (t.tiene_gen() and t.tiene_num())
-            ]
-            nouns_sin_nada = [
-                (i, t)
-                for i, t in enumerate(tokens)
-                if t.pos == "NOUN"
-                and i not in self.indices_usados
-                and not t.tiene_gen()
-                and not t.tiene_num()
-            ]
-            nouns_ordenados = nouns_con_todo + nouns_parciales + nouns_sin_nada
+            # La ordenación estable conserva el orden original entre prioridades iguales.
+            nouns_ordenados = sorted(
+                [
+                    (i, t)
+                    for i, t in enumerate(tokens)
+                    if t.pos == "NOUN" and i not in self.indices_usados
+                ],
+                key=lambda par: par[1].tiene_gen() + par[1].tiene_num(),
+                reverse=True,
+            )
 
             for i_noun, noun in nouns_ordenados:
                 # Revisar si aplica permitir_plural
