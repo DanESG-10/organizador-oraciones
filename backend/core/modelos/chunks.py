@@ -27,15 +27,7 @@ class Actantes:
             gen=self.genero,
             num=self.numero
         )
-    
-    def to_dict(self) -> dict:
-        """Convierte a diccionario para compatibilidad"""
-        return {
-            "texto": self.texto,
-            "gen": self.genero if self.genero else "",
-            "num": self.numero if self.numero else ""
-        }
-    
+
 
 @dataclass
 class Chunks:
@@ -86,48 +78,6 @@ class Chunks:
                 return True
         
         return False
-    
-    def to_dict(self) -> dict:
-        """
-        Convierte a diccionario toda la info.
-        """
-        return {
-            "fn": [fn.to_dict() for fn in self.fn],
-            "verbo_pre": self.verbo_pre,
-            "ADJ": self.adj,
-            "ADV": self.adv,
-            #"Nombres": self.nombres,
-            "Pron_imp": self.pron_imp,
-            "Verbo_num": self.verbo_num if self.verbo_num else "",
-            "Verbo_gen": self.verbo_gen if self.verbo_gen else "",
-            "adv_negacion": self.adv_negacion,
-            "Combinaciones_ambiguas": self.combinaciones_ambiguas
-        }
-    
-    @classmethod
-    def from_dict(cls, data: dict) -> 'Chunks':
-        """Crea un Chunks desde un diccionario"""
-        chunks = cls()
-        
-        # Convertir fn
-        for fn_dict in data.get("fn", []):
-            chunks.fn.append(Actantes(
-                texto=fn_dict.get("texto", ""),
-                genero=fn_dict.get("gen") or None,
-                numero=fn_dict.get("num") or None
-            ))
-        
-        chunks.verbo_pre = data.get("verbo_pre", [])
-        chunks.adj = data.get("ADJ", [])
-        chunks.adv = data.get("ADV", [])
-        #chunks.nombres = data.get("Nombres", [])
-        chunks.pron_imp = data.get("Pron_imp", [])
-        chunks.verbo_num = data.get("Verbo_num") or None
-        chunks.verbo_gen = data.get("Verbo_gen") or None
-        chunks.adv_negacion = data.get("adv_negacion")
-        chunks.combinaciones_ambiguas = data.get("Combinaciones_ambiguas", [])
-        
-        return chunks
     
     def __str__(self) -> str:
         return f"Chunks(fn={len(self.fn)}, verbo_pre={len(self.verbo_pre)}, ADJ={len(self.adj)})"

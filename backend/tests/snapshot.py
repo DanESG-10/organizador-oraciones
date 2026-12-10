@@ -60,7 +60,7 @@ def capturar_snapshot() -> list[dict[str, Any]]:
         candidatas = generador.generar_frases(chunks)
 
         # Se leen los atributos directamente (sin usar *.to_dict()) porque:
-        # - Actantes.to_dict() omite `es_propio` y convierte None en "".
+        # - La serialización legacy de Actantes omitía `es_propio` y convertía None en "".
         # - La serialización legacy de Token convertía None en ""; los métodos *_dict
         #   restantes son código legacy.
         # - Se excluyen campos muertos del modelo (chunks.adv, es_ambigua, tiempo_evaluacion).

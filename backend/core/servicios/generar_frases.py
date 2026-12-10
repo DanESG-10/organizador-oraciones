@@ -300,18 +300,3 @@ class GeneradorOraciones:
             frases.append(frase_generada)
 
         return frases
-
-    def generar_frases_dict(self, chunks_dict: dict) -> list[str]:
-        """
-        Versión compatible con diccionarios (tu código original).
-            chunks_dict: Diccionario de chunks con formato:
-            Lista de strings (frases generadas)
-        """
-        # Convertir diccionario a Chunks
-        chunks = Chunks.from_dict(chunks_dict)
-
-        # Generar frases
-        frases = self.generar_frases(chunks)
-
-        # Convertir a lista de strings
-        return [frase.texto for frase in frases]
