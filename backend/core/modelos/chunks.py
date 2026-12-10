@@ -8,9 +8,9 @@ from core.modelos.token_datos import Token
 apartir de las palabras o tokens
 """
 @dataclass      #se usa para modelos, contenedores, ahora el __init__
-class Actantes:
+class Actante:
     """
-    Representa una Actantes, eje:"los estudiantes"
+    Representa un actante, eje: "los estudiantes".
     """
     texto: str
     genero: str | None = None
@@ -19,7 +19,7 @@ class Actantes:
 
     def to_token(self) -> Token:
         """
-        Convierte Actantes a Token para poder usar ValidarConcordancia.
+        Convierte el actante a Token para poder usar ValidarConcordancia.
         """
         return Token(
             texto=self.texto,
@@ -37,7 +37,7 @@ class Chunks:
         ...
         combinaciones_ambiguas: Lista de combinaciones posibles en casos ambiguos
     """
-    fn: list[Actantes] = field(default_factory=list)
+    fn: list[Actante] = field(default_factory=list)
     verbo_pre: list[str] = field(default_factory=list)
     adj: list[str] = field(default_factory=list)
     #nombres: List[str] = field(default_factory=list)
@@ -49,8 +49,8 @@ class Chunks:
     
     def agregar_frase_nominal(self, texto: str, genero: str | None = None, 
                               numero: str | None = None, es_propio: bool = False):
-        """Agrega una Actantes al chunk"""
-        fn = Actantes(texto=texto, genero=genero, numero=numero, es_propio=es_propio)
+        """Agrega un actante al chunk."""
+        fn = Actante(texto=texto, genero=genero, numero=numero, es_propio=es_propio)
         self.fn.append(fn)
     
     def agregar_verbo(self, verbo: str):
