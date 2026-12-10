@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+from typing import TypedDict
 
 from config.settings import settings
 
@@ -29,13 +30,20 @@ class Actante:
         )
 
 
+class CombinacionAmbigua(TypedDict):
+    """Estructura estática de una combinación ambigua, sin cambiar sus dicts."""
+
+    sujeto: str
+    objeto: str
+
+
 @dataclass
 class Chunks:
     """
     Contenedor de fragmentos y de palabras clasificadas por categoría
         fn: Lista de frases nominales
         ...
-        combinaciones_ambiguas: Lista de combinaciones posibles en casos ambiguos
+        combinaciones_ambiguas: Combinaciones con claves sujeto y objeto
     """
     fn: list[Actante] = field(default_factory=list)
     verbo_pre: list[str] = field(default_factory=list)
@@ -45,7 +53,7 @@ class Chunks:
     verbo_num: str | None = None
     verbo_gen: str | None = None
     adv_negacion: str | None = None
-    combinaciones_ambiguas: list[dict] = field(default_factory=list)
+    combinaciones_ambiguas: list[CombinacionAmbigua] = field(default_factory=list)
     
     def agregar_frase_nominal(self, texto: str, genero: str | None = None, 
                               numero: str | None = None, es_propio: bool = False):

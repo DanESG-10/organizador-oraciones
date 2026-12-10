@@ -1,7 +1,7 @@
 
 from config.settings import settings
 
-from core.modelos.chunks import Chunks
+from core.modelos.chunks import Chunks, CombinacionAmbigua
 from core.modelos.token_datos import Token
 from core.servicios.validar_concor import ValidarConcordancia
 
@@ -294,7 +294,7 @@ class _ConstructorPorOracion:
         (i_noun1, noun1), (i_noun2, noun2) = nouns_compatibles[0], nouns_compatibles[1]
         sus1, sus2 = noun1.texto, noun2.texto
 
-        combinaciones = []
+        combinaciones: list[CombinacionAmbigua] = []
 
         if not adjs_compatibles:
             # 2 COMBINACIONES SIN ADJ
