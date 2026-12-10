@@ -2,8 +2,9 @@ from dataclasses import dataclass
 
 """Aquí se representa todo lo que tiene que ver con un token"""
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class Token:
+    # Inmutable para evitar efectos secundarios entre etapas del análisis.
     texto: str
     pos: str  # categoria gramatical
     gen: str | None = None  # género
