@@ -101,7 +101,7 @@ class _ConstructorPorOracion:
         for i, token in enumerate(tokens):
             if token.pos == "AUX" and i not in self.indices_usados:
                 chunks.agregar_verbo(token.texto)
-                chunks.verbo_num = token.num if token.num else ""
+                chunks.verbo_num = token.num or None
                 self.indices_usados.add(i)
                 return i
         return None
@@ -116,7 +116,7 @@ class _ConstructorPorOracion:
                 continue
             if self._es_participio(token.texto) and token.pos == "VERB":
                 chunks.agregar_verbo(token.texto)
-                chunks.verbo_gen = token.gen if token.gen else ""
+                chunks.verbo_gen = token.gen or None
                 self.indices_usados.add(i)
                 return
         # Buscar NOUN
@@ -125,7 +125,7 @@ class _ConstructorPorOracion:
                 continue
             if self._es_participio(token.texto) and token.pos == "NOUN":
                 chunks.agregar_verbo(token.texto)
-                chunks.verbo_gen = token.gen if token.gen else ""
+                chunks.verbo_gen = token.gen or None
                 self.indices_usados.add(i)
                 return
         # Buscar participio como ADJ
@@ -134,7 +134,7 @@ class _ConstructorPorOracion:
                 continue
             if self._es_participio(token.texto) and token.pos == "ADJ":
                 chunks.agregar_verbo(token.texto)
-                chunks.verbo_gen = token.gen if token.gen else ""
+                chunks.verbo_gen = token.gen or None
                 self.indices_usados.add(i)
                 return
 
@@ -152,7 +152,7 @@ class _ConstructorPorOracion:
 
                 # Si pasa el filtro, es nuestro verbo conjugado
                 chunks.agregar_verbo(token.texto)
-                chunks.verbo_num = token.num if token.num else ""
+                chunks.verbo_num = token.num or None
                 self.indices_usados.add(i)
                 return True
 
