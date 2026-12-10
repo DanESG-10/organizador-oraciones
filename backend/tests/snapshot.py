@@ -61,7 +61,8 @@ def capturar_snapshot() -> list[dict[str, Any]]:
 
         # Se leen los atributos directamente (sin usar *.to_dict()) porque:
         # - Actantes.to_dict() omite `es_propio` y convierte None en "".
-        # - Token.to_dict() convierte None en "" y los métodos *_dict son código legacy.
+        # - La serialización legacy de Token convertía None en ""; los métodos *_dict
+        #   restantes son código legacy.
         # - Se excluyen campos muertos del modelo (chunks.adv, es_ambigua, tiempo_evaluacion).
         # - `verbo_num or None` y `verbo_gen or None` unifican "" y None, ya que
         #   ambos representan ausencia de rasgo morfológico en las comparaciones actuales.

@@ -68,12 +68,3 @@ class Analizador:
             tokens.append(token)
         
         return tokens
-    # esto lo podemos convertir a una tabla/lista
-    def analizar_oracion_dict(self, oracion: str) -> list[dict]:
-        """
-        Retorna tokens como lista de diccionarios.
-        oracion: Texto de la oración --- Lista de diccionarios
-        """
-        tokens = self.analizar_oracion(oracion)
-        return [token.to_dict() for token in tokens]
-    

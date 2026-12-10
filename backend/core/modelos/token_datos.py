@@ -42,28 +42,6 @@ class Token:
 
         return True
 
-    def crear_diccionario(self) -> dict:
-        """Convierte el token a diccionario"""
-        return {
-            "texto": self.texto,
-            "pos": self.pos,
-            "gen": self.gen if self.gen else "",
-            "num": self.num if self.num else ""
-        }
-
-    def to_dict(self) -> dict:
-        return self.crear_diccionario()
-
-    @classmethod
-    def para_diccionario(cls, data: dict) -> 'Token':
-        """Crea un Token desde un diccionario"""
-        return cls(
-            texto=data.get("texto", ""),
-            pos=data.get("pos", ""),
-            gen=data.get("gen") if data.get("gen") else None,
-            num=data.get("num") if data.get("num") else None
-        )
-
     def __str__(self) -> str:
         return f"{self.texto} ({self.pos})"
 

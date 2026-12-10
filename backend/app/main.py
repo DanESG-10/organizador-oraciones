@@ -111,7 +111,6 @@ def corregir(request: CorreccionRequest, http_request: Request):
         texto_corregido=texto_corregido,
         opciones=[f.texto for f in frases[:5]],
         # tokens: disponible cuando el frontend lo necesite.
-        # analizar_oracion_dict() sigue activo en el analizador,
         # solo se omite de la respuesta por ahora.
         tokens=[],
     )

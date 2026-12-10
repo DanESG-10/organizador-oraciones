@@ -106,14 +106,3 @@ class ValidarConcordancia:
                 return numero_ref == "Sing"
 
         return True
-
-    def validar_concordancia_dict(
-        self, chunk_actual: list[dict], nuevo_token: dict
-    ) -> bool:
-        """
-        Versión compatible con diccionarios.
-        """
-        tokens_chunk = [Token.para_diccionario(t) for t in chunk_actual]
-        token_nuevo = Token.para_diccionario(nuevo_token)
-
-        return self.validar_concordancia(tokens_chunk, token_nuevo)
