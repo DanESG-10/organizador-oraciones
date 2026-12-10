@@ -379,19 +379,36 @@ y es compatible con `Token(frozen=True)` (**SEGURO**).
 
 ### 6c) `coverage --branch` sobre el snapshot y ramas sin cubrir
 
-Comandos `./venv/bin/python -m coverage --version` y `ls baseline/*snapshot*`:
+Comandos `./venv/bin/coverage run --branch backend/tests/snapshot.py --generar` y `./venv/bin/coverage report -m`:
 
 ```text
-/home/danito-pc/Workspace/Python/Organizador/venv/bin/python: No module named coverage
-ls: no se puede acceder a 'baseline/*snapshot*': No existe el fichero o el directorio
+Name                                         Stmts   Miss Branch BrPart  Cover   Missing
+----------------------------------------------------------------------------------------
+backend/config/__init__.py                       2      0      0      0   100%
+backend/config/settings.py                      17      0      0      0   100%
+backend/core/__init__.py                         0      0      0      0   100%
+backend/core/modelos/__init__.py                 4      0      0      0   100%
+backend/core/modelos/chunks.py                  60     16      8      0    74%   33, 75, 94, 110-130, 133
+backend/core/modelos/enunciado.py               36     17     10      1    43%   22, 26, 30, 38-40, 43, 64, 68-77, 80-84
+backend/core/modelos/token_datos.py             34     14     10      2    50%   15, 17, 33-43, 47, 55, 60, 68, 71
+backend/core/servicios/__init__.py               0      0      0      0   100%
+backend/core/servicios/analizador.py            30      2      4      0    94%   77-78
+backend/core/servicios/construir_chunks.py     303     37    178     18    84%   91, 94->exit, 168, 170->exit, 172, 271->269, 272->271, 341, 370->339, 405-411, 434-449, 489-496, 573, 580-581, 606->602, 622, 658, 679-684, 687
+backend/core/servicios/generar_frases.py       100     26     40      6    74%   44-47, 124-147, 166-215, 251->254, 258, 281, 311-317
+backend/core/servicios/validar_concor.py        47     10     28      7    75%   43->50, 44->43, 51, 82, 90-92, 98, 108, 116-119
+backend/tests/__init__.py                        0      0      0      0   100%
+backend/tests/corpus.py                          1      0      0      0   100%
+backend/tests/snapshot.py                       96     46     32      3    43%   26->29, 128-187, 192-213, 245, 248->exit
+----------------------------------------------------------------------------------------
+TOTAL                                          730    168    310     37    74%
 ```
 
-Dictamen 6c: **NO CERRADO en esta sesión**. El paquete `coverage` no está instalado en
-`./venv` ni en el Python del sistema, y el script de snapshot sin GPT-2 aún no existe
-en `baseline/` (se crea en el Paso 0.2). Las simplificaciones de ramas internas de
-`_concordancia_parcial` (Paso 3.8) y `generar_frases.py` (Paso 3.9) permanecen en
-estado **CONDICIONAL** hasta ejecutar `coverage run --branch` en el Paso 0.3; ninguna
-rama con cobertura 0% se simplificará sin añadir primero entrada de prueba al snapshot.
+Dictamen 6c: **Reporte generado (74% de cobertura total de sentencias/ramas sobre el snapshot)**.
+Existen ramas clave sin cubrir (0%) en los módulos de los pasos condicionales:
+- `validar_concor.py` (**75%**, ramas sin cubrir en `43->50, 44->43, 51, 82, 90-92, 98, 108, 116-119`): en `_concordancia_parcial` (Paso 3.8) quedan sin cubrir la rama `permitir_plural` de CASO 1 (`L82`), todo CASO 2 (`L90-92`, solo género) y los retornos de respaldo `return True` de CASO 3 (`L98`) y CASO 4 (`L108`) cuando falta la referencia (`116-119` pertenecen a `validar_concordancia_dict`, código muerto del Paso 1.1).
+- `generar_frases.py` (**74%**, ramas sin cubrir en `44-47, 124-147, 166-215, 251->254, 258, 281, 311-317`): en `_generar_frases_normales` y `_generar_frases_ambiguas` (Paso 3.9) quedan sin cubrir la guarda sin verbo (`L44-47`), todo CASO 2 (`L124-147`, `len(sujetos_posibles) >= 2`), todo CASO 4 (`L166-188`, `pron_imp`) y todo CASO 5 (`L192-215`, actante único), además de las ramas `sujeto=None` / `pron_imp` en `_construir_frase` (`L251->254`, `L258`) y la guarda vacía de `_generar_frases_ambiguas` (`L281`) (`L311-317` pertenecen a `generar_frases_dict`, código muerto del Paso 1.2).
+
+Por tanto, **Pasos 3.8 y 3.9 permanecen en estado CONDICIONAL**: ninguna de esas ramas sin cobertura podrá simplificarse en la Etapa 3 sin ampliar primero la cobertura (añadiendo casos de prueba antes de tocar la lógica).
 
 ### 6d) Usos de `time` en `evaluador_oraciones.py` además de `_medir_naturalidad`
 

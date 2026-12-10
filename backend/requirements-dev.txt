@@ -1,0 +1,4 @@
+# Herramientas de desarrollo (no incluir en backend/requirements.txt)
+coverage==7.18.0
+ruff==0.17.6
+basedpyright==1.40.2
