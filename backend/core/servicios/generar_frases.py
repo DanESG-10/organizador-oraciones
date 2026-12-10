@@ -214,19 +214,6 @@ class GeneradorOraciones:
             )
             frases.append(FraseGenerada(texto=frase2))
 
-        """# Caso 5b: poco probable, verbo y un adjetivo
-        elif len(otras_fn) == 0 and len(sujetos_posibles) == 0:
-            adj = chunks.adj[0] if chunks.adj else None
-            frase1 = self._construir_frase(
-                sujeto=None,
-                adv_negacion=adv_negacion,
-                pron_imp=pron_imp,
-                verbo_completo=verbo_completo,
-                objeto=None,
-                adj= adj
-            )
-            frases.append(FraseGenerada(texto=frase1))"""
-
         return frases
 
     def _construir_frase(

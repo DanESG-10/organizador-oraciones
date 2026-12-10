@@ -63,7 +63,7 @@ def capturar_snapshot() -> list[dict[str, Any]]:
         # - La serialización legacy de Actantes omitía `es_propio` y convertía None en "".
         # - La serialización legacy de Token convertía None en ""; los métodos *_dict
         #   restantes son código legacy.
-        # - Solo se capturan atributos funcionales, no campos auxiliares como chunks.adv.
+        # - Solo se capturan atributos funcionales de los chunks usados en la salida.
         # - `verbo_num or None` y `verbo_gen or None` unifican "" y None, ya que
         #   ambos representan ausencia de rasgo morfológico en las comparaciones actuales.
         registro = {

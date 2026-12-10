@@ -40,7 +40,6 @@ class Chunks:
     fn: list[Actantes] = field(default_factory=list)
     verbo_pre: list[str] = field(default_factory=list)
     adj: list[str] = field(default_factory=list)
-    adv: list[str] = field(default_factory=list)
     #nombres: List[str] = field(default_factory=list)
     pron_imp: list[str] = field(default_factory=list) # "se" no siempre es un pronomobre imp, pero no varía
     verbo_num: str | None = None

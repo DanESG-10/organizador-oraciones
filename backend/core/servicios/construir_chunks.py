@@ -477,24 +477,6 @@ class _ConstructorPorOracion:
 
         return dets_ordenados, total_dets
 
-    def _buscar_adj_compatible(
-        self, chunk_actual: list[Token], tokens: list[Token]
-    ) -> tuple[int | None, Token | None]:
-        """
-        Busca el primer ADJ compatible con el chunk actual.
-
-        Returns:
-            Tupla (índice, token) o (None, None) si no encuentra
-        """
-        for i, token in enumerate(tokens):
-            if token.pos != "ADJ" or i in self.indices_usados:
-                continue
-
-            if self.validador.validar_concordancia(chunk_actual, token):
-                return i, token
-
-        return None, None
-
     # OTROS ELEMENTOS
 
     def _agregar_nouns_sin_articulos(self, chunks: Chunks, tokens: list[Token]) -> None:
@@ -605,7 +587,6 @@ class _ConstructorPorOracion:
 
             if token.pos == "ADV" and token.texto.lower() in adverbios_negacion:
                 chunks.adv_negacion = token.texto
-                chunks.adv.append(token.texto)
                 self.indices_usados.add(i)
                 break
 

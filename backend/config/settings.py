@@ -121,11 +121,6 @@ class Settings:
         "teléfono": {"pos": "NOUN", "gen": "Masc", "num": "Sing"},
     }
     # posibles actualizaciones, permitir: verbo+nexo+verbo_inf con starswitch
-    """ === DICCIONARIOS DE PERÍFRASIS ===
-    AUXILIARES_A = {"ir", "empezar", "comenzar", "volver", "ponerse", "venir", "aprender"}
-    AUXILIARES_DE = {"acabar", "tratar", "dejar", "parar", "terminar", "cesar"}
-    AUXILIARES_QUE = {"tener", "haber"}
-    """
 
     # === CONFIGURACIÓN DE API ===
     APP_NAME: str = "NLP Sentence Analyzer"
