@@ -80,7 +80,7 @@ def evaluar_corpus():
     # ============================================================
     # EXPORTAR A CSV (Compatible con Excel)
     # ============================================================
-    output_path = Path(__file__).parent / "test_DeepESP.csv"
+    output_path = Path(__file__).parent / "prutest_DeepESP.csv"
 
     with open(output_path, mode="w", encoding="utf-8-sig", newline="") as f:
         # Usamos utf-8-sig para que Excel reconozca los tildes automáticamente
