@@ -1,6 +1,6 @@
 
 # from config import settings
-from core.modelos.chunks import Chunks
+from core.modelos.chunks import Actante, Chunks
 from core.modelos.enunciado import FraseGenerada
 
 # from core.servicios.construir_chunks import ConstructorDeChunks
@@ -25,15 +25,42 @@ class GeneradorOraciones:
         else:
             return self._generar_frases_normales(chunks)
 
+    def _permutar_dos_actantes(
+        self,
+        actante1: str,
+        actante2: str,
+        adv_negacion: str | None,
+        pron_imp: str | None,
+        verbo_completo: str,
+    ) -> list[FraseGenerada]:
+        """Genera (actante1, verbo, actante2) y luego la inversa, ambas sin adj."""
+        frase1 = self._construir_frase(
+            sujeto=actante1,
+            adv_negacion=adv_negacion,
+            pron_imp=pron_imp,
+            verbo_completo=verbo_completo,
+            objeto=actante2,
+            adj=None,
+        )
+        frase2 = self._construir_frase(
+            sujeto=actante2,
+            adv_negacion=adv_negacion,
+            pron_imp=pron_imp,
+            verbo_completo=verbo_completo,
+            objeto=actante1,
+            adj=None,
+        )
+        return [FraseGenerada(texto=frase1), FraseGenerada(texto=frase2)]
+
     # GENERACIÓN DE FRASES NORMALES
 
     def _generar_frases_normales(self, chunks: Chunks) -> list[FraseGenerada]:
         """
-        Genera frases siguiendo reglas de concordancia y orden.
+        Genera frases respetando las reglas de concordancia y orden de casos.
         chunks: Objeto Chunks
             Lista de FraseGenerada
         """
-        frases = []
+        frases: list[FraseGenerada] = []
 
         # Construir verbo completo
         verbo_completo = " ".join(chunks.verbo_pre) if chunks.verbo_pre else None
@@ -47,8 +74,8 @@ class GeneradorOraciones:
             return [frase_error]
 
         # Identificar posibles sujetos (que concuerden con el verbo)
-        sujetos_posibles = []
-        otras_fn = []
+        sujetos_posibles: list[Actante] = []
+        otras_fn: list[Actante] = []
         # 1. Detectar si hay participio (usando el método del modelo Chunks)
         tiene_participio = chunks.tiene_participio()
 
@@ -82,29 +109,17 @@ class GeneradorOraciones:
 
         # LÓGICA DE CONSTRUCCIÓN
 
-        # CASO 1: Hay nombres propios
+        # CASO 1: dos actantes sin concordancia segura.
         if len(otras_fn) >= 2:
-            actante1 = otras_fn[0]
-            actante2 = otras_fn[1]  # .texto if chunks.fn else None
-            frase = self._construir_frase(
-                sujeto=actante1.texto,
-                adv_negacion=adv_negacion,
-                pron_imp=pron_imp,
-                verbo_completo=verbo_completo,
-                objeto=actante2.texto,
-                adj=None,
+            frases.extend(
+                self._permutar_dos_actantes(
+                    otras_fn[0].texto,
+                    otras_fn[1].texto,
+                    adv_negacion,
+                    pron_imp,
+                    verbo_completo,
+                )
             )
-            frases.append(FraseGenerada(texto=frase))
-            # Permutación 2: objeto1 + verbo + sujeto1
-            frase2 = self._construir_frase(
-                sujeto=actante2.texto,
-                adv_negacion=adv_negacion,
-                pron_imp=pron_imp,
-                verbo_completo=verbo_completo,
-                objeto=actante1.texto,
-                adj=None,
-            )
-            frases.append(FraseGenerada(texto=frase2))
         # caso 1B
         elif len(otras_fn) == 1 and len(sujetos_posibles) == 0 and chunks.adj:
             sujeto = otras_fn[0].texto
@@ -119,32 +134,17 @@ class GeneradorOraciones:
             )
             frases.append(FraseGenerada(texto=frase))
 
-        # CASO 2: Hay 2 o más sujetos posibles (generar permutaciones)
+        # CASO 2: dos o más sujetos posibles.
         elif len(sujetos_posibles) >= 2:
-            sujeto1 = sujetos_posibles[0].texto
-            objeto1 = sujetos_posibles[1].texto
-
-            # Permutación 1: sujeto1 + verbo + objeto1
-            frase1 = self._construir_frase(
-                sujeto=sujeto1,
-                adv_negacion=adv_negacion,
-                pron_imp=pron_imp,
-                verbo_completo=verbo_completo,
-                objeto=objeto1,
-                adj=None,
+            frases.extend(
+                self._permutar_dos_actantes(
+                    sujetos_posibles[0].texto,
+                    sujetos_posibles[1].texto,
+                    adv_negacion,
+                    pron_imp,
+                    verbo_completo,
+                )
             )
-            frases.append(FraseGenerada(texto=frase1))
-
-            # Permutación 2: objeto1 + verbo + sujeto1
-            frase2 = self._construir_frase(
-                sujeto=objeto1,
-                adv_negacion=adv_negacion,
-                pron_imp=pron_imp,
-                verbo_completo=verbo_completo,
-                objeto=sujeto1,
-                adj=None,
-            )
-            frases.append(FraseGenerada(texto=frase2))
 
         # CASO 3: Hay 1 sujeto posible
         elif len(sujetos_posibles) == 1:
