@@ -1,0 +1,3767 @@
+[
+  {
+    "tokens": [
+      {
+        "texto": "manzana",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "una",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "niño",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "come",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "una manzana",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "el niño",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "come"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "una manzana come el niño",
+      "el niño come una manzana"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "Valentina",
+        "pos": "PROPN",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "estudiaba",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "lección",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "la lección",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "Valentina",
+        "genero": null,
+        "numero": null,
+        "es_propio": true
+      }
+    ],
+    "verbo_pre": [
+      "estudiaba"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "la lección estudiaba Valentina",
+      "Valentina estudiaba la lección"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "saqué",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "basura",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "yo",
+        "pos": "PRON",
+        "gen": null,
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "la basura",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "yo",
+        "genero": null,
+        "numero": "Sing",
+        "es_propio": true
+      }
+    ],
+    "verbo_pre": [
+      "saqué"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "la basura saqué yo",
+      "yo saqué la basura"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "libro",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "Emily",
+        "pos": "PROPN",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "un",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "lee",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "un libro",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "Emily",
+        "genero": null,
+        "numero": null,
+        "es_propio": true
+      }
+    ],
+    "verbo_pre": [
+      "lee"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "un libro lee Emily",
+      "Emily lee un libro"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "parque",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "jugó",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "niña",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "en",
+        "pos": "ADP",
+        "gen": null,
+        "num": null
+      }
+    ],
+    "fn": [
+      {
+        "texto": "la niña",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "el parque",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "jugó",
+      "en"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "la niña jugó en el parque",
+      "el parque jugó en la niña"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "jugaremos",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Plur"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "nosotros",
+        "pos": "PRON",
+        "gen": "Masc",
+        "num": "Plur"
+      },
+      {
+        "texto": "parque",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "en",
+        "pos": "ADP",
+        "gen": null,
+        "num": null
+      }
+    ],
+    "fn": [
+      {
+        "texto": "el parque",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "nosotros",
+        "genero": "Masc",
+        "numero": "Plur",
+        "es_propio": true
+      }
+    ],
+    "verbo_pre": [
+      "jugaremos",
+      "en"
+    ],
+    "verbo_num": "Plur",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "el parque jugaremos en nosotros",
+      "nosotros jugaremos en el parque"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "una",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "compró",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "Julián",
+        "pos": "PROPN",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "computadora",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "una computadora",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "Julián",
+        "genero": null,
+        "numero": null,
+        "es_propio": true
+      }
+    ],
+    "verbo_pre": [
+      "compró"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "una computadora compró Julián",
+      "Julián compró una computadora"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "ganó",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "rojo",
+        "pos": "ADJ",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "carrera",
+        "pos": "NOUN",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "coche",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "el coche",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "la carrera",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "ganó"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [
+      {
+        "sujeto": "el coche rojo",
+        "objeto": "la carrera"
+      },
+      {
+        "sujeto": "la carrera",
+        "objeto": "el coche rojo"
+      }
+    ],
+    "candidatas": [
+      "el coche rojo ganó la carrera",
+      "la carrera ganó el coche rojo"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "ratón",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "un",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "a",
+        "pos": "NOUN",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "gato",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "persigue",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "negro",
+        "pos": "ADJ",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "un ratón",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "el gato",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "persigue",
+      "a"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [
+      {
+        "sujeto": "un ratón negro",
+        "objeto": "el gato"
+      },
+      {
+        "sujeto": "el gato negro",
+        "objeto": "un ratón"
+      },
+      {
+        "sujeto": "un ratón",
+        "objeto": "el gato negro"
+      },
+      {
+        "sujeto": "el gato",
+        "objeto": "un ratón negro"
+      }
+    ],
+    "candidatas": [
+      "un ratón negro persigue a el gato",
+      "el gato negro persigue a un ratón",
+      "un ratón persigue a el gato negro",
+      "el gato persigue a un ratón negro"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "amarillas",
+        "pos": "ADJ",
+        "gen": "Fem",
+        "num": "Plur"
+      },
+      {
+        "texto": "jardín",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "las",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Plur"
+      },
+      {
+        "texto": "adornan",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Plur"
+      },
+      {
+        "texto": "flores",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Plur"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "el jardín",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "las flores",
+        "genero": "Fem",
+        "numero": "Plur",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "adornan"
+    ],
+    "verbo_num": "Plur",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [
+      {
+        "sujeto": "el jardín",
+        "objeto": "las flores amarillas"
+      },
+      {
+        "sujeto": "las flores amarillas",
+        "objeto": "el jardín"
+      }
+    ],
+    "candidatas": [
+      "el jardín adornan las flores amarillas",
+      "las flores amarillas adornan el jardín"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "casa",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "cansado",
+        "pos": "ADJ",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "su",
+        "pos": "DET",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "hombre",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "duerme",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "en",
+        "pos": "ADP",
+        "gen": null,
+        "num": null
+      }
+    ],
+    "fn": [
+      {
+        "texto": "el hombre",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "su casa",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "duerme",
+      "en"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [
+      {
+        "sujeto": "el hombre cansado",
+        "objeto": "su casa"
+      },
+      {
+        "sujeto": "su casa",
+        "objeto": "el hombre cansado"
+      }
+    ],
+    "candidatas": [
+      "el hombre cansado duerme en su casa",
+      "su casa duerme en el hombre cansado"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "puerta",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "rebeldes",
+        "pos": "ADJ",
+        "gen": null,
+        "num": "Plur"
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "estudiantes",
+        "pos": "NOUN",
+        "gen": null,
+        "num": "Plur"
+      },
+      {
+        "texto": "dañaron",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Plur"
+      },
+      {
+        "texto": "los",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Plur"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "la puerta",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "los estudiantes",
+        "genero": "Masc",
+        "numero": "Plur",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "dañaron"
+    ],
+    "verbo_num": "Plur",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [
+      {
+        "sujeto": "la puerta",
+        "objeto": "los estudiantes rebeldes"
+      },
+      {
+        "sujeto": "los estudiantes rebeldes",
+        "objeto": "la puerta"
+      }
+    ],
+    "candidatas": [
+      "la puerta dañaron los estudiantes rebeldes",
+      "los estudiantes rebeldes dañaron la puerta"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "arruinó",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "lluvia",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "paseo",
+        "pos": "NOUN",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "incesante",
+        "pos": "ADJ",
+        "gen": null,
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "la lluvia",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "el paseo",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "arruinó"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [
+      {
+        "sujeto": "la lluvia incesante",
+        "objeto": "el paseo"
+      },
+      {
+        "sujeto": "el paseo incesante",
+        "objeto": "la lluvia"
+      },
+      {
+        "sujeto": "la lluvia",
+        "objeto": "el paseo incesante"
+      },
+      {
+        "sujeto": "el paseo",
+        "objeto": "la lluvia incesante"
+      }
+    ],
+    "candidatas": [
+      "la lluvia incesante arruinó el paseo",
+      "el paseo incesante arruinó la lluvia",
+      "la lluvia arruinó el paseo incesante",
+      "el paseo arruinó la lluvia incesante"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "equipo",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "ruidoso",
+        "pos": "ADJ",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "vendió",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "su",
+        "pos": "DET",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "vecino",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "el equipo",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "su vecino",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "vendió"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [
+      {
+        "sujeto": "el equipo ruidoso",
+        "objeto": "su vecino"
+      },
+      {
+        "sujeto": "su vecino ruidoso",
+        "objeto": "el equipo"
+      },
+      {
+        "sujeto": "el equipo",
+        "objeto": "su vecino ruidoso"
+      },
+      {
+        "sujeto": "su vecino",
+        "objeto": "el equipo ruidoso"
+      }
+    ],
+    "candidatas": [
+      "el equipo ruidoso vendió su vecino",
+      "su vecino ruidoso vendió el equipo",
+      "el equipo vendió su vecino ruidoso",
+      "su vecino vendió el equipo ruidoso"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "complejo",
+        "pos": "ADJ",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "resuelve",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "problema",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "un",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "estudiante",
+        "pos": "NOUN",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "un problema",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "el estudiante",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "resuelve"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [
+      {
+        "sujeto": "un problema complejo",
+        "objeto": "el estudiante"
+      },
+      {
+        "sujeto": "el estudiante complejo",
+        "objeto": "un problema"
+      },
+      {
+        "sujeto": "un problema",
+        "objeto": "el estudiante complejo"
+      },
+      {
+        "sujeto": "el estudiante",
+        "objeto": "un problema complejo"
+      }
+    ],
+    "candidatas": [
+      "un problema complejo resuelve el estudiante",
+      "el estudiante complejo resuelve un problema",
+      "un problema resuelve el estudiante complejo",
+      "el estudiante resuelve un problema complejo"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "preciosa",
+        "pos": "ADJ",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "una",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "mujer",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "baila",
+        "pos": "NOUN",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "canción",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "una mujer",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "la canción",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "baila"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [
+      {
+        "sujeto": "una mujer preciosa",
+        "objeto": "la canción"
+      },
+      {
+        "sujeto": "la canción preciosa",
+        "objeto": "una mujer"
+      },
+      {
+        "sujeto": "una mujer",
+        "objeto": "la canción preciosa"
+      },
+      {
+        "sujeto": "la canción",
+        "objeto": "una mujer preciosa"
+      }
+    ],
+    "candidatas": [
+      "una mujer preciosa baila la canción",
+      "la canción preciosa baila una mujer",
+      "una mujer baila la canción preciosa",
+      "la canción baila una mujer preciosa"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "caliente",
+        "pos": "ADJ",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "sopa",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "hizo",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "abuela",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "mi",
+        "pos": "DET",
+        "gen": null,
+        "num": "Sing"
+      }
+    ],
+    "fn": [],
+    "verbo_pre": [
+      "hizo"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [
+      {
+        "sujeto": "mi sopa caliente",
+        "objeto": "abuela"
+      },
+      {
+        "sujeto": "mi abuela caliente",
+        "objeto": "sopa"
+      },
+      {
+        "sujeto": "mi sopa",
+        "objeto": "abuela caliente"
+      },
+      {
+        "sujeto": "mi abuela",
+        "objeto": "sopa caliente"
+      }
+    ],
+    "candidatas": [
+      "mi sopa caliente hizo abuela",
+      "mi abuela caliente hizo sopa",
+      "mi sopa hizo abuela caliente",
+      "mi abuela hizo sopa caliente"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "nueva",
+        "pos": "ADJ",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "perro",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "cama",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "mordió",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "la cama",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "el perro",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "mordió"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [
+      {
+        "sujeto": "la cama nueva",
+        "objeto": "el perro"
+      },
+      {
+        "sujeto": "el perro",
+        "objeto": "la cama nueva"
+      }
+    ],
+    "candidatas": [
+      "la cama nueva mordió el perro",
+      "el perro mordió la cama nueva"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "grande",
+        "pos": "ADJ",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "chica",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "una",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "casa",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "dibuja",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "una chica",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "la casa",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "dibuja"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [
+      {
+        "sujeto": "una chica grande",
+        "objeto": "la casa"
+      },
+      {
+        "sujeto": "la casa grande",
+        "objeto": "una chica"
+      },
+      {
+        "sujeto": "una chica",
+        "objeto": "la casa grande"
+      },
+      {
+        "sujeto": "la casa",
+        "objeto": "una chica grande"
+      }
+    ],
+    "candidatas": [
+      "una chica grande dibuja la casa",
+      "la casa grande dibuja una chica",
+      "una chica dibuja la casa grande",
+      "la casa dibuja una chica grande"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "dañada",
+        "pos": "ADJ",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "reparó",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "carpintero",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "mesa",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "la mesa",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "el carpintero",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "reparó"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [
+      {
+        "sujeto": "la mesa dañada",
+        "objeto": "el carpintero"
+      },
+      {
+        "sujeto": "el carpintero",
+        "objeto": "la mesa dañada"
+      }
+    ],
+    "candidatas": [
+      "la mesa dañada reparó el carpintero",
+      "el carpintero reparó la mesa dañada"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "elegante",
+        "pos": "ADJ",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "un",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "modista",
+        "pos": "NOUN",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "vestido",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "cose",
+        "pos": "VERB",
+        "gen": null,
+        "num": null
+      }
+    ],
+    "fn": [
+      {
+        "texto": "un vestido",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "la modista",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "cose"
+    ],
+    "verbo_num": null,
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [
+      {
+        "sujeto": "un vestido elegante",
+        "objeto": "la modista"
+      },
+      {
+        "sujeto": "la modista elegante",
+        "objeto": "un vestido"
+      },
+      {
+        "sujeto": "un vestido",
+        "objeto": "la modista elegante"
+      },
+      {
+        "sujeto": "la modista",
+        "objeto": "un vestido elegante"
+      }
+    ],
+    "candidatas": [
+      "un vestido elegante cose la modista",
+      "la modista elegante cose un vestido",
+      "un vestido cose la modista elegante",
+      "la modista cose un vestido elegante"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "por",
+        "pos": "ADP",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "Luciano",
+        "pos": "PROPN",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "escrita",
+        "pos": "ADJ",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "fue",
+        "pos": "AUX",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "carta",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "la carta",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "Luciano",
+        "genero": null,
+        "numero": null,
+        "es_propio": true
+      }
+    ],
+    "verbo_pre": [
+      "fue",
+      "escrita",
+      "por"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": "Fem",
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "la carta fue escrita por Luciano"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "congreso",
+        "pos": "NOUN",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "por",
+        "pos": "ADP",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "aprobadas",
+        "pos": "ADJ",
+        "gen": "Fem",
+        "num": "Plur"
+      },
+      {
+        "texto": "fueron",
+        "pos": "AUX",
+        "gen": null,
+        "num": "Plur"
+      },
+      {
+        "texto": "leyes",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Plur"
+      },
+      {
+        "texto": "las",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Plur"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "el congreso",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "las leyes",
+        "genero": "Fem",
+        "numero": "Plur",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "fueron",
+      "aprobadas",
+      "por"
+    ],
+    "verbo_num": "Plur",
+    "verbo_gen": "Fem",
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "las leyes fueron aprobadas por el congreso"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "mecánico",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "por",
+        "pos": "ADP",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "reparada",
+        "pos": "ADJ",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "fue",
+        "pos": "AUX",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "motocicleta",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "el mecánico",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "la motocicleta",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "fue",
+      "reparada",
+      "por"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": "Fem",
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "la motocicleta fue reparada por el mecánico"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "tesoro",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "encontrado",
+        "pos": "VERB",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "han",
+        "pos": "AUX",
+        "gen": null,
+        "num": "Plur"
+      },
+      {
+        "texto": "exploradores",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Plur"
+      },
+      {
+        "texto": "los",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Plur"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "el tesoro",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "los exploradores",
+        "genero": "Masc",
+        "numero": "Plur",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "han",
+      "encontrado"
+    ],
+    "verbo_num": "Plur",
+    "verbo_gen": "Masc",
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "los exploradores han encontrado el tesoro"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "película",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "visto",
+        "pos": "VERB",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "ha",
+        "pos": "AUX",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "Daniel",
+        "pos": "PROPN",
+        "gen": null,
+        "num": null
+      }
+    ],
+    "fn": [
+      {
+        "texto": "la película",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "Daniel",
+        "genero": null,
+        "numero": null,
+        "es_propio": true
+      }
+    ],
+    "verbo_pre": [
+      "ha",
+      "visto"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": "Masc",
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "la película ha visto Daniel",
+      "Daniel ha visto la película"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "llave",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "con",
+        "pos": "ADP",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "cerrada",
+        "pos": "NOUN",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "fue",
+        "pos": "AUX",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "puerta",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      }
+    ],
+    "fn": [],
+    "verbo_pre": [
+      "fue",
+      "cerrada",
+      "con"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [
+      {
+        "sujeto": "la llave",
+        "objeto": "puerta"
+      },
+      {
+        "sujeto": "la puerta",
+        "objeto": "llave"
+      }
+    ],
+    "candidatas": [
+      "la llave fue cerrada con puerta",
+      "la puerta fue cerrada con llave"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "tarea",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "terminado",
+        "pos": "ADJ",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "ha",
+        "pos": "AUX",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "ella",
+        "pos": "PRON",
+        "gen": "Fem",
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "la tarea",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "ella",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": true
+      }
+    ],
+    "verbo_pre": [
+      "ha",
+      "terminado"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": "Masc",
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "la tarea ha terminado ella",
+      "ella ha terminado la tarea"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "Carlos",
+        "pos": "PROPN",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "de",
+        "pos": "ADP",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "casa",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "es",
+        "pos": "NOUN",
+        "gen": null,
+        "num": null
+      }
+    ],
+    "fn": [
+      {
+        "texto": "la casa",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "Carlos",
+        "genero": null,
+        "numero": null,
+        "es_propio": true
+      }
+    ],
+    "verbo_pre": [
+      "es",
+      "de"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "la casa es de Carlos",
+      "Carlos es de la casa"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "caliente",
+        "pos": "ADJ",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "café",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "está",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "el café",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "está"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [
+      "caliente"
+    ],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "el café está caliente"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "cansados",
+        "pos": "ADJ",
+        "gen": "Masc",
+        "num": "Plur"
+      },
+      {
+        "texto": "primos",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Plur"
+      },
+      {
+        "texto": "parecen",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Plur"
+      },
+      {
+        "texto": "tus",
+        "pos": "DET",
+        "gen": null,
+        "num": "Plur"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "tus primos",
+        "genero": "Masc",
+        "numero": "Plur",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "parecen"
+    ],
+    "verbo_num": "Plur",
+    "verbo_gen": null,
+    "adj": [
+      "cansados"
+    ],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "tus primos parecen cansados"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "grande",
+        "pos": "ADJ",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "televisor",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "es",
+        "pos": "NOUN",
+        "gen": null,
+        "num": null
+      }
+    ],
+    "fn": [
+      {
+        "texto": "el televisor",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "es"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [
+      "grande"
+    ],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "el televisor es grande"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "mesa",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "en",
+        "pos": "ADP",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "estaban",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Plur"
+      },
+      {
+        "texto": "zapatos",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Plur"
+      },
+      {
+        "texto": "los",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Plur"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "la mesa",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "los zapatos",
+        "genero": "Masc",
+        "numero": "Plur",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "estaban",
+      "en"
+    ],
+    "verbo_num": "Plur",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "la mesa estaban en los zapatos",
+      "los zapatos estaban en la mesa"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "nuevo",
+        "pos": "ADJ",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "computador",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "parecía",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "el computador",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "parecía"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [
+      "nuevo"
+    ],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "el computador parecía nuevo"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "capitán",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "era",
+        "pos": "AUX",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "yo",
+        "pos": "PRON",
+        "gen": null,
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "el capitán",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "yo",
+        "genero": null,
+        "numero": "Sing",
+        "es_propio": true
+      }
+    ],
+    "verbo_pre": [
+      "era"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "el capitán era yo",
+      "yo era el capitán"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "televisión",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "viendo",
+        "pos": "VERB",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "estamos",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Plur"
+      },
+      {
+        "texto": "nosotros",
+        "pos": "PRON",
+        "gen": "Masc",
+        "num": "Plur"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "televisión",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "nosotros",
+        "genero": "Masc",
+        "numero": "Plur",
+        "es_propio": true
+      }
+    ],
+    "verbo_pre": [
+      "estamos",
+      "viendo"
+    ],
+    "verbo_num": "Plur",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "televisión estamos viendo nosotros",
+      "nosotros estamos viendo televisión"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "libro",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "un",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "escribiendo",
+        "pos": "VERB",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "está",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "ella",
+        "pos": "PRON",
+        "gen": "Fem",
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "un libro",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "ella",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": true
+      }
+    ],
+    "verbo_pre": [
+      "está",
+      "escribiendo"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "un libro está escribiendo ella",
+      "ella está escribiendo un libro"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "lección",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "aprendiendo",
+        "pos": "VERB",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "va",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "él",
+        "pos": "PRON",
+        "gen": "Masc",
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "la lección",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "él",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": true
+      }
+    ],
+    "verbo_pre": [
+      "va",
+      "aprendiendo"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "la lección va aprendiendo él",
+      "él va aprendiendo la lección"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "teléfono",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "por",
+        "pos": "ADP",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "hablando",
+        "pos": "VERB",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "maneja",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "conductor",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      }
+    ],
+    "fn": [],
+    "verbo_pre": [
+      "maneja",
+      "hablando",
+      "por"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [
+      {
+        "sujeto": "el teléfono",
+        "objeto": "conductor"
+      },
+      {
+        "sujeto": "el conductor",
+        "objeto": "teléfono"
+      }
+    ],
+    "candidatas": [
+      "el teléfono maneja hablando por conductor",
+      "el conductor maneja hablando por teléfono"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "árbol",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "trepando",
+        "pos": "VERB",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "están",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Plur"
+      },
+      {
+        "texto": "niños",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Plur"
+      },
+      {
+        "texto": "los",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Plur"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "el árbol",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "los niños",
+        "genero": "Masc",
+        "numero": "Plur",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "están",
+      "trepando"
+    ],
+    "verbo_num": "Plur",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "el árbol están trepando los niños",
+      "los niños están trepando el árbol"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "tarea",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "realizando",
+        "pos": "VERB",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "están",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Plur"
+      },
+      {
+        "texto": "estudiantes",
+        "pos": "NOUN",
+        "gen": null,
+        "num": "Plur"
+      },
+      {
+        "texto": "los",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Plur"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "la tarea",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "los estudiantes",
+        "genero": "Masc",
+        "numero": "Plur",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "están",
+      "realizando"
+    ],
+    "verbo_num": "Plur",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "la tarea están realizando los estudiantes",
+      "los estudiantes están realizando la tarea"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "pelota",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "persiguiendo",
+        "pos": "VERB",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "está",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "perro",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "la pelota",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "el perro",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "está",
+      "persiguiendo"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "la pelota está persiguiendo el perro",
+      "el perro está persiguiendo la pelota"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "cuaderno",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "su",
+        "pos": "DET",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "trajo",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "no",
+        "pos": "ADV",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "joven",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "el cuaderno",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "su joven",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "trajo"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": "no",
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "el cuaderno no trajo su joven",
+      "su joven no trajo el cuaderno"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "mensaje",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "recibió",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "no",
+        "pos": "ADV",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "coronel",
+        "pos": "NOUN",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "el mensaje",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "el coronel",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "recibió"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": "no",
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "el mensaje no recibió el coronel",
+      "el coronel no recibió el mensaje"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "domingos",
+        "pos": "NOUN",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "los",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Plur"
+      },
+      {
+        "texto": "abre",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "no",
+        "pos": "ADV",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "tienda",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "los domingos",
+        "genero": "Masc",
+        "numero": "Plur",
+        "es_propio": false
+      },
+      {
+        "texto": "la tienda",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "abre"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": "no",
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "los domingos no abre la tienda",
+      "la tienda no abre los domingos"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "ladrones",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Plur"
+      },
+      {
+        "texto": "los",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Plur"
+      },
+      {
+        "texto": "a",
+        "pos": "NOUN",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "atrapó",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "no",
+        "pos": "ADV",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "policía",
+        "pos": "NOUN",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "los ladrones",
+        "genero": "Masc",
+        "numero": "Plur",
+        "es_propio": false
+      },
+      {
+        "texto": "la policía",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "atrapó",
+      "a"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": "no",
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "los ladrones no atrapó a la policía",
+      "la policía no atrapó a los ladrones"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "perro",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "mío",
+        "pos": "PRON",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "no",
+        "pos": "ADV",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "ese",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "es",
+        "pos": "NOUN",
+        "gen": null,
+        "num": null
+      }
+    ],
+    "fn": [
+      {
+        "texto": "ese perro",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "mío",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": true
+      }
+    ],
+    "verbo_pre": [
+      "es"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": "no",
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "ese perro no es mío",
+      "mío no es ese perro"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "escuela",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "a",
+        "pos": "NOUN",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "fui",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "no",
+        "pos": "ADV",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "yo",
+        "pos": "PRON",
+        "gen": null,
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "la escuela",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "yo",
+        "genero": null,
+        "numero": "Sing",
+        "es_propio": true
+      }
+    ],
+    "verbo_pre": [
+      "fui",
+      "a"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": "no",
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "la escuela no fui a yo",
+      "yo no fui a la escuela"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "verduras",
+        "pos": "NOUN",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "come",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "no",
+        "pos": "ADV",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "él",
+        "pos": "PRON",
+        "gen": "Masc",
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "verduras",
+        "genero": null,
+        "numero": null,
+        "es_propio": false
+      },
+      {
+        "texto": "él",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": true
+      }
+    ],
+    "verbo_pre": [
+      "come"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": "no",
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "verduras no come él",
+      "él no come verduras"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "servicio",
+        "pos": "NOUN",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "mejorar",
+        "pos": "VERB",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "quiere",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "empresa",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "el servicio",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "la empresa",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "quiere",
+      "mejorar"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "el servicio quiere mejorar la empresa",
+      "la empresa quiere mejorar el servicio"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "comida",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "comprar",
+        "pos": "VERB",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "necesita",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "gente",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      }
+    ],
+    "fn": [],
+    "verbo_pre": [
+      "necesita",
+      "comprar"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [
+      {
+        "sujeto": "la comida",
+        "objeto": "gente"
+      },
+      {
+        "sujeto": "la gente",
+        "objeto": "comida"
+      }
+    ],
+    "candidatas": [
+      "la comida necesita comprar gente",
+      "la gente necesita comprar comida"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "problema",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "resolver",
+        "pos": "VERB",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "intenta",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "grupo",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "el problema",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "el grupo",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "intenta",
+      "resolver"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "el problema intenta resolver el grupo",
+      "el grupo intenta resolver el problema"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "fotocopiadora",
+        "pos": "NOUN",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "la",
+        "pos": "DET",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "usar",
+        "pos": "VERB",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "pueden",
+        "pos": "AUX",
+        "gen": null,
+        "num": "Plur"
+      },
+      {
+        "texto": "ellos",
+        "pos": "PRON",
+        "gen": "Masc",
+        "num": "Plur"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "la fotocopiadora",
+        "genero": "Fem",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "ellos",
+        "genero": "Masc",
+        "numero": "Plur",
+        "es_propio": true
+      }
+    ],
+    "verbo_pre": [
+      "pueden",
+      "usar"
+    ],
+    "verbo_num": "Plur",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "la fotocopiadora pueden usar ellos",
+      "ellos pueden usar la fotocopiadora"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "partido",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "ganar",
+        "pos": "VERB",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "intenta",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "equipo",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "el partido",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "el equipo",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "intenta",
+      "ganar"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "el partido intenta ganar el equipo",
+      "el equipo intenta ganar el partido"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "política",
+        "pos": "ADJ",
+        "gen": "Fem",
+        "num": "Sing"
+      },
+      {
+        "texto": "de",
+        "pos": "ADP",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "hablar",
+        "pos": "VERB",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "suele",
+        "pos": "VERB",
+        "gen": null,
+        "num": "Sing"
+      },
+      {
+        "texto": "amigo",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "mi",
+        "pos": "DET",
+        "gen": null,
+        "num": "Sing"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "mi amigo",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      }
+    ],
+    "verbo_pre": [
+      "suele",
+      "hablar",
+      "de"
+    ],
+    "verbo_num": "Sing",
+    "verbo_gen": null,
+    "adj": [
+      "política"
+    ],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "mi amigo suele hablar de política"
+    ]
+  },
+  {
+    "tokens": [
+      {
+        "texto": "museo",
+        "pos": "NOUN",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "el",
+        "pos": "DET",
+        "gen": "Masc",
+        "num": "Sing"
+      },
+      {
+        "texto": "visitar",
+        "pos": "VERB",
+        "gen": null,
+        "num": null
+      },
+      {
+        "texto": "pueden",
+        "pos": "AUX",
+        "gen": null,
+        "num": "Plur"
+      },
+      {
+        "texto": "ustedes",
+        "pos": "PRON",
+        "gen": null,
+        "num": "Plur"
+      }
+    ],
+    "fn": [
+      {
+        "texto": "el museo",
+        "genero": "Masc",
+        "numero": "Sing",
+        "es_propio": false
+      },
+      {
+        "texto": "ustedes",
+        "genero": null,
+        "numero": "Plur",
+        "es_propio": true
+      }
+    ],
+    "verbo_pre": [
+      "pueden",
+      "visitar"
+    ],
+    "verbo_num": "Plur",
+    "verbo_gen": null,
+    "adj": [],
+    "pron_imp": [],
+    "adv_negacion": null,
+    "combinaciones_ambiguas": [],
+    "candidatas": [
+      "el museo pueden visitar ustedes",
+      "ustedes pueden visitar el museo"
+    ]
+  }
+]
