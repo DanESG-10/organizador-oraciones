@@ -14,6 +14,8 @@ from pydantic import BaseModel
 root_path = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(root_path))
 
+from config.settings import settings
+
 # TUS IMPORTACIONES DE SERVICIOS
 from core.servicios.analizador import Analizador
 from core.servicios.construir_chunks import ConstructorDeChunks
@@ -109,7 +111,7 @@ def corregir(request: CorreccionRequest, http_request: Request):
     return CorreccionResponse(
         texto_original=request.texto,
         texto_corregido=texto_corregido,
-        opciones=[f.texto for f in frases[:5]],
+        opciones=[f.texto for f in frases[: settings.MAX_OPCIONES]],
         # tokens: disponible cuando el frontend lo necesite.
         # solo se omite de la respuesta por ahora.
         tokens=[],

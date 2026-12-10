@@ -33,8 +33,6 @@ class Settings:
     # terminaciones de infinitivo y gerundio
     terminaciones_no_personales = ("ar", "er", "ir", "ando", "iendo", "yendo")
 
-    ARTICULOS_DEFINIDOS: ClassVar[set[str]] = {"el", "la", "los", "las"}
-
     # Preposiciones especiales
     PREPOSICIONES_ESPECIALES: ClassVar[set[str]] = {
         "a",
@@ -123,15 +121,8 @@ class Settings:
     # posibles actualizaciones, permitir: verbo+nexo+verbo_inf con starswitch
 
     # === CONFIGURACIÓN DE API ===
-    APP_NAME: str = "NLP Sentence Analyzer"
     APP_VERSION: str = "1.0.0"
-    DEBUG: bool = True
-
-    # === CONFIGURACIÓN DE EVALUACIÓN ===
-    # Si usar GPT-2 para evaluar naturalidad
-    USE_GPT2_EVALUATION: bool = True
-    # Número máximo de oraciones a generar
-    MAX_SENTENCES: int = 10
+    MAX_OPCIONES: int = 5
 
 
 # Instancia global de configuración
