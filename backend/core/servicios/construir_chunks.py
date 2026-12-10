@@ -108,35 +108,17 @@ class _ConstructorPorOracion:
 
     def _buscar_participio(self, chunks: Chunks, tokens: list[Token]) -> None:
         """
-        Busca participio después de AUX. Primero busca como NOUN, luego como ADJ.
+        Busca participio después de AUX, priorizando POS VERB, NOUN y ADJ.
         """
-        # Buscar participio como VERB, luego NOUN y luego ADJ
-        for i, token in enumerate(tokens):
-            if i in self.indices_usados:
-                continue
-            if self._es_participio(token.texto) and token.pos == "VERB":
-                chunks.agregar_verbo(token.texto)
-                chunks.verbo_gen = token.gen or None
-                self.indices_usados.add(i)
-                return
-        # Buscar NOUN
-        for i, token in enumerate(tokens):
-            if i in self.indices_usados:
-                continue
-            if self._es_participio(token.texto) and token.pos == "NOUN":
-                chunks.agregar_verbo(token.texto)
-                chunks.verbo_gen = token.gen or None
-                self.indices_usados.add(i)
-                return
-        # Buscar participio como ADJ
-        for i, token in enumerate(tokens):
-            if i in self.indices_usados:
-                continue
-            if self._es_participio(token.texto) and token.pos == "ADJ":
-                chunks.agregar_verbo(token.texto)
-                chunks.verbo_gen = token.gen or None
-                self.indices_usados.add(i)
-                return
+        for pos_objetivo in ("VERB", "NOUN", "ADJ"):
+            for i, token in enumerate(tokens):
+                if i in self.indices_usados:
+                    continue
+                if self._es_participio(token.texto) and token.pos == pos_objetivo:
+                    chunks.agregar_verbo(token.texto)
+                    chunks.verbo_gen = token.gen or None
+                    self.indices_usados.add(i)
+                    return
 
     def _buscar_verbo_simple(self, chunks: Chunks, tokens: list[Token]) -> bool:
         """
@@ -160,13 +142,8 @@ class _ConstructorPorOracion:
 
     def _buscar_sustantivo_verbal(self, chunks: Chunks, tokens: list[Token]) -> None:
         """
-        Busca sustantivos que pueden funcionar como verbos.
-        Ssi no hay verbo hasta ahora.
+        Busca sustantivos verbales; el llamador garantiza que no hay verbo.
         """
-        # Solo buscar si no hay verbo
-        if chunks.tiene_verbo():
-            return
-
         for i, token in enumerate(tokens):
             if i in self.indices_usados:
                 continue
