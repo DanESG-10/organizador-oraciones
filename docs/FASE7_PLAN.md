@@ -246,7 +246,7 @@ comentarios del código nuevo se escriben en sus etapas (3 y 5).
 
 | Punto | Estado | Evidencia | Cómo se verifica |
 | :--- | :---: | :--- | :--- |
-| Capa *_dict, to_dict, from_dict | SEGURO | token_datos.py:45-65 | grep + snapshot |
+| Capa *_dict, to_dict, para_diccionario | SEGURO | token_datos.py:45-65 | grep + snapshot |
 | Resultados, concuerda_con, adv | SEGURO | enunciado.py:46; chunks.py:51 | grep+snap |
 | _buscar_adj_compatible | SEGURO | construir_chunks.py:480 | grep + snapshot |
 | tiempo_evaluacion y time | SEGURO | evaluador_oraciones.py:1,90 | grep 6d + snap |
