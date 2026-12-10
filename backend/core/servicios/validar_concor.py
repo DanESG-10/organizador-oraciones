@@ -62,42 +62,39 @@ class ValidarConcordancia:
         permitir_plural: bool = False,
     ) -> bool:
         """
-        Valida concordancia según lo que tenga el nuevo token.
+        Valida concordancia según los rasgos disponibles en el nuevo token.
 
         Prioridad:
-            gen + num → valida ambos estrictamente
-            solo gen  → valida solo género
-            solo num  → valida solo número
-            ninguno   → infiere número por terminación -s, acepta género
+            género + número → valida ambos estrictamente
+            solo género     → valida solo género
+            solo número     → valida solo número
+            ninguno         → infiere número por terminación -s, acepta género
         """
         tiene_gen = nuevo_token.tiene_gen()
         tiene_num = nuevo_token.tiene_num()
 
+        # El orden importa: cada caso posterior asume que los anteriores retornaron.
         # CASO 1: tiene gen y num → validación estricta
-        # Género solo se valida si la referencia también tiene género
-        # Si permitir_plural=True y termina en -s, también acepta Plur
+        # Género solo se valida si la referencia también tiene género.
+        # Si permitir_plural=True y termina en -s, también acepta Plur.
         if tiene_gen and tiene_num:
             num_valido = nuevo_token.num == numero_ref
             if not num_valido and permitir_plural:
                 num_valido = (
                     numero_ref == "Plur" and nuevo_token.texto.lower().endswith("s")
                 )
-            gen_valido = nuevo_token.gen == genero_ref if genero_ref else True
+            gen_valido = not genero_ref or nuevo_token.gen == genero_ref
             return num_valido and gen_valido
 
-        # CASO 2: solo tiene gen → validar solo género
-        if tiene_gen and not tiene_num:
-            if genero_ref:
-                return nuevo_token.gen == genero_ref
-            return True
+        # CASO 2: solo tiene género.
+        if tiene_gen:
+            return not genero_ref or nuevo_token.gen == genero_ref
 
-        # CASO 3: solo tiene num → validar solo número
-        if not tiene_gen and tiene_num:
-            if numero_ref:
-                return nuevo_token.num == numero_ref
-            return True
+        # CASO 3: solo tiene número.
+        if tiene_num:
+            return not numero_ref or nuevo_token.num == numero_ref
 
-        # CASO 4: None/None → inferir número por terminación -s
+        # CASO 4: sin rasgos → inferir número por terminación -s.
         if numero_ref:
             termina_en_s = nuevo_token.texto.lower().endswith("s")
             if termina_en_s:
