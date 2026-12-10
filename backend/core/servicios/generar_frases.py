@@ -261,15 +261,11 @@ class GeneradorOraciones:
 
     def _generar_frases_ambiguas(self, chunks: Chunks) -> list[FraseGenerada]:
         """
-        Genera frases para casos ambiguos.
-        Caso ambiguo: UN DET que concuerda con MÚLTIPLES NOUNs.
+        Genera una frase por combinación ambigua; una lista vacía produce [].
+        Caso ambiguo: un DET que concuerda con múltiples NOUNs.
 
         chunks: Objeto Chunks con combinaciones_ambiguas
-        Lista de FraseGenerada (una por cada combinación)
         """
-        if not chunks.combinaciones_ambiguas:
-            return []
-
         verbo_completo = " ".join(chunks.verbo_pre) if chunks.verbo_pre else ""
         adv_negacion = chunks.adv_negacion
         pron_imp = chunks.pron_imp[0] if chunks.pron_imp else None
