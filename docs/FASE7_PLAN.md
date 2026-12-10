@@ -1,0 +1,506 @@
+# Plan de Factorización Fase 7 (v1.1.0) - Backend
+
+Factorización estructural pura del `backend/` sin cambio de algoritmo ni de salidas.
+
+## 1. Objetivo y regla
+
+- La versión `1.1.0` reorganiza el `backend/` para separar responsabilidades,
+  eliminar código muerto (YAGNI) y mejorar la legibilidad del pipeline.
+- Regla inquebrantable: mantener exactamente la misma salida funcional y el resultado
+  **50/56** sobre el corpus del Anexo A (`CORPUS` unificado con el estándar de oro
+  de `backend/tests/pru.py:108` en la oración #27:
+  `"La puerta fue cerrada con llave"`).
+- Todo hallazgo que altere el comportamiento lingüístico, los puntajes, el orden de
+  candidatas o la clasificación de errores queda **fuera de `1.1.0`** y se registra
+  en la Sección 7.
+
+## 2. Compuertas de verificación
+
+Compuertas automáticas por cada commit:
+
+1. Snapshot determinista sin GPT-2 (`Analizador` + `ConstructorDeChunks` +
+   `GeneradorOraciones` sobre las 56 oraciones de `CORPUS` y las 15 entradas de
+   `baseline/entradas.json`) idéntico al archivo de referencia en `baseline/`.
+2. `ruff check backend` limpio (0 errores y 0 avisos).
+3. `basedpyright backend` limpio (0 errores).
+
+Compuerta manual intermedia ("Checkpoint 0–4"):
+
+4. Al cerrar el Paso 4.2, antes de arrancar la Etapa 5, ejecutar snapshot sin GPT,
+   `ruff check backend`, `basedpyright backend`, `coverage --branch` y el CSV manual
+   con GPT-2 (**50/56**). Si algo falla, no se avanza a la Etapa 5. Al cerrarlo se
+   crea el tag interno `v1.1.0-pre-split` (solo punto de control, no release pública).
+
+Compuerta manual al cierre de cada etapa:
+
+5. El autor ejecuta manualmente el CSV completo con GPT-2 y verifica **50/56** y las
+   mismas 50 oraciones acertadas respecto a la línea base.
+
+Regla de reversión: si algún commit altera el snapshot sin GPT o el CSV con GPT-2
+falla en oraciones distintas a la referencia, se revierte (`git revert`) o se descarta
+el commit antes de continuar.
+
+## 3. Etapas 0 a 8 (un commit por paso)
+
+### Etapa 0: Congelamiento y línea base de referencia
+
+- [ ] **0.1**: Extraer las 56 oraciones a `backend/tests/corpus.py` usando en la #27
+  `"La puerta fue cerrada con llave"` (`pru.py:108`), e importar `CORPUS` en
+  `backend/tests/pru.py` y `backend/tests/eva_or.py`.
+- [ ] **0.2**: Crear el script generador/comparador de snapshot sin GPT-2 y guardar la
+  referencia canónica en `baseline/` (incluyendo `tokens`, `fn` con `es_propio`,
+  `verbo_pre`, `verbo_num or None`, `verbo_gen or None`, `adj`, `pron_imp`,
+  `adv_negacion`, `combinaciones_ambiguas` y `candidatas` en orden).
+- [ ] **0.3**: Crear `backend/requirements-dev.txt` con `coverage`, `ruff` y
+  `basedpyright` (no va en `backend/requirements.txt`). El agente puede instalar
+  `coverage` con `pip install --user coverage` o en el Python del sistema; el autor
+  lo usa también fuera del `venv` para otros proyectos. Ejecutar `coverage run
+  --branch` sobre el snapshot para registrar ramas sin cubrir antes de la Etapa 3,
+  validar manualmente el CSV **50/56** con GPT-2 y crear el tag
+  `v1.1.0-fase7-base`.
+
+### Etapa 1: Borrado de código muerto confirmado (por grupos de dependencias)
+
+Cada grupo elimina consumidores y proveedores juntos para no dejar roturas intermedias:
+
+- [ ] **1.1 (Grupo `Token` dict)**: Borrar `Analizador.analizar_oracion_dict`
+  (`analizador.py:72-78`) y `ValidarConcordancia.validar_concordancia_dict`
+  (`validar_concor.py:110-119`) junto con `Token.to_dict`, `Token.crear_diccionario`
+  y `Token.para_diccionario` (`token_datos.py:45-65`); actualizar comentario en
+  `main.py:114`.
+- [ ] **1.2 (Grupo `Chunks` / `Actantes` dict)**: Borrar
+  `GeneradorOraciones.generar_frases_dict` (`generar_frases.py:304-317`) junto con
+  `Chunks.from_dict` (`chunks.py:108-130`), y borrar `Chunks.to_dict`
+  (`chunks.py:90-105`) junto con `Actantes.to_dict` (`chunks.py:31-37`). Conservar
+  `Actantes.to_token` (`chunks.py:20-29`).
+- [ ] **1.3 (Grupo `Resultados` y campos muertos de `FraseGenerada`)**: Borrar
+  `class Resultados` (`enunciado.py:46-84`), su exportación en
+  `core/modelos/__init__.py:6,13` y `FraseGenerada.to_dict` (`enunciado.py:28-35`);
+  borrar `FraseGenerada.tiempo_evaluacion` (`enunciado.py:16`), `import time` y la
+  medición en `evaluador_oraciones.py:1,90,97-118`, más `FraseGenerada.es_ambigua`
+  (`enunciado.py:17`, `generar_frases.py:299`).
+- [ ] **1.4 (Grupo huérfanos y bloques comentados)**: Borrar `Token.concuerda_con`
+  (`token_datos.py:28-43`), `_ConstructorPorOracion._buscar_adj_compatible`
+  (`construir_chunks.py:480-496`), `Chunks.adv` (`chunks.py:51`,
+  `construir_chunks.py:608`) y bloques comentados (`generar_frases.py:217-228`,
+  `settings.py:124-128`).
+- [ ] **1.5 (Grupo constantes muertas de `Settings`)**: Borrar `ARTICULOS_DEFINIDOS`
+  (`settings.py:36`), `APP_NAME` (`settings.py:131`), `DEBUG` (`settings.py:133`),
+  `USE_GPT2_EVALUATION` (`settings.py:137`) y `MAX_SENTENCES` (`settings.py:139`).
+  Conservar `APP_VERSION` (`settings.py:132`) y definir `MAX_OPCIONES: int = 5`.
+
+### Etapa 2 (ELIMINADA) — Reordenamiento por ejecución
+
+Descartada: el reordenamiento por orden de ejecución se deshace en la Etapa 5, que
+agrupa por responsabilidad. No se renumera el resto de etapas; ver Sección 4.
+
+### Etapa 3: Simplificaciones verificadas (un commit por cambio)
+
+- [ ] **3.1**: Declarar `@dataclass(frozen=True, slots=True)` en `Token`
+  (`token_datos.py:5`). Incluye docstrings y comentarios del código tocado; no se
+  difieren a la Etapa 7.
+- [ ] **3.2**: Renombrar `Actantes` a `Actante` en `chunks.py:11,48,62` y
+  `core/modelos/__init__.py:5,10` (sigue mutable por `construir_chunks.py:687`).
+  Incluye docstrings y comentarios del código tocado; no se difieren a la Etapa 7.
+- [ ] **3.3**: Tipar `Chunks.combinaciones_ambiguas` con `CombinacionAmbigua(TypedDict)`
+  (`sujeto: str`, `objeto: str`) en `chunks.py:57`. Incluye docstrings y comentarios
+  del código tocado; no se difieren a la Etapa 7.
+- [ ] **3.4**: Asignar `None` en lugar de `""` en `verbo_num` y `verbo_gen`
+  (`construir_chunks.py:104,119,128,137,155`). Incluye docstrings y comentarios del
+  código tocado; no se difieren a la Etapa 7.
+- [ ] **3.5**: Quitar doble guarda `tiene_verbo()` en `construir_chunks.py:94,167` y
+  unificar los 3 bucles de `_buscar_participio` (`construir_chunks.py:114-139`) en
+  `for pos_objetivo in ("VERB", "NOUN", "ADJ"):`. Incluye docstrings y comentarios
+  del código tocado; no se difieren a la Etapa 7.
+- [ ] **3.6**: Sustituir los 3 recorridos de `_agregar_frases_nominales`
+  (`construir_chunks.py:344-368`) por un `sorted` estable descendente
+  (`key=lambda par: par[1].tiene_gen() + par[1].tiene_num(), reverse=True`) dentro
+  de cada iteración `for i_det, det in dets_ordenados:`. Incluye docstrings y
+  comentarios del código tocado; no se difieren a la Etapa 7.
+- [ ] **3.7**: Unificar ramas `PROPN` y `PRON` en `_agregar_nombres_propios`
+  (`construir_chunks.py:525-544`) con `if token.pos in ("PROPN", "PRON"):`
+  manteniendo `genero=token.gen or None` y `numero=token.num or None`. Incluye
+  docstrings y comentarios del código tocado; no se difieren a la Etapa 7.
+- [ ] **3.8**: Simplificar condiciones booleanas redundantes en
+  `ValidarConcordancia._concordancia_parcial` (`validar_concor.py:79-108`),
+  verificando con el reporte de `coverage --branch` del Paso 0.3 que las ramas
+  tocadas tengan cobertura (o agregando entradas al verificador antes). Incluye
+  docstrings y comentarios del código tocado; no se difieren a la Etapa 7.
+- [ ] **3.9**: En `generar_frases.py`, extraer `_permutar_dos_actantes` para CASO 1
+  (`L86-L107`) y CASO 2 (`L123-L147`), quitar `and len(sujetos_posibles) == 0` en
+  CASO 4 (`L166`) y CASO 5 (`L192`), quitar `adj` inalcanzable en CASO 4 (`L168`),
+  quitar `if not chunks.combinaciones_ambiguas:` en `L280` y unificar
+  `pron_imp = " ".join(chunks.pron_imp) if chunks.pron_imp else None` en `L285`.
+  Incluye docstrings y comentarios del código tocado; no se difieren a la Etapa 7.
+- [ ] **3.10**: En `evaluador_oraciones.py:140-231`, separar predicados puros
+  `(condicion(chunks) -> bool, bonus: float)` de
+  `_bonificar_frase_con_propio_al_final`, conservando `len(verbo) >= 2` y la
+  asignación sobre `frase.puntaje_naturalidad`. Incluye docstrings y comentarios del
+  código tocado; no se difieren a la Etapa 7.
+
+### Etapa 4: Extracción de `core/lexico.py` y limpieza de `config/settings.py`
+
+- [ ] **4.1**: Crear `backend/core/lexico.py` con `frozenset` (`SUSTANTIVOS_VERBALES`,
+  `PREPOSICIONES_ESPECIALES`, `ADVERBIOS_NEGACION`, `VERBOS_COPULATIVOS`), `tuple`
+  (`JERARQUIA_CLITICOS`, `TERMINACIONES_INFINITIVO`, `TERMINACIONES_GERUNDIO`,
+  `TERMINACIONES_NO_PERSONALES`, `TERMINACIONES_PARTICIPIO`), `MappingProxyType`
+  (`CORRECCIONES_POS`), `MAX_PRON_IMP`, constantes `BONUS_*` y la función
+  `es_participio(palabra: str) -> bool`.
+- [ ] **4.2**: Migrar `analizador.py`, `chunks.py` (`tiene_participio` usa
+  `es_participio` y elimina `import settings`), `construir_chunks.py`,
+  `evaluador_oraciones.py` y `backend/tests/pru.py:236` a `core/lexico.py`; dejar
+  en `settings.py` solo `SPACY_MODEL`, `GPT2_MODEL`, `APP_VERSION` y `MAX_OPCIONES`.
+
+### Etapa 5: División de `construir_chunks.py` por alias temporales
+
+Orden estricto: `contexto` -> `constructor` -> `verbal` -> `nominal` ->
+`ambiguedad` -> `adjetivos`.
+
+- [ ] **5.1 (`contexto.py`)**: Crear `core/servicios/chunking/__init__.py` y
+  `chunking/contexto.py` (`@dataclass class ContextoChunking` con `tokens`,
+  `validador`, `chunks`, `indices_usados`, `total_dets`). Hacer que
+  `_ConstructorPorOracion` en `construir_chunks.py` delegue su estado en
+  `self.ctx = ContextoChunking(...)`. El módulo nuevo en `chunking/` lleva un
+  docstring de módulo de 2–4 líneas explicando su responsabilidad y qué NO hace.
+  Incluye docstrings y comentarios del código tocado; no se difieren a la Etapa 7.
+- [ ] **5.2 (`constructor.py` + alias externo)**: Crear `chunking/constructor.py` con
+  `ConstructorDeChunks` y el flujo de `generar_chunks`, reexportando
+  `ConstructorDeChunks` en `chunking/__init__.py`. Convertir `construir_chunks.py` en
+  alias temporal (`from core.servicios.chunking.constructor import ConstructorDeChunks`)
+  mientras los pasos aún no migrados se invocan por alias internos. El módulo nuevo en
+  `chunking/` lleva un docstring de módulo de 2–4 líneas explicando su responsabilidad
+  y qué NO hace. Incluye docstrings y comentarios del código tocado; no se difieren a
+  la Etapa 7.
+- [ ] **5.3 (`verbal.py`)**: Mover `agregar_verbo`, `_buscar_auxiliar`,
+  `_buscar_participio`, `_buscar_verbo_simple`, `_buscar_gerundio_o_infinitivo`,
+  `_buscar_sustantivo_verbal`, `agregar_preposiciones` y `agregar_adverbios` a
+  `chunking/verbal.py` recibiendo `ctx: ContextoChunking`; conectar `constructor.py`
+  y retirar sus alias internos. El módulo nuevo en `chunking/` lleva un docstring de
+  módulo de 2–4 líneas explicando su responsabilidad y qué NO hace. Incluye docstrings
+  y comentarios del código tocado; no se difieren a la Etapa 7.
+- [ ] **5.4 (`nominal.py`)**: Mover `extraer_determinantes`,
+  `agregar_frases_nominales`, `_noun_puede_ser_plural`, `agregar_det_huerfano`,
+  `agregar_nouns_sin_articulos`, `agregar_pronombres_impersonales` y
+  `agregar_nombres_propios` a `chunking/nominal.py`; dejar alias temporal de
+  `extraer_determinantes` para ambigüedad hasta el paso 5.5. El módulo nuevo en
+  `chunking/` lleva un docstring de módulo de 2–4 líneas explicando su responsabilidad
+  y qué NO hace. Incluye docstrings y comentarios del código tocado; no se difieren a
+  la Etapa 7.
+- [ ] **5.5 (`ambiguedad.py`)**: Mover `detectar_ambiguedad` y `procesar_ambiguedad` a
+  `chunking/ambiguedad.py` importando `extraer_determinantes` desde `chunking.nominal`;
+  retirar el alias interno de `extraer_determinantes`. El módulo nuevo en `chunking/`
+  lleva un docstring de módulo de 2–4 líneas explicando su responsabilidad y qué NO
+  hace. Incluye docstrings y comentarios del código tocado; no se difieren a la Etapa 7.
+- [ ] **5.6 (`adjetivos.py`)**: Mover `agregar_adjetivos`, `_adj_dos_dets` y
+  `_adj_un_det` a `chunking/adjetivos.py`; conectar `constructor.py` y retirar la
+  clase puente `_ConstructorPorOracion`. El módulo nuevo en `chunking/` lleva un
+  docstring de módulo de 2–4 líneas explicando su responsabilidad y qué NO hace.
+  Incluye docstrings y comentarios del código tocado; no se difieren a la Etapa 7.
+- [ ] **5.7 (Retiro del alias `construir_chunks.py`)**: Actualizar imports en
+  `main.py`, `pru.py`, `eva_or.py`, `test.py` y script de snapshot a
+  `from core.servicios.chunking import ConstructorDeChunks`, y borrar
+  `core/servicios/construir_chunks.py`. El módulo nuevo en `chunking/` lleva un
+  docstring de módulo de 2–4 líneas explicando su responsabilidad y qué NO hace.
+  Incluye docstrings y comentarios del código tocado; no se difieren a la Etapa 7.
+
+### Etapa 6: `logging`, `precargar_modelo()`, fachada y ajustes de `main.py` / `test.py`
+
+- [ ] **6.1**: Reemplazar `print()` por `logging.getLogger(__name__)` en
+  `analizador.py`, `evaluador_oraciones.py` y `main.py`; exponer
+  `EvaluadorNaturalidad.precargar_modelo()` público y usarlo en `main.py:56`.
+- [ ] **6.2**: Crear `OrganizadorOraciones` y
+  `ResultadoAnalisis(tokens, chunks, candidatas, mejor)` en
+  `core/servicios/organizador.py`; integrarla en `main.py` (conservando
+  `lock_inferencia`, `tokens=[]`, `version=settings.APP_VERSION`,
+  `MAX_OPCIONES = 5` y `if frases: texto_corregido = (mejor or frases[0]).texto`) y
+  en `pru.py`, `eva_or.py` y `test.py`.
+- [ ] **6.3**: En `backend/tests/test.py:41-45,76-79`, instanciar `Analizador()` una
+  sola vez fuera del bucle y alinear `mostrar_logs`; en `backend/app/main.py:86`,
+  usar `static_path / "index.html"` en vez de `os.path.join(...)` (conservando
+  `import os` para `os.getenv`), verificando `POST /api/corregir` con `TestClient`.
+
+### Etapa 7: Comentarios y docstrings desactualizados
+
+Solo se corrigen comentarios y docstrings que el refactor dejó obsoletos; los
+comentarios del código nuevo se escriben en sus etapas (3 y 5).
+
+- [ ] **7.1**: Actualizar docstrings y comentarios que el refactor dejó obsoletos
+  (`_buscar_participio`, `# CASO 1` en `generar_frases.py:85`, referencias residuales
+  a `orden.py` e imports comentados). Verificar además que los invariantes de la
+  Sección 5 aparecen como comentarios in-code en su punto de uso (CASO 4/5 de
+  `generar_frases.py`, `_bonificar_frase_con_propio_al_final`, `JERARQUIA_CLITICOS`).
+
+### Etapa 8: Cierre de `v1.1.0`
+
+- [ ] **8.1**: Actualizar `APP_VERSION: str = "1.1.0"` en `backend/config/settings.py`.
+- [ ] **8.2**: Ejecutar todas las compuertas (`snapshot` sin GPT, `ruff`,
+  `basedpyright`, prueba HTTP con `TestClient` y CSV manual con GPT-2 en **50/56**)
+  y crear el tag `v1.1.0`.
+
+## 4. Tabla de decisiones
+
+| Punto | Estado | Evidencia | Cómo se verifica |
+| :--- | :---: | :--- | :--- |
+| Capa *_dict, to_dict, from_dict | SEGURO | token_datos.py:45-65 | grep + snapshot |
+| Resultados, concuerda_con, adv | SEGURO | enunciado.py:46; chunks.py:51 | grep+snap |
+| _buscar_adj_compatible | SEGURO | construir_chunks.py:480 | grep + snapshot |
+| tiempo_evaluacion y time | SEGURO | evaluador_oraciones.py:1,90 | grep 6d + snap |
+| es_ambigua | SEGURO | enunciado.py:17; generar_frases.py:299 | grep + snapshot |
+| Constantes Settings + MAX=5 | SEGURO | settings.py:36,131-139 | grep + TestClient |
+| APP_VERSION en FastAPI | SEGURO | settings.py:132; main.py:65 | TestClient openapi |
+| tokens=[] y TokenResponse | FUERA | main.py:29-40,116 | TestClient schema |
+| if frases + (mejor or frases[0]) | SEGURO | main.py:100-108 | TestClient + CSV |
+| Token(frozen=True, slots=True) | SEGURO | token_datos.py:5-18 | check 6a + pyright |
+| Renombrar Actantes a Actante | SEGURO | chunks.py:11,48,62 | grep + pyright |
+| CombinacionAmbigua(TypedDict) | SEGURO | chunks.py:57 | pyright + snapshot |
+| verbo_num/gen solo None | SEGURO | construir_chunks.py:104-155 | check 6e + snap |
+| Doble tiene_verbo y participios | SEGURO | construir_chunks.py:94,114 | 6b + snap |
+| sorted estable en FN | SEGURO | construir_chunks.py:344-368 | snapshot |
+| Unificar PROPN/PRON con or None | SEGURO | construir_chunks.py:525-544 | snapshot |
+| Simplif. _concordancia_parcial | CONDICIONAL | validar_concor.py:79-108 | cov 0.3 |
+| Helpers/guardas generar_frases | CONDICIONAL | generar_frases.py:86-285 | cov 0.3 |
+| Predicados puros evaluador | SEGURO | evaluador_oraciones.py:140 | CSV GPT-2 |
+| core/lexico.py y pru.py | SEGURO | settings.py:23-122; pru.py:236 | snapshot + pru |
+| Reordenar métodos (Etapa 2) | FUERA | construir_chunks.py:34-691 | descartada |
+| Dividir chunking/ con Contexto | SEGURO | construir_chunks.py:25-691 | snap x paso |
+| No unir ambiguedad/_adj_dos | FUERA | construir_chunks.py:278,612 | revisión código |
+| logging, precargar, fachada | SEGURO | main.py:45-117 | TestClient + CSV |
+| Fixes test.py y Path main.py | SEGURO | test.py:76; main.py:86 | correr test.py |
+| Protocol para evaluador | FUERA | evaluador_oraciones.py:14 | pospuesto secc. 7 |
+
+## 5. Invariantes obligatorios
+
+1. **Sin estado mutable compartido a nivel de módulo ni de instancia**: cada petición o
+   análisis crea un `ContextoChunking` propio (`indices_usados` y `total_dets`
+   aislados por oración).
+2. **Orden inalterado de `generar_chunks`**: las etapas corren exactamente en la misma
+   secuencia; en particular, `agregar_pronombres_impersonales` se ejecuta siempre antes
+   que `agregar_nombres_propios` para evitar que `"se/me/le"` se etiqueten como
+   `Actante(es_propio=True)`.
+3. **Orden de candidatas en CASO 4 y CASO 5 (`generar_frases.py:166-215`)**: CASO 4
+   (`pron_imp` presente) genera primero `(None, verbo, actante)` y luego
+   `(actante, verbo, None)`; CASO 5 genera el orden inverso. No invertir ni fusionar
+   porque altera `opciones` en la API y los desempates de `max()`.
+4. **Asignación de `frase.puntaje_naturalidad`**: `_puntuar_frases` y
+   `_bonificar_frase_con_propio_al_final` (`evaluador_oraciones.py:91,229`) deben
+   seguir escribiendo `frase.puntaje_naturalidad` en cada candidata porque
+   `eva_or.py:284-305` lo lee tras `elegir_mejor_frase`.
+5. **`JERARQUIA_CLITICOS` es `tuple[str, ...]` ordenada**: la prioridad depende de
+   `.index()` (`construir_chunks.py:576`).
+6. **`tokens=[]` se conserva**: forma parte del contrato HTTP obligatorio de
+   `CorreccionResponse` (`main.py:29-40,116`).
+7. **Argumentos de `endswith()` son siempre tuplas**: nunca pasar `frozenset` ni
+   `set` a `str.endswith(...)` (provocaría `TypeError` en ejecución).
+
+## 6. Cierre de CONDICIONALES (evidencia ejecutada)
+
+Nota de formato: las líneas de salida de `grep` que superaban 88 caracteres se parten
+con `\` al final de línea sin alterar el contenido.
+
+### 6a) `Token.__post_init__` y asignaciones a atributos de `Token` (`=` simple)
+
+Comando `sed -n '12,18p' backend/core/modelos/token_datos.py`:
+
+```python
+    def __post_init__(self):
+        """Validación básica después de inicialización"""
+        if not self.texto:
+            raise ValueError("El texto del token no puede estar vacío")
+        if not self.pos:
+            raise ValueError("El POS tag es obligatorio")
+```
+
+Comando `grep` de asignaciones a atributos de `Token` (`=` simple):
+
+```text
+$ grep -rnE --exclude-dir=__pycache__ \
+  "\.(texto|pos|gen|num)[[:space:]]*=[^=]" backend/
+
+backend/core/servicios/construir_chunks.py:687: \
+    fn_objetivo.texto = f"{fn_objetivo.texto} {token.texto}"
+```
+
+Dictamen 6a: `__post_init__` no asigna atributos y la única reasignación `.texto =`
+en todo el proyecto ocurre sobre `fn_objetivo` (`Actantes`, no `Token`). Por tanto,
+`Token(frozen=True, slots=True)` queda **SEGURO** y `Actante(frozen=True)` queda
+**FUERA** (debe seguir mutable).
+
+### 6b) Cuerpo de `tiene_verbo()` y usos de `Actantes.to_token()`
+
+Comando `sed -n '69,71p' backend/core/modelos/chunks.py`:
+
+```python
+    def tiene_verbo(self) -> bool:
+        """Verifica si hay al menos un verbo"""
+        return len(self.verbo_pre) > 0
+```
+
+Comando `grep -rn --exclude-dir=__pycache__ "tiene_verbo" backend/`:
+
+```text
+backend/core/modelos/chunks.py:69:    def tiene_verbo(self) -> bool:
+backend/core/servicios/construir_chunks.py:94:        if not chunks.tiene_verbo():
+backend/core/servicios/construir_chunks.py:167:        if chunks.tiene_verbo():
+backend/tests/eva_or.py:230:    if not chunks.tiene_verbo():
+```
+
+Comando `sed -n '20,29p' backend/core/modelos/chunks.py`:
+
+```python
+    def to_token(self) -> Token:
+        """
+        Convierte Actantes a Token para poder usar ValidarConcordancia.
+        """
+        return Token(
+            texto=self.texto,
+            pos="NOUN",
+            gen=self.genero,
+            num=self.numero
+        )
+```
+
+Comando `grep -rn --exclude-dir=__pycache__ "to_token" backend/`:
+
+```text
+backend/core/modelos/chunks.py:20:    def to_token(self) -> Token:
+backend/core/servicios/construir_chunks.py:631: \
+    concuerda_fn1 = self.validador.validar_concordancia([fn1.to_token()], token)
+backend/core/servicios/construir_chunks.py:632: \
+    concuerda_fn2 = self.validador.validar_concordancia([fn2.to_token()], token)
+backend/core/servicios/construir_chunks.py:682: \
+    if self.validador.validar_concordancia([fn.to_token()], token):
+```
+
+Dictamen 6b: `tiene_verbo()` solo evalúa `len(self.verbo_pre) > 0`, por lo que quitar
+la doble guarda en `L94` y `L167` tras retornos tempranos queda **SEGURO**.
+`Actantes.to_token()` tiene 3 llamadas vivas en adjetivos y construye un `Token` sin
+mutaciones ni `""`: conservar `to_token()` es obligatorio (eliminarlo queda **FUERA**)
+y es compatible con `Token(frozen=True)` (**SEGURO**).
+
+### 6c) `coverage --branch` sobre el snapshot y ramas sin cubrir
+
+Comandos `./venv/bin/python -m coverage --version` y `ls baseline/*snapshot*`:
+
+```text
+/home/danito-pc/Workspace/Python/Organizador/venv/bin/python: No module named coverage
+ls: no se puede acceder a 'baseline/*snapshot*': No existe el fichero o el directorio
+```
+
+Dictamen 6c: **NO CERRADO en esta sesión**. El paquete `coverage` no está instalado en
+`./venv` ni en el Python del sistema, y el script de snapshot sin GPT-2 aún no existe
+en `baseline/` (se crea en el Paso 0.2). Las simplificaciones de ramas internas de
+`_concordancia_parcial` (Paso 3.8) y `generar_frases.py` (Paso 3.9) permanecen en
+estado **CONDICIONAL** hasta ejecutar `coverage run --branch` en el Paso 0.3; ninguna
+rama con cobertura 0% se simplificará sin añadir primero entrada de prueba al snapshot.
+
+### 6d) Usos de `time` en `evaluador_oraciones.py` además de `_medir_naturalidad`
+
+Comando `grep -nE "\btime\b|tiempo" backend/core/servicios/evaluador_oraciones.py`:
+
+```text
+1:import time
+100:        Retorna (puntaje, tiempo). Puntaje más alto = más natural.
+102:        tiempo_inicio = time.time()
+117:        tiempo_total = time.time() - tiempo_inicio
+118:        return puntaje_naturalidad, tiempo_total
+```
+
+Dictamen 6d: no existe ningún otro uso de `time` fuera de `_medir_naturalidad`.
+Además del `grep` local, se ejecutó `grep -rn --exclude-dir=__pycache__` para
+`'tiempo_evaluacion'` en `backend/` y confirmar que ningún consumidor (p. ej.
+`eva_or.py`) lo lee:
+
+```text
+$ grep -rn --exclude-dir=__pycache__ 'tiempo_evaluacion' backend/
+
+backend/core/modelos/enunciado.py:11: \
+    tiempo_evaluacion: Tiempo que tardó en evaluar (segundos)
+backend/core/modelos/enunciado.py:16:    tiempo_evaluacion: float | None = None
+backend/core/modelos/enunciado.py:33: \
+    "tiempo_evaluacion": self.tiempo_evaluacion,
+```
+
+Solo figura en `enunciado.py` (docstring, atributo y `to_dict` del Paso 1.3), con 0
+lecturas externas. Eliminar `import time`, el cronómetro de `_medir_naturalidad` y
+`FraseGenerada.tiempo_evaluacion` queda **SEGURO**.
+
+### 6e) Comparaciones de `verbo_num` y `verbo_gen` (Paso 3.4)
+
+Motivo: el snapshot serializa `verbo_num or None`, por lo que enmascara la diferencia
+entre `""` y `None`.
+
+```text
+$ grep -rnE --exclude-dir=__pycache__ \
+  'verbo_(num|gen)[[:space:]]*(==|!=|is|is[[:space:]]+not)' backend/
+
+(sin coincidencias)
+```
+
+Verificación simétrica con `verbo_(num|gen)` a la derecha del operador:
+
+```text
+$ grep -rnE --exclude-dir=__pycache__ \
+  '(==|!=|\bis\b).*verbo_(num|gen)' backend/
+
+backend/core/servicios/generar_frases.py:69: \
+    concuerda_gen = fn.genero == chunks.verbo_gen
+backend/core/servicios/generar_frases.py:70: \
+    concuerda_num = fn.numero == chunks.verbo_num
+```
+
+Dictamen 6e: a la izquierda del operador no hay coincidencias; a la derecha solo
+aparecen `generar_frases.py:69-70`, protegidas por `if datos_completos:`
+(`all([fn.genero, fn.numero, chunks.verbo_gen, chunks.verbo_num])` en `L63-L67`),
+donde ni `""` ni `None` entran nunca. Revisado cada uso, el Paso 3.4 queda **SEGURO**.
+
+**Cierre de Paso 1.4 (`_buscar_adj_compatible` y `Chunks.adv`):**
+
+```text
+$ grep -rn --exclude-dir=__pycache__ '_buscar_adj_compatible' backend/
+
+backend/core/servicios/construir_chunks.py:480:    def _buscar_adj_compatible(
+```
+
+```text
+$ grep -rnE --exclude-dir=__pycache__ '\.adv\b' backend/
+
+backend/core/modelos/chunks.py:98:            "ADV": self.adv,
+backend/core/modelos/chunks.py:122:        chunks.adv = data.get("ADV", [])
+backend/core/servicios/construir_chunks.py:608: \
+    chunks.adv.append(token.texto)
+```
+
+Dictamen cierre 1.4: `_buscar_adj_compatible` solo aparece en su definición
+(**SEGURO**). Para `Chunks.adv` (definido en `chunks.py:51`), `.adv` solo figura en
+`to_dict` y `from_dict` (eliminados en el Paso 1.2) y en `chunks.adv.append(...)` de
+`construir_chunks.py:608` (eliminado junto al atributo en el Paso 1.4), con 0
+lecturas vivas; ambos quedan **SEGURO**.
+
+## 7. Registro de hallazgos pospuestos (fuera de 1.1.0)
+
+1. **`.lower()` asimétrico en participios** (`construir_chunks.py:183`,
+   `chunks.py:85`): `endswith` se evalúa sensible a mayúsculas, a diferencia de
+   gerundios e infinitivos.
+2. **Sufijo `"do"` solapado en `TERMINACIONES_PARTICIPIO`** (`settings.py:54-63`):
+   `"do"` subsume a `"ado"` e `"ido"` y acepta palabras no participiales terminadas en
+   `-do`.
+3. **Preposición sin verbo activa `tiene_verbo()`** (`construir_chunks.py:209-225`,
+   `chunks.py:69-71`): `_agregar_preposiciones` inserta en `verbo_pre` aunque no se
+   haya detectado verbo.
+4. **Clasificación `E2`/`E3` en `eva_or.py:234-239`**: en casos ambiguos de 1 `DET`
+   con 2 o más `NOUN`, `chunks.fn` queda vacío y un fallo de GPT-2 se clasificaría
+   como `E2` en vez de `E3`.
+5. **Triple llamada a `_extraer_determinantes`** (`construir_chunks.py:46,245,337`):
+   se recalcula hasta tres veces seguidas sin cambios en `indices_usados`.
+6. **`typing.Protocol` para el evaluador** (`evaluador_oraciones.py:14`): pospuesto
+   hasta que exista un segundo selector o pruebas unitarias con dobles de prueba.
+
+## 8. Decisiones del autor ya tomadas
+
+1. Conservar `tokens=[]` y `TokenResponse` en `backend/app/main.py:29-40,116` para no
+   romper el esquema de `CorreccionResponse`.
+2. Aceptar el log de `"Solo hay una opción disponible..."` en `main.py` al unificar
+   el flujo en `if frases: mejor = ...; texto_corregido = (mejor or frases[0]).texto`.
+3. Corregir `backend/tests/test.py` (instanciar `Analizador()` una sola vez fuera del
+   bucle en `test.py:44-45,76-79` y alinear `mostrar_logs`) y usar
+   `static_path / "index.html"` en `backend/app/main.py:86`.
