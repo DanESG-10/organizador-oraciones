@@ -457,31 +457,21 @@ class _ConstructorPorOracion:
 
     def _agregar_nombres_propios(self, chunks: Chunks, tokens: list[Token]) -> None:
         """
-        Agrega nombres propios y pronombres.
+        Agrega nombres propios y pronombres personales como actantes propios.
 
-        Refactoriza: agregar_nombres_propios_pronombres() de orden.py (líneas 414-421)
+        Debe ejecutarse después de _agregar_pronombres_impersonales, para que
+        "se/me/le" no queden como Actante(es_propio=True).
         """
         for i, token in enumerate(tokens):
             if i in self.indices_usados:
                 continue
 
-            if token.pos == "PROPN":
+            # PROPN y PRON (él, ella, nosotros...) se tratan igual
+            if token.pos in ("PROPN", "PRON"):
                 chunks.agregar_frase_nominal(
                     texto=token.texto,
-                    genero=token.gen,
-                    numero=token.num,
-                    es_propio=True,
-                )
-                self.indices_usados.add(i)
-
-            elif (
-                token.pos == "PRON"
-            ):  # and token.texto.lower() not in PRONOMBRES_IMPERSONALES:
-                # Pronombre personal (él, ella, ellos, nosotros...)
-                chunks.agregar_frase_nominal(
-                    texto=token.texto,
-                    genero=token.gen if token.gen else None,
-                    numero=token.num if token.num else None,
+                    genero=token.gen or None,
+                    numero=token.num or None,
                     es_propio=True,
                 )
                 self.indices_usados.add(i)
