@@ -1,3 +1,5 @@
+from collections.abc import Callable
+
 import torch
 from config.settings import settings
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -81,11 +83,10 @@ class EvaluadorNaturalidad:
     # -------------------------------------------------------------------------
  
     def _puntuar_frases(self, frases: list[FraseGenerada]) -> None:
-        """
-        Asigna puntaje de naturalidad GPT-2 a cada frase.
-        """
+        """Asigna puntaje base a todas las candidatas antes de aplicar bonus."""
         for frase in frases:
             puntaje = self._medir_naturalidad(frase.texto)
+            # INVARIANTE 4: puntuar cada candidata antes de cualquier bonus.
             frase.puntaje_naturalidad = puntaje
  
             if self.mostrar_logs:
@@ -134,72 +135,58 @@ class EvaluadorNaturalidad:
  
     def _aplicar_bonus_si_aplica_regla(self, frases: list[FraseGenerada], chunks: Chunks) -> None:
         """
-        Detecta qué regla aplica y suma bonus a la frase donde el PROPN/PRON
-        está al final (posición de objeto/agente).
-        Solo se aplica una regla por evaluación (la primera que coincida).
+        Evalúa las reglas en orden y suma el bonus a la frase donde el PROPN/PRON
+        está al final. Solo aplica la primera regla que coincida.
         """
-        reglas = [
-            self._regla_voz_pasiva,
-            self._regla_copulativa,
-            self._regla_pronombre_impersonal,
+        # El orden es significativo: la primera condición verdadera gana.
+        reglas: list[tuple[Callable[[Chunks], bool], float]] = [
+            (self._condicion_voz_pasiva, BONUS_VOZ_PASIVA),
+            (self._condicion_copulativa, BONUS_COPULATIVA),
+            (self._condicion_pronombre_impersonal, BONUS_PRON_IMPERSONAL),
         ]
  
-        for regla in reglas:
-            if regla(frases, chunks):
-                return  # Solo aplica una regla
+        for condicion, bonus in reglas:
+            if condicion(chunks):
+                self._bonificar_frase_con_propio_al_final(frases, chunks, bonus)
+                return
  
     # -------------------------------------------------------------------------
-    # REGLAS SINTÁCTICAS
+    # PREDICADOS DE REGLAS SINTÁCTICAS
     # -------------------------------------------------------------------------
  
-    def _regla_voz_pasiva(self, frases: list[FraseGenerada], chunks: Chunks) -> bool:
+    @staticmethod
+    def _condicion_voz_pasiva(chunks: Chunks) -> bool:
         """
-        Regla 1: AUX + participio + "por"
-        Ejemplo: "el perro fue encontrado por José"
-        → El PROPN/PRON es el agente de la pasiva, va al final.
+        Requiere dos elementos en verbo_pre y la preposición exacta "por".
+        Ej.: "el perro fue encontrado por José" → el agente va al final.
         """
         verbo = chunks.verbo_pre
         tiene_aux_participio = len(verbo) >= 2
         tiene_por = "por" in verbo
- 
-        if not (tiene_aux_participio and tiene_por):
-            return False
- 
-        self._bonificar_frase_con_propio_al_final(frases, chunks, BONUS_VOZ_PASIVA)
-        return True
+        return tiene_aux_participio and tiene_por
 
-    def _regla_copulativa(self, frases: list[FraseGenerada], chunks: Chunks) -> bool:
+    @staticmethod
+    def _condicion_copulativa(chunks: Chunks) -> bool:
         """
-        Regla 2: Verbo copulativo ("es", "parece") + preposición "de"
-        Ejemplo: "el libro es de Juan"
-        → El PROPN/PRON es el complemento, va al final.
+        Verbo copulativo ("es", "parece") y la preposición exacta "de".
+        Ej.: "el libro es de Juan" → el complemento va al final.
         """
         verbos_copulativos = {"es", "parece"}
         verbo = chunks.verbo_pre
- 
+
         tiene_copulativo = any(v.lower() in verbos_copulativos for v in verbo)
         tiene_de = "de" in verbo
- 
-        if not (tiene_copulativo and tiene_de):
-            return False
- 
-        self._bonificar_frase_con_propio_al_final(frases, chunks, BONUS_COPULATIVA)
-        return True
+        return tiene_copulativo and tiene_de
 
-    def _regla_pronombre_impersonal(self, frases: list[FraseGenerada], chunks: Chunks) -> bool:
+    @staticmethod
+    def _condicion_pronombre_impersonal(chunks: Chunks) -> bool:
         """
-        Regla 3: pron_imp + preposición "a"
-        Ejemplo: "le di el libro a María"
-        → El PROPN/PRON es el destinatario, va al final.
+        Pronombre impersonal y la preposición exacta "a".
+        Ej.: "le di el libro a María" → el destinatario va al final.
         """
         tiene_pron_imp = len(chunks.pron_imp) > 0
         tiene_a = "a" in chunks.verbo_pre
- 
-        if not (tiene_pron_imp and tiene_a):
-            return False
- 
-        self._bonificar_frase_con_propio_al_final(frases, chunks, BONUS_PRON_IMPERSONAL)
-        return True
+        return tiene_pron_imp and tiene_a
  
     # -------------------------------------------------------------------------
     # APLICACIÓN DEL BONUS
@@ -207,8 +194,7 @@ class EvaluadorNaturalidad:
  
     def _bonificar_frase_con_propio_al_final(self, frases: list[FraseGenerada], chunks: Chunks, bonus: float) -> None:
         """
-        Suma el bonus al puntaje de la frase donde el PROPN/PRON
-        aparece como última palabra (posición de objeto/agente).
+        Suma el bonus al puntaje existente de cada candidata que termina en PROPN/PRON.
         """
         textos_propios = self._obtener_textos_propios(chunks)
 
@@ -221,6 +207,8 @@ class EvaluadorNaturalidad:
                 assert frase.puntaje_naturalidad is not None, (
                     "La frase debe estar puntuada antes de aplicar bonus"
                 )
+                # INVARIANTE 4: se escribe sobre frase.puntaje_naturalidad de cada candidata coincidente,
+                # porque eva_or.py lo lee tras elegir_mejor_frase.
                 frase.puntaje_naturalidad += bonus
                 if self.mostrar_logs:
                     print(f"✅ Bonus ({bonus}) aplicado a: '{frase.texto}'")
