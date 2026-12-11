@@ -147,16 +147,29 @@ agrupa por responsabilidad. No se renumera el resto de etapas; ver Sección 4.
 
 ### Etapa 4: Extracción de `core/lexico.py` y limpieza de `config/settings.py`
 
-- [ ] **4.1**: Crear `backend/core/lexico.py` con `frozenset` (`SUSTANTIVOS_VERBALES`,
-  `PREPOSICIONES_ESPECIALES`, `ADVERBIOS_NEGACION`, `VERBOS_COPULATIVOS`), `tuple`
-  (`JERARQUIA_CLITICOS`, `TERMINACIONES_INFINITIVO`, `TERMINACIONES_GERUNDIO`,
+- [ ] **4.1**: Crear `backend/core/lexico.py` con conocimiento del idioma: `frozenset`
+  (`SUSTANTIVOS_VERBALES`, `PREPOSICIONES_ESPECIALES`, `ADVERBIOS_NEGACION`,
+  `VERBOS_COPULATIVOS`), `tuple` (`JERARQUIA_CLITICOS`,
+  `TERMINACIONES_INFINITIVO`, `TERMINACIONES_GERUNDIO`,
   `TERMINACIONES_NO_PERSONALES`, `TERMINACIONES_PARTICIPIO`), `MappingProxyType`
-  (`CORRECCIONES_POS`), `MAX_PRON_IMP`, constantes `BONUS_*` y la función
-  `es_participio(palabra: str) -> bool`.
-- [ ] **4.2**: Migrar `analizador.py`, `chunks.py` (`tiene_participio` usa
-  `es_participio` y elimina `import settings`), `construir_chunks.py`,
-  `evaluador_oraciones.py` y `backend/tests/pru.py:236` a `core/lexico.py`; dejar
-  en `settings.py` solo `SPACY_MODEL`, `GPT2_MODEL`, `APP_VERSION` y `MAX_OPCIONES`.
+  (`CORRECCIONES_POS`) y `MAX_PRON_IMP`; incluir también la función
+  `es_participio(palabra: str) -> bool`. Las constantes `BONUS_*` siguen junto a su
+  único consumidor en `evaluador_oraciones.py`, no se trasladan a `lexico.py`.
+- [ ] **4.2a**: Migrar `CORRECCIONES_POS` de `analizador.py` y `pru.py` a
+  `core/lexico.py`; eliminar de `settings.py` ese dato léxico. Mantener allí la
+  configuración que todavía usa la aplicación: `SPACY_MODEL`, `GPT2_MODEL`,
+  `APP_VERSION` y `MAX_OPCIONES`.
+- [ ] **4.2b**: Migrar a `core/lexico.py` los datos léxicos usados por `chunks.py` y
+  `construir_chunks.py`: sustantivos verbales, preposiciones, adverbios de negación,
+  jerarquía y límite de clíticos, y todas las terminaciones. Eliminar de `settings.py`
+  cada dato migrado en este subpaso. `chunks.tiene_participio` debe usar
+  `es_participio` conservando su requisito de al menos dos palabras y dejar de
+  importar `config.settings`.
+- [ ] **4.2c**: Migrar `VERBOS_COPULATIVOS` del set local de
+  `_condicion_copulativa` a `core/lexico.py`. Mantener `BONUS_*` en
+  `evaluador_oraciones.py`. Al cerrar la Etapa 4, comprobar con grep que
+  `settings.py` contiene solo configuración del sistema: `SPACY_MODEL`, `GPT2_MODEL`,
+  `APP_VERSION` y `MAX_OPCIONES`.
 
 ### Etapa 5: División de `construir_chunks.py` por alias temporales
 
@@ -266,7 +279,7 @@ comentarios del código nuevo se escriben en sus etapas (3 y 5).
 | Simplif. _concordancia_parcial | SEGURO | validar_concor.py:79-108 | dif. 6g |
 | Helpers/guardas generar_frases | SEGURO | generar_frases.py:86-285 | dif. 6h |
 | Predicados puros evaluador | SEGURO | evaluador_oraciones.py:140 | CSV GPT-2 |
-| core/lexico.py y pru.py | SEGURO | settings.py:23-122; pru.py:236 | snapshot + pru |
+| core/lexico.py y pru.py | SEGURO | core/lexico.py; migración de CORRECCIONES_POS en pru.py | snapshot + pru.py |
 | Reordenar métodos (Etapa 2) | FUERA | construir_chunks.py:34-691 | descartada |
 | Dividir chunking/ con Contexto | SEGURO | construir_chunks.py:25-691 | snap x paso |
 | No unir ambiguedad/_adj_dos | FUERA | construir_chunks.py:278,612 | revisión código |
@@ -569,3 +582,5 @@ oraciones acertadas respecto de v1.1.0-fase7-base.
 3. Corregir `backend/tests/test.py` (instanciar `Analizador()` una sola vez fuera del
    bucle en `test.py:44-45,76-79` y alinear `mostrar_logs`) y usar
    `static_path / "index.html"` en `backend/app/main.py:86`.
+4. Los pesos de puntuación (`BONUS_*`) permanecen en `evaluador_oraciones.py`: no son
+   conocimiento del idioma.
