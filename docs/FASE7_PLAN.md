@@ -147,7 +147,7 @@ agrupa por responsabilidad. No se renumera el resto de etapas; ver Sección 4.
 
 ### Etapa 4: Extracción de `core/lexico.py` y limpieza de `config/settings.py`
 
-- [ ] **4.1**: Crear `backend/core/lexico.py` con conocimiento del idioma: `frozenset`
+- [x] **4.1**: Crear `backend/core/lexico.py` con conocimiento del idioma: `frozenset`
   (`SUSTANTIVOS_VERBALES`, `PREPOSICIONES_ESPECIALES`, `ADVERBIOS_NEGACION`,
   `VERBOS_COPULATIVOS`), `tuple` (`JERARQUIA_CLITICOS`,
   `TERMINACIONES_INFINITIVO`, `TERMINACIONES_GERUNDIO`,
@@ -155,17 +155,17 @@ agrupa por responsabilidad. No se renumera el resto de etapas; ver Sección 4.
   (`CORRECCIONES_POS`) y `MAX_PRON_IMP`; incluir también la función
   `es_participio(palabra: str) -> bool`. Las constantes `BONUS_*` siguen junto a su
   único consumidor en `evaluador_oraciones.py`, no se trasladan a `lexico.py`.
-- [ ] **4.2a**: Migrar `CORRECCIONES_POS` de `analizador.py` y `pru.py` a
+- [x] **4.2a**: Migrar `CORRECCIONES_POS` de `analizador.py` y `pru.py` a
   `core/lexico.py`; eliminar de `settings.py` ese dato léxico. Mantener allí la
   configuración que todavía usa la aplicación: `SPACY_MODEL`, `GPT2_MODEL`,
   `APP_VERSION` y `MAX_OPCIONES`.
-- [ ] **4.2b**: Migrar a `core/lexico.py` los datos léxicos usados por `chunks.py` y
+- [x] **4.2b**: Migrar a `core/lexico.py` los datos léxicos usados por `chunks.py` y
   `construir_chunks.py`: sustantivos verbales, preposiciones, adverbios de negación,
   jerarquía y límite de clíticos, y todas las terminaciones. Eliminar de `settings.py`
   cada dato migrado en este subpaso. `chunks.tiene_participio` debe usar
   `es_participio` conservando su requisito de al menos dos palabras y dejar de
   importar `config.settings`.
-- [ ] **4.2c**: Migrar `VERBOS_COPULATIVOS` del set local de
+- [x] **4.2c**: Migrar `VERBOS_COPULATIVOS` del set local de
   `_condicion_copulativa` a `core/lexico.py`. Mantener `BONUS_*` en
   `evaluador_oraciones.py`. Al cerrar la Etapa 4, comprobar con grep que
   `settings.py` contiene solo configuración del sistema: `SPACY_MODEL`, `GPT2_MODEL`,
@@ -550,12 +550,27 @@ comprobó que `"Por"` y `"De"` con mayúscula no activan sus respectivas reglas.
 Compuerta manual de cierre de Etapa 3 ejecutada por el autor: EMR 50/56 y las mismas 50
 oraciones acertadas respecto de v1.1.0-fase7-base.
 
+### 6j) Extracción de `core/lexico.py` (Etapa 4)
+
+Commit de código `bbb4cdd` (7 archivos, 127 inserciones, 162 borrados). Snapshot
+idéntico byte a byte (70262 bytes), Ruff limpio y basedpyright con **0 errores / 241
+warnings** tanto en la base como en el árbol nuevo, con el mismo comando
+(`PYTHONPATH=backend`): **5 diagnósticos nuevos**, todos `reportMissingTypeStubs` de
+`core.lexico`, y **5 desaparecidos** (3 stubs de `config.settings`, un
+`reportUnknownArgumentType` del `.index` y un `reportUnannotatedClassAttribute`).
+`coverage --branch`: `lexico.py`, `settings.py` y `analizador.py` al 100 %.
+`settings.py` queda solo con `SPACY_MODEL`, `GPT2_MODEL`, `APP_VERSION` y
+`MAX_OPCIONES`. Los `BONUS_*` se quedan en `evaluador_oraciones.py`.
+
+Checkpoint 0-4 ejecutado por el autor: EMR 50/56 y las mismas 50 oraciones. Tag
+`v1.1.0-pre-split`.
+
 ## 7. Registro de hallazgos pospuestos (fuera de 1.1.0)
 
 1. **`.lower()` asimétrico en participios** (`construir_chunks.py:183`,
    `chunks.py:85`): `endswith` se evalúa sensible a mayúsculas, a diferencia de
    gerundios e infinitivos.
-2. **Sufijo `"do"` solapado en `TERMINACIONES_PARTICIPIO`** (`settings.py:54-63`):
+2. **Sufijo `"do"` solapado en `TERMINACIONES_PARTICIPIO`** (`core/lexico.py`, `TERMINACIONES_PARTICIPIO`):
    `"do"` subsume a `"ado"` e `"ido"` y acepta palabras no participiales terminadas en
    `-do`.
 3. **Preposición sin verbo activa `tiene_verbo()`** (`construir_chunks.py:209-225`,
