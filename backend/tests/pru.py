@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from config.settings import settings
+from core.lexico import CORRECCIONES_POS
 from core.servicios.analizador import Analizador
 from core.servicios.construir_chunks import ConstructorDeChunks
 from core.servicios.evaluador_oraciones import EvaluadorNaturalidad
@@ -55,12 +55,11 @@ def evaluar_corpus():
         # 1. Lógica de Error: Solo marcar E3 si falló habiendo múltiples opciones
         tipo_error = "Error" if (not es_correcto and len(candidatas) > 1) else ""
 
-        # 2. Verificar si usó el corrector de POS (de settings.py)
+        # 2. Verificar si usó el corrector de POS (CORRECCIONES_POS)
         uso_corrector = "No"
         palabras_entrada = entrada.split()
-        # Accedemos a settings.CORRECCIONES_POS que definiste en settings.py
         for p in palabras_entrada:
-            if p.lower() in settings.CORRECCIONES_POS:
+            if p.lower() in CORRECCIONES_POS:
                 uso_corrector = "Sí"
                 break
 

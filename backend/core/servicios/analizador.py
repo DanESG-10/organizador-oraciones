@@ -1,6 +1,7 @@
 import spacy
 from config.settings import settings
 
+from core.lexico import CORRECCIONES_POS
 from core.modelos.token_datos import Token
 
 
@@ -32,8 +33,8 @@ class Analizador:
         Corrige etiquetas POS configuradas para palabras que spaCy clasifica mal.
         """
         palabra_lower = token.texto.lower()
-        if palabra_lower in settings.CORRECCIONES_POS:
-            c = settings.CORRECCIONES_POS[palabra_lower]
+        if palabra_lower in CORRECCIONES_POS:
+            c = CORRECCIONES_POS[palabra_lower]
             return Token(
                 texto= token.texto,
                 pos= c["pos"],

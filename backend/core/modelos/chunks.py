@@ -1,8 +1,7 @@
 from dataclasses import dataclass, field
 from typing import TypedDict
 
-from config.settings import settings
-
+from core.lexico import es_participio
 from core.modelos.token_datos import Token
 
 """se crean las frases nominales
@@ -79,7 +78,7 @@ class Chunks:
         if len(self.verbo_pre) < 2:
             return False
         for v in self.verbo_pre:
-            if any(v.endswith(t) for t in settings.TERMINACIONES_PARTICIPIO):
+            if es_participio(v):
                 return True
         
         return False

@@ -1,6 +1,15 @@
 
-from config.settings import settings
-
+from core.lexico import (
+    ADVERBIOS_NEGACION,
+    JERARQUIA_CLITICOS,
+    MAX_PRON_IMP,
+    PREPOSICIONES_ESPECIALES,
+    SUSTANTIVOS_VERBALES,
+    TERMINACIONES_GERUNDIO,
+    TERMINACIONES_INFINITIVO,
+    TERMINACIONES_NO_PERSONALES,
+    es_participio,
+)
 from core.modelos.chunks import Chunks, CombinacionAmbigua
 from core.modelos.token_datos import Token
 from core.servicios.validar_concor import ValidarConcordancia
@@ -126,7 +135,7 @@ class _ConstructorPorOracion:
                 texto_min = token.texto.lower()
 
                 # Las formas no personales no ocupan el lugar del verbo conjugado.
-                if texto_min.endswith(settings.terminaciones_no_personales):
+                if texto_min.endswith(TERMINACIONES_NO_PERSONALES):
                     continue
 
                 chunks.agregar_verbo(token.texto)
@@ -144,7 +153,7 @@ class _ConstructorPorOracion:
             if i in self.indices_usados:
                 continue
 
-            if token.texto.lower() in settings.SUSTANTIVOS_VERBALES:
+            if token.texto.lower() in SUSTANTIVOS_VERBALES:
                 chunks.agregar_verbo(token.texto)
                 chunks.verbo_num = "Sing"
                 self.indices_usados.add(i)
@@ -153,7 +162,7 @@ class _ConstructorPorOracion:
     def _es_participio(self, palabra: str) -> bool:
         """Comprueba si la palabra termina con alguna terminación de participio configurada."""
 
-        return any(palabra.endswith(t) for t in settings.TERMINACIONES_PARTICIPIO)
+        return es_participio(palabra)
 
     def _buscar_gerundio_o_infinitivo(
         self, chunks: Chunks, tokens: list[Token]
@@ -161,16 +170,13 @@ class _ConstructorPorOracion:
         """
         Busca un verbo gerundio o infinitivo. Devuelve True si encontró uno.
         """
-        terminaciones_gerundio = ("ando", "iendo", "yendo")
-        terminaciones_infinitivo = ("ar", "er", "ir")
-
         for i, token in enumerate(tokens):
             if i in self.indices_usados:
                 continue
 
             texto_min = token.texto.lower()
-            es_gerundio = texto_min.endswith(terminaciones_gerundio)
-            es_infinitivo = texto_min.endswith(terminaciones_infinitivo)
+            es_gerundio = texto_min.endswith(TERMINACIONES_GERUNDIO)
+            es_infinitivo = texto_min.endswith(TERMINACIONES_INFINITIVO)
 
             if (es_gerundio or es_infinitivo) and token.pos in ["VERB", "AUX"]:
                 chunks.agregar_verbo(token.texto)
@@ -190,7 +196,7 @@ class _ConstructorPorOracion:
 
             es_prepo = token.pos == "ADP" or (
                 token.pos == "NOUN"
-                and token.texto.lower() in settings.PREPOSICIONES_ESPECIALES
+                and token.texto.lower() in PREPOSICIONES_ESPECIALES
             )
 
             if es_prepo:
@@ -466,32 +472,16 @@ class _ConstructorPorOracion:
         """
         Reserva los clíticos reconocidos antes de clasificarlos como nombres propios.
         """
-        # La posición en esta lista define la prioridad de selección.
-        JERARQUIA = [
-            "se",
-            "te",
-            "me",
-            "le",
-            "lo",
-            "la",
-            "nos",
-            "os",
-            "les",
-            "las",
-            "los",
-        ]
-        MAX_PRON_IMP = 3
-
         # Recolectar todos los pronombres impersonales presentes (sin usar)
         candidatos = []
         for i, token in enumerate(tokens):
             if i in self.indices_usados:
                 continue
-            if token.pos == "PRON" and token.texto.lower() in JERARQUIA:
+            if token.pos == "PRON" and token.texto.lower() in JERARQUIA_CLITICOS:
                 candidatos.append((i, token))
 
-        # Se eligen primero los pronombres que aparecen antes en JERARQUIA.
-        candidatos.sort(key=lambda x: JERARQUIA.index(x[1].texto.lower()))
+        # Se eligen primero los clíticos que aparecen antes en JERARQUIA_CLITICOS.
+        candidatos.sort(key=lambda x: JERARQUIA_CLITICOS.index(x[1].texto.lower()))
         seleccionados = candidatos[:MAX_PRON_IMP]
 
         for i, token in seleccionados:
@@ -513,13 +503,11 @@ class _ConstructorPorOracion:
         """
         Añade el primer adverbio de negación libre que aparece en la oración.
         """
-        adverbios_negacion = {"no", "nunca", "jamás", "tampoco", "ni"}
-
         for i, token in enumerate(tokens):
             if i in self.indices_usados:
                 continue
 
-            if token.pos == "ADV" and token.texto.lower() in adverbios_negacion:
+            if token.pos == "ADV" and token.texto.lower() in ADVERBIOS_NEGACION:
                 chunks.adv_negacion = token.texto
                 self.indices_usados.add(i)
                 break

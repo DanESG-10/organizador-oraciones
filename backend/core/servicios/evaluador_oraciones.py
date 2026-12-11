@@ -4,6 +4,7 @@ import torch
 from config.settings import settings
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
+from core.lexico import VERBOS_COPULATIVOS
 from core.modelos import Chunks
 from core.modelos.enunciado import FraseGenerada
 
@@ -171,10 +172,9 @@ class EvaluadorNaturalidad:
         Verbo copulativo ("es", "parece") y la preposición exacta "de".
         Ej.: "el libro es de Juan" → el complemento va al final.
         """
-        verbos_copulativos = {"es", "parece"}
         verbo = chunks.verbo_pre
 
-        tiene_copulativo = any(v.lower() in verbos_copulativos for v in verbo)
+        tiene_copulativo = any(v.lower() in VERBOS_COPULATIVOS for v in verbo)
         tiene_de = "de" in verbo
         return tiene_copulativo and tiene_de
 
