@@ -16,7 +16,7 @@ sys.path.insert(0, str(root_path))
 
 from config.settings import settings
 
-# TUS IMPORTACIONES DE SERVICIOS
+# Servicios que procesan la oración y generan sus alternativas.
 from core.servicios.analizador import Analizador
 from core.servicios.construir_chunks import ConstructorDeChunks
 from core.servicios.evaluador_oraciones import EvaluadorNaturalidad
@@ -45,17 +45,17 @@ class CorreccionResponse(BaseModel):  # lo que responde la api
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     print("🚀 Cargando modelos y servicios... (esto solo ocurre una vez)")
-    # Por defecto serializa el acceso a spaCy/GPT-2; USAR_LOCK_INFERENCIA=0 permite probar sin Lock.
+    # El lock serializa la inferencia; la variable permite desactivarlo explícitamente.
     usar_lock = os.getenv("USAR_LOCK_INFERENCIA", "1") != "0"
     app.state.lock_inferencia = threading.Lock() if usar_lock else nullcontext()
-    app.state.analizador = Analizador()  # Esto ya carga spaCy internamente
+    app.state.analizador = Analizador()
     app.state.constructor_chunks = ConstructorDeChunks()
     app.state.generador = GeneradorOraciones()
     evaluador = EvaluadorNaturalidad(mostrar_logs=True)
 
-    # FORZAMOS LA CARGA DE GPT-2 AHORA MISMO
+    # Precarga GPT-2 para que la primera petición no espere a cargar el modelo.
     print("🔄 Forzando carga de GPT-2 en memoria...")
-    evaluador._cargar_modelo_si_es_necesario()  # <--- Llamada explícita para cargar GPT-2
+    evaluador._cargar_modelo_si_es_necesario()
     app.state.evaluador = evaluador
     print("✅ GPT-2 cargado y listo en memoria")
 
@@ -79,7 +79,7 @@ if cors_origins:
     )
 
 # Servir archivos estáticos
-# El mount va DESPUES de los endpoints para no interceptar / ni /api/corregir
+# Monta los archivos al final para que las rutas de la API tengan prioridad.
 static_path = root_path.parent / "frontend"
 
 
@@ -93,7 +93,6 @@ async def read_index():
 def corregir(request: CorreccionRequest, http_request: Request):
     state = http_request.app.state
     with state.lock_inferencia:
-        # Procesar la oración
         tokens_obj = state.analizador.analizar_oracion(request.texto)
 
         chunks = state.constructor_chunks.generar_chunks(tokens_obj)
@@ -102,7 +101,7 @@ def corregir(request: CorreccionRequest, http_request: Request):
         texto_corregido = request.texto
         if len(frases) > 0:
             if len(frases) > 1:
-                # GPT-2 ya está en memoria
+                # El modelo se precarga al iniciar y aquí compara varias candidatas.
                 mejor = state.evaluador.elegir_mejor_frase(frases, chunks)
                 texto_corregido = mejor.texto if mejor else frases[0].texto
             else:
@@ -112,13 +111,12 @@ def corregir(request: CorreccionRequest, http_request: Request):
         texto_original=request.texto,
         texto_corregido=texto_corregido,
         opciones=[f.texto for f in frases[: settings.MAX_OPCIONES]],
-        # tokens: disponible cuando el frontend lo necesite.
-        # solo se omite de la respuesta por ahora.
+        # Se conserva el campo del esquema aunque esta respuesta todavía lo deja vacío.
         tokens=[],
     )
 
 
-# Mount en / al final -- los endpoints declarados antes tienen prioridad
+# El montaje final sirve de fallback sin ocultar las rutas declaradas antes.
 app.mount("/", StaticFiles(directory=static_path), name="static")
 
 if __name__ == "__main__":

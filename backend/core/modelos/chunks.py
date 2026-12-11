@@ -8,10 +8,10 @@ from core.modelos.token_datos import Token
 """se crean las frases nominales
 apartir de las palabras o tokens
 """
-@dataclass      #se usa para modelos, contenedores, ahora el __init__
+@dataclass      # Genera el constructor y la representación de los campos.
 class Actante:
     """
-    Representa un actante, eje: "los estudiantes".
+    Representa una frase nominal que puede ocupar la posición de sujeto u objeto.
     """
     texto: str
     genero: str | None = None
@@ -20,7 +20,7 @@ class Actante:
 
     def to_token(self) -> Token:
         """
-        Convierte el actante a Token para poder usar ValidarConcordancia.
+        Convierte el actante en un NOUN para comprobar su concordancia.
         """
         return Token(
             texto=self.texto,
@@ -31,7 +31,7 @@ class Actante:
 
 
 class CombinacionAmbigua(TypedDict):
-    """Estructura estática de una combinación ambigua, sin cambiar sus dicts."""
+    """Sujeto y objeto de una posible lectura de una oración ambigua."""
 
     sujeto: str
     objeto: str
@@ -40,16 +40,13 @@ class CombinacionAmbigua(TypedDict):
 @dataclass
 class Chunks:
     """
-    Contenedor de fragmentos y de palabras clasificadas por categoría
-        fn: Lista de frases nominales
-        ...
-        combinaciones_ambiguas: Combinaciones con claves sujeto y objeto
+    Agrupa los actantes, el verbo y los demás componentes de una oración.
     """
     fn: list[Actante] = field(default_factory=list)
     verbo_pre: list[str] = field(default_factory=list)
     adj: list[str] = field(default_factory=list)
     #nombres: List[str] = field(default_factory=list)
-    pron_imp: list[str] = field(default_factory=list) # "se" no siempre es un pronomobre imp, pero no varía
+    pron_imp: list[str] = field(default_factory=list) # Clíticos que preceden al verbo; no todos son impersonales.
     verbo_num: str | None = None
     verbo_gen: str | None = None
     adv_negacion: str | None = None
@@ -78,6 +75,7 @@ class Chunks:
         return len(self.combinaciones_ambiguas) > 0
     
     def tiene_participio(self) -> bool:
+        """Indica si el verbo tiene al menos dos palabras y alguna termina como participio (auxiliar + participio, ej.: "ha comido")."""
         if len(self.verbo_pre) < 2:
             return False
         for v in self.verbo_pre:

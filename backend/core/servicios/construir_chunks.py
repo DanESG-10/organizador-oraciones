@@ -13,39 +13,37 @@ class ConstructorDeChunks:
     """
 
     def __init__(self):
-        # ValidarConcordancia no guarda atributos; es seguro compartirlo.
+        # El validador no conserva estado entre llamadas y puede compartirse.
         self.validador = ValidarConcordancia()
 
     def generar_chunks(self, tokens: list[Token]) -> Chunks:
-        # Cambio Fase 4: cada oración estrena su propio _ConstructorPorOracion
-        # para que indices_usados y total_dets no se pisen entre peticiones simultáneas.
+        # Un constructor por llamada evita compartir índices y contadores entre solicitudes.
         return _ConstructorPorOracion(self.validador).generar_chunks(tokens)
 
 
 class _ConstructorPorOracion:
-    """Ejecuta el armado de chunks de UNA sola oración con su propio estado."""
+    """Construye los chunks de una oración con estado aislado de otras solicitudes."""
 
     def __init__(self, validador: ValidarConcordancia):
         self.validador = validador
-        # Antes vivían en ConstructorDeChunks (compartidos); ahora son locales a esta oración:
+        # Estos valores pertenecen a esta oración y no se comparten entre análisis simultáneos.
         self.indices_usados: set[int] = set()
         self.total_dets: int = 0
 
     def generar_chunks(self, tokens: list[Token]) -> Chunks:
         """
-        se usan las funciones necesaria para llenar
-        el contenedor de chunks
+        Clasifica los tokens en grupos verbales, nominales y otros elementos.
         """
         chunks = Chunks()
 
-        # ORDEN DE PROCESAMIENTO
+        # Cada etapa marca los tokens que consume para que las siguientes no los dupliquen.
         self._agregar_verbo(chunks, tokens)
         self._agregar_preposiciones(chunks, tokens)
 
-        # Guardar total_dets ANTES de marcar ningún índice
+        # Se cuenta antes de marcar tokens como usados; después, los determinantes ya consumidos no se contarían.
+        # Con 2 o más determinantes los adjetivos se validan contra dos frases nominales; con menos, contra una.
         _, self.total_dets = self._extraer_determinantes(tokens)
 
-        # Detectar y manejar ambigüedad
         hay_amb, det_info, nouns, adjs = self._detectar_ambiguedad(tokens)
 
         # _detectar_ambiguedad solo devuelve hay_amb=True junto a una tupla (i_det, det), nunca None.
@@ -56,7 +54,8 @@ class _ConstructorPorOracion:
             self._agregar_det_huerfano(chunks, tokens)
             self._agregar_nouns_sin_articulos(chunks, tokens)
 
-        # Agregar elementos restantes
+        # Se reservan primero para que "se", "me" y "le" no se clasifiquen también
+        # como actantes propios.
         self._agregar_pronombres_impersonales(chunks, tokens)
         self._agregar_nombres_propios(chunks, tokens)
         self._agregar_adjetivos(chunks, tokens)
@@ -64,16 +63,14 @@ class _ConstructorPorOracion:
 
         return chunks
 
-    # EMPEZAMOS CON EL VERBO
+    # BÚSQUEDA DEL VERBO
 
     def _agregar_verbo(self, chunks: Chunks, tokens: list[Token]) -> None:
         """
-        Orden de búsqueda:
-        1. AUX + participio ("ha comido")
-        2. VERB simple ("corre")
-        3. Sustantivos verbales ("baila", "copia")
+        Busca primero AUX + participio, luego un verbo simple o no personal y,
+        por último, un sustantivo verbal.
         """
-        # 1. Buscar AUX + participio
+        # Un auxiliar necesita un participio para formar el verbo compuesto.
         aux_idx = self._buscar_auxiliar(chunks, tokens)
         if aux_idx is not None:
             self._buscar_participio(chunks, tokens)
@@ -86,17 +83,17 @@ class _ConstructorPorOracion:
             self._buscar_gerundio_o_infinitivo(chunks, tokens)
             return
 
-        # 3. Si no hubo VERB simple, intentar agregar SOLO el gerundio
+        # Si no hay verbo conjugado, intenta añadir una forma no personal.
         if self._buscar_gerundio_o_infinitivo(chunks, tokens):
             return
 
-        # 4. Caso extremo: Si sigue sin haber verbo, buscar sustantivo verbal
+        # Si tampoco hay forma no personal, busca un sustantivo con valor verbal.
         if not chunks.tiene_verbo():
             self._buscar_sustantivo_verbal(chunks, tokens)
 
     def _buscar_auxiliar(self, chunks: Chunks, tokens: list[Token]) -> int | None:
         """
-        Busca verbo auxiliar (AUX). -- Índice del AUX encontrado, o None
+        Añade el primer AUX libre al verbo y devuelve su índice, o None si no hay.
         """
         for i, token in enumerate(tokens):
             if token.pos == "AUX" and i not in self.indices_usados:
@@ -122,17 +119,16 @@ class _ConstructorPorOracion:
 
     def _buscar_verbo_simple(self, chunks: Chunks, tokens: list[Token]) -> bool:
         """
-        Busca verbo principal (VERB). True si encontró verbo, False si no
+        Añade el primer verbo conjugado libre y devuelve si encontró uno.
         """
         for i, token in enumerate(tokens):
             if token.pos == "VERB" and i not in self.indices_usados:
                 texto_min = token.texto.lower()
 
-                # Si termina en gerundio o infinitivo, lo saltamos
+                # Las formas no personales no ocupan el lugar del verbo conjugado.
                 if texto_min.endswith(settings.terminaciones_no_personales):
                     continue
 
-                # Si pasa el filtro, es nuestro verbo conjugado
                 chunks.agregar_verbo(token.texto)
                 chunks.verbo_num = token.num or None
                 self.indices_usados.add(i)
@@ -155,7 +151,7 @@ class _ConstructorPorOracion:
                 return
 
     def _es_participio(self, palabra: str) -> bool:
-        """Verifica si una palabra tiene terminación de participio."""
+        """Comprueba si la palabra termina con alguna terminación de participio configurada."""
 
         return any(palabra.endswith(t) for t in settings.TERMINACIONES_PARTICIPIO)
 
@@ -179,13 +175,14 @@ class _ConstructorPorOracion:
             if (es_gerundio or es_infinitivo) and token.pos in ["VERB", "AUX"]:
                 chunks.agregar_verbo(token.texto)
                 self.indices_usados.add(i)
-                return True  # Éxito
+                return True
         return False
 
     # PREPOSICIONES
     def _agregar_preposiciones(self, chunks: Chunks, tokens: list[Token]) -> None:
         """
-        Agrega preposiciones al chunk verbal.
+        Añade al verbo la primera preposición libre de la oración; solo se añade una.
+        Cuenta como preposición una palabra etiquetada ADP, o una etiquetada NOUN que figure en PREPOSICIONES_ESPECIALES.
         """
         for i, token in enumerate(tokens):
             if i in self.indices_usados:
@@ -201,7 +198,7 @@ class _ConstructorPorOracion:
                 self.indices_usados.add(i)
                 break
 
-    ## AMBIGUEDAD
+    # DETECCIÓN DE AMBIGÜEDAD
     def _detectar_ambiguedad(
         self, tokens: list[Token]
     ) -> tuple[
@@ -212,12 +209,8 @@ class _ConstructorPorOracion:
         Ambigüedad: UN DET + DOS+ NOUNs compatibles
         Ejemplo: "el perro come pescado"
 
-        Returns:
-            Tupla de 4 elementos:
-            - hay_ambiguedad (bool)
-            - det_info (Tuple[int, Token] o None)
-            - nouns_compatibles (List[Tuple[int, Token]])
-            - adjs_compatibles (List[Tuple[int, Token]])
+        Devuelve si hay ambigüedad, el determinante y las listas de nombres
+        y adjetivos compatibles.
         """
         dets_ordenados, total_dets = self._extraer_determinantes(tokens)
 
@@ -260,9 +253,7 @@ class _ConstructorPorOracion:
         adjs_compatibles: list[tuple[int, Token]],
     ) -> None:
         """
-        Procesa casos ambiguos generando combinaciones posibles.
-        Refactoriza: procesar_datos_ambiguos() de orden.py (líneas 238-296)
-        Genera 2 o 4 combinaciones según si hay ADJ.
+        Genera alternativas de sujeto y objeto, incluyendo el adjetivo si existe.
         """
         i_det, det = det_info
         det_token = det.texto
@@ -291,13 +282,12 @@ class _ConstructorPorOracion:
                 {"sujeto": f"{det_token} {sus2}", "objeto": f"{sus1} {adj_token}"},
             ]
 
-            # Marcar ADJ como usado
+            # El adjetivo ya forma parte de estas combinaciones y no debe añadirse otra vez.
             self.indices_usados.add(i_adj)
 
-        # Guardar combinaciones
         chunks.combinaciones_ambiguas = combinaciones
 
-        # Marcar índices como usados
+        # Estos tokens ya están representados en las combinaciones y no deben reutilizarse.
         self.indices_usados.update([i_det, i_noun1, i_noun2])
 
     # FRASES NOMINALES
@@ -329,7 +319,6 @@ class _ConstructorPorOracion:
             )
 
             for i_noun, noun in nouns_ordenados:
-                # Revisar si aplica permitir_plural
                 permitir_plural = self._noun_puede_ser_plural(noun, tokens, i_noun)
 
                 if not self.validador.validar_concordancia(
@@ -337,7 +326,6 @@ class _ConstructorPorOracion:
                 ):
                     continue
 
-                # Concordancia válida → construir FN y guardar
                 chunks.agregar_frase_nominal(
                     texto=f"{det.texto} {noun.texto}",
                     genero=noun.gen if noun.tiene_gen() else det.gen,
@@ -356,13 +344,13 @@ class _ConstructorPorOracion:
         Solo aplica si no hay otro NOUN disponible con num=Plur
         o que termine en -s que compita por el mismo DET.
         """
-        # Solo aplica si termina en -s y tiene num=Sing
+        # Una forma singular terminada en -s puede confundirse con un plural.
         if not noun.texto.lower().endswith("s"):
             return False
         if noun.num != "Sing":
             return False
 
-        # Revisar si hay otro NOUN que sea claramente plural
+        # Si hay otro sustantivo plural, no fuerces esta lectura para el actual.
         for i, token in enumerate(tokens):
             if token.pos != "NOUN" or i in self.indices_usados or i == i_noun:
                 continue
@@ -391,7 +379,6 @@ class _ConstructorPorOracion:
             if det.pos != "DET" or i_det in self.indices_usados:
                 continue
 
-            # Hay un DET huérfano → buscar ADJ compatible
             for i_adj, adj in enumerate(tokens):
                 if adj.pos != "ADJ" or i_adj in self.indices_usados:
                     continue
@@ -399,7 +386,6 @@ class _ConstructorPorOracion:
                 if not self.validador.validar_concordancia([det], adj):
                     continue
 
-                # Concordancia válida → construir FN
                 chunks.agregar_frase_nominal(
                     texto=f"{det.texto} {adj.texto}",
                     genero=adj.gen if adj.tiene_gen() else det.gen,
@@ -413,16 +399,15 @@ class _ConstructorPorOracion:
         self, tokens: list[Token]
     ) -> tuple[list[tuple[int, Token]], int]:
         """
-        Extrae y clasifica determinantes en definidos e indefinidos.
-        Refactoriza: extraer_determinantes()
+        Separa los determinantes libres entre los que tienen género y los que no.
+        Devuelve la lista (primero los que tienen género) y el total de determinantes libres.
         """
-        # Identificar determinantes
         dets_indices = []
         for i, token in enumerate(tokens):
             if token.pos == "DET" and i not in self.indices_usados:
                 dets_indices.append((i, token))
 
-        # Separar definidos e indefinidos
+        # Se separan por género porque el género de un determinante permite validar mejor la concordancia con el sustantivo.
         dets_definidos = []
         dets_indefinidos = []
 
@@ -432,7 +417,7 @@ class _ConstructorPorOracion:
             else:
                 dets_indefinidos.append((i, det))
 
-        # Ordenar: definidos primero
+        # Los determinantes con género van primero para que condicionen la validación antes que los que no lo tienen.
         dets_ordenados = dets_definidos + dets_indefinidos
         total_dets = len(dets_indices)
 
@@ -442,8 +427,7 @@ class _ConstructorPorOracion:
 
     def _agregar_nouns_sin_articulos(self, chunks: Chunks, tokens: list[Token]) -> None:
         """
-        Agrega sustantivos sueltos (sin determinante).
-        Refactoriza: agregar_nombres_sin_articulos() de orden.py (líneas 401-412)
+        Añade como actantes los sustantivos libres que no tienen determinante.
         """
         for i, token in enumerate(tokens):
             if i in self.indices_usados:
@@ -480,8 +464,9 @@ class _ConstructorPorOracion:
         self, chunks: Chunks, tokens: list[Token]
     ) -> None:
         """
-        Agrega pronombres impersonales.
+        Reserva los clíticos reconocidos antes de clasificarlos como nombres propios.
         """
+        # La posición en esta lista define la prioridad de selección.
         JERARQUIA = [
             "se",
             "te",
@@ -505,7 +490,7 @@ class _ConstructorPorOracion:
             if token.pos == "PRON" and token.texto.lower() in JERARQUIA:
                 candidatos.append((i, token))
 
-        # Ordenar por jerarquía y tomar hasta MAX_PRON_IMP
+        # Se eligen primero los pronombres que aparecen antes en JERARQUIA.
         candidatos.sort(key=lambda x: JERARQUIA.index(x[1].texto.lower()))
         seleccionados = candidatos[:MAX_PRON_IMP]
 
@@ -526,9 +511,7 @@ class _ConstructorPorOracion:
 
     def _agregar_adverbios(self, chunks: Chunks, tokens: list[Token]) -> None:
         """
-        Agrega adverbios de negación.
-
-        Refactoriza: agregar_adverbios() de orden.py (líneas 442-452)
+        Añade el primer adverbio de negación libre que aparece en la oración.
         """
         adverbios_negacion = {"no", "nunca", "jamás", "tampoco", "ni"}
 
@@ -548,8 +531,7 @@ class _ConstructorPorOracion:
         - Concuerda con una    → 2 combinaciones ambiguas
         - No concuerda con ninguna → chunks.adj (fallback)
         """
-        # No tenemos una que agrege adj sin
-        # Necesitamos al menos 2 FNs construidas
+        # Las combinaciones de dos actantes requieren dos frases nominales.
         if len(chunks.fn) < 2:
             return
 

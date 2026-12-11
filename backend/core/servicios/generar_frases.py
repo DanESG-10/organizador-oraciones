@@ -1,9 +1,6 @@
 
-# from config import settings
 from core.modelos.chunks import Actante, Chunks
 from core.modelos.enunciado import FraseGenerada
-
-# from core.servicios.construir_chunks import ConstructorDeChunks
 
 
 class GeneradorOraciones:
@@ -18,7 +15,6 @@ class GeneradorOraciones:
         """
         Decide si hay ambigüedad y llama al método correspondiente.
         """
-        # Verificar si hay ambigüedad
 
         if chunks.tiene_ambiguedad():
             return self._generar_frases_ambiguas(chunks)
@@ -56,9 +52,7 @@ class GeneradorOraciones:
 
     def _generar_frases_normales(self, chunks: Chunks) -> list[FraseGenerada]:
         """
-        Genera frases respetando las reglas de concordancia y orden de casos.
-        chunks: Objeto Chunks
-            Lista de FraseGenerada
+        Genera alternativas según la concordancia y la posición posible de cada actante.
         """
         frases: list[FraseGenerada] = []
 
@@ -76,23 +70,21 @@ class GeneradorOraciones:
         # Identificar posibles sujetos (que concuerden con el verbo)
         sujetos_posibles: list[Actante] = []
         otras_fn: list[Actante] = []
-        # 1. Detectar si hay participio (usando el método del modelo Chunks)
+        # La concordancia por participio determina qué actantes pueden ser sujetos seguros.
         tiene_participio = chunks.tiene_participio()
 
         for fn in chunks.fn:
             # Por defecto, nadie es sujeto seguro a menos que se demuestre lo contrario
             es_sujeto_seguro = False
 
-            # REGLA DE ORO: Solo filtramos si hay participio
+            # Sin participio, la morfología no basta para descartar un sujeto.
             if tiene_participio:
-                # 2. Validación EXCLUSIVA y TOTAL (Sin Nones)
-                # Ambos deben tener datos de género y número
+                # La concordancia solo es concluyente si están presentes los cuatro rasgos.
                 datos_completos = all(
                     [fn.genero, fn.numero, chunks.verbo_gen, chunks.verbo_num]
                 )
 
                 if datos_completos:
-                    # 3. Deben coincidir en AMBOS parámetros
                     concuerda_gen = fn.genero == chunks.verbo_gen
                     concuerda_num = fn.numero == chunks.verbo_num
 
@@ -103,8 +95,7 @@ class GeneradorOraciones:
             if es_sujeto_seguro:
                 sujetos_posibles.append(fn)
             else:
-                # Si no hay participio, o hay un None, o no coinciden:
-                # va a otras_fn para que se generen permutaciones (GPT-2)
+                # Se conserva como alternativa si no puede confirmarse como sujeto seguro.
                 otras_fn.append(fn)
 
         # LÓGICA DE CONSTRUCCIÓN
@@ -120,7 +111,7 @@ class GeneradorOraciones:
                     verbo_completo,
                 )
             )
-        # caso 1B
+        # Un solo actante con adjetivo: el actante es el sujeto y el adjetivo va al final de la frase.
         elif len(otras_fn) == 1 and len(sujetos_posibles) == 0 and chunks.adj:
             sujeto = otras_fn[0].texto
             adj = chunks.adj[0]
@@ -162,12 +153,13 @@ class GeneradorOraciones:
             )
             frases.append(FraseGenerada(texto=frase))
 
-        # INVARIANTE 3: el orden del if/elif define la salida.
-        # CASO 4 emite (None, verbo, actante), luego (actante, verbo, None);
-        # CASO 5 emite el orden inverso. No invertir ni fusionar estas ramas.
+        # El orden de estas ramas determina el orden de las candidatas: CASO 4 produce
+        # primero (sin sujeto, verbo, actante) y luego (actante, verbo, sin sujeto);
+        # CASO 5 produce el orden inverso. No las inviertas ni las unas: cambia las
+        # alternativas y el orden de desempate al elegir la mejor frase.
         # CASO 4: actante único con pronombre impersonal.
-        # adj es None aquí porque CASO 1B ya captura el actante único con adjetivo;
-        # no reordenar sin revisar esto.
+        # Aquí no hay adjetivo: si lo hubiera, el caso del actante único con adjetivo
+        # (más arriba) ya lo habría atendido.
         elif len(otras_fn) == 1 and pron_imp:
             actante = otras_fn[0].texto
 
@@ -229,14 +221,11 @@ class GeneradorOraciones:
         adj: str | None = None,
     ) -> str:
         """
-        Construye la frase en el orden sintáctico correcto.
-        Orden sintáctico del español:
-        Sujeto + Negación + Pronombre + Verbo + Objeto + Adjetivo
-        Returns: Frase completa como string
+        Une sujeto, negación, pronombre, verbo, objeto y adjetivo en ese orden.
         """
         partes = []
 
-        # ORDEN: Sujeto + Negación + Pronombre + Verbo + Objeto + Adjetivo
+        # Los pronombres preceden al verbo; el objeto y el adjetivo van después.
 
         if sujeto:
             partes.append(sujeto)
@@ -261,10 +250,8 @@ class GeneradorOraciones:
 
     def _generar_frases_ambiguas(self, chunks: Chunks) -> list[FraseGenerada]:
         """
-        Genera una frase por combinación ambigua; una lista vacía produce [].
-        Caso ambiguo: un DET que concuerda con múltiples NOUNs.
-
-        chunks: Objeto Chunks con combinaciones_ambiguas
+        Genera una frase por combinación de un DET compatible con varios NOUNs.
+        Si hay pronombres impersonales, coloca solo el primero antes del verbo.
         """
         verbo_completo = " ".join(chunks.verbo_pre) if chunks.verbo_pre else ""
         adv_negacion = chunks.adv_negacion

@@ -31,14 +31,14 @@ class ValidarConcordancia:
         genero_ref = None
         numero_ref = None
 
-        # PASO 1: Buscar NOUN completo como referencia (tiene gen y num)
+        # Usa primero un sustantivo con género y número como referencia completa.
         for token in chunk_actual:
             if token.pos == "NOUN" and token.tiene_gen() and token.tiene_num():
                 genero_ref = token.gen
                 numero_ref = token.num
                 break
 
-        # PASO 2: Si no hay NOUN completo, buscar DET como referencia
+        # Si falta esa referencia, usa un determinante que aporte número.
         if not genero_ref and not numero_ref:
             for token in chunk_actual:
                 if token.pos == "DET" and token.tiene_num():
@@ -46,7 +46,7 @@ class ValidarConcordancia:
                     numero_ref = token.num
                     break
 
-        # PASO 3: Validar que haya referencia
+        # Sin género ni número de referencia no se puede validar la concordancia.
         if not genero_ref and not numero_ref:
             return False
 

@@ -3,7 +3,6 @@ from config.settings import settings
 
 from core.modelos.token_datos import Token
 
-# no puedes usar dataclass por eso el constructor
 
 class Analizador:
     def __init__(self):
@@ -16,13 +15,11 @@ class Analizador:
 
     def extraer_token(self, palabra: str) -> Token:
         """
-        Extrae información de una palabra individual usando spaCy.
-        Trick: Agrega 'x' spaCy analice sin un contexto fijo
+        Analiza una palabra con spaCy rodeada por marcadores para darle contexto.
         """
-        # Truco: agregar 'x' para contexto
         doc = self.nlp(f"x {palabra} x")
-        token = doc[1]  # El token del medio y se extrae su información
-        # Extraer información morfológica
+        # Los marcadores ocupan los extremos; la palabra original queda en posición 1.
+        token = doc[1]
         morph_dict = token.morph.to_dict()
         return Token(
             texto= token.text,
@@ -32,12 +29,9 @@ class Analizador:
         )
     def _aplicar_correcciones_pos(self, token: Token) -> Token:
         """
-        Aplica correcciones de POS tags según configuración.
-        Algunas palabras son mal clasificadas por spaCy y necesitan corrección.
-        recibe un token: Token original --> Token con correcciones aplicadas
+        Corrige etiquetas POS configuradas para palabras que spaCy clasifica mal.
         """
         palabra_lower = token.texto.lower()
-        # Verificar si hay corrección configurada
         if palabra_lower in settings.CORRECCIONES_POS:
             c = settings.CORRECCIONES_POS[palabra_lower]
             return Token(
@@ -50,19 +44,14 @@ class Analizador:
     
     def analizar_oracion(self, oracion: str) -> list[Token]:
         """
-        Analiza una oración completa y retorna lista de tokens.
-        
-        recibe oracion: Texto de la oración a analizar
-        retorna: Lista de tokens con información morfológica
+        Analiza cada palabra de la oración y devuelve sus tokens corregidos.
         """
         frase = oracion.split()
         tokens = []
         
         for palabra in frase:
-            # Extraer token
             token = self.extraer_token(palabra)
             
-            # Aplicar correcciones
             token = self._aplicar_correcciones_pos(token)
             
             tokens.append(token)

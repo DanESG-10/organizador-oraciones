@@ -10,22 +10,22 @@ from core.modelos.enunciado import FraseGenerada
 BONUS_VOZ_PASIVA = 1.0
 BONUS_COPULATIVA = 2.5
 BONUS_PRON_IMPERSONAL = 1.0
- 
+
 class EvaluadorNaturalidad:
     """
     Evalúa y elige la mejor frase usando GPT-2 de forma perezosa (Lazy Loading).
     Aplica reglas sintácticas para ajustar puntajes cuando hay PROPN/PRON.
     """
-    
+
     def __init__(self, mostrar_logs: bool = True):
         self.mostrar_logs = mostrar_logs
         self.tokenizador = None
         self.modelo = None
- 
+
     # -------------------------------------------------------------------------
     # CARGA DEL MODELO
     # -------------------------------------------------------------------------
- 
+
     def _cargar_modelo_si_es_necesario(self) -> None:
         """
         Carga GPT-2 solo la primera vez que se necesita (Lazy Loading).
@@ -33,18 +33,18 @@ class EvaluadorNaturalidad:
         if self.modelo is None:
             if self.mostrar_logs:
                 print(f"🔄 Cargando modelo GPT-2 por primera vez: {settings.GPT2_MODEL}...")
-            
+
             self.tokenizador = AutoTokenizer.from_pretrained(settings.GPT2_MODEL)
             self.modelo = AutoModelForCausalLM.from_pretrained(settings.GPT2_MODEL)
             self.modelo.eval()
-            
+
             if self.mostrar_logs:
                 print("✅ Modelo GPT-2 cargado en memoria correctamente.")
- 
+
     # -------------------------------------------------------------------------
     # PUNTO DE ENTRADA PRINCIPAL
     # -------------------------------------------------------------------------
- 
+
     def elegir_mejor_frase(self, frases: list[FraseGenerada], chunks: Chunks) -> FraseGenerada | None:
         """
         Elige la mejor frase. Si solo hay una, la devuelve sin cargar GPT-2.
@@ -52,20 +52,20 @@ class EvaluadorNaturalidad:
         """
         if not frases:
             return None
-        
+
         if len(frases) == 1:
             if self.mostrar_logs:
                 print("💡 Solo hay una opción disponible. Saltando evaluación de GPT-2.")
             return frases[0]
-        
+
         # Puntuar todas las frases con GPT-2
         self._cargar_modelo_si_es_necesario()
         self._puntuar_frases(frases)
- 
+
         # Aplicar bonus si hay PROPN/PRON y alguna regla aplica
         if self._hay_nombre_propio(chunks):
             self._aplicar_bonus_si_aplica_regla(frases, chunks)
- 
+
         # Los puntajes de GPT-2 son negativos (-loss); nunca usar `or 0.0` porque 0.0 superaría
         # a cualquier puntaje real (y además 0.0 es falso en Python). -inf es menor que todo float.
         mejor_frase = max(
@@ -77,22 +77,22 @@ class EvaluadorNaturalidad:
             ),
         )
         return mejor_frase
- 
+
     # -------------------------------------------------------------------------
     # PUNTUACIÓN GPT-2
     # -------------------------------------------------------------------------
- 
+
     def _puntuar_frases(self, frases: list[FraseGenerada]) -> None:
         """Asigna puntaje base a todas las candidatas antes de aplicar bonus."""
         for frase in frases:
             puntaje = self._medir_naturalidad(frase.texto)
-            # INVARIANTE 4: puntuar cada candidata antes de cualquier bonus.
+            # Cada candidata se puntúa antes de aplicar bonus.
             frase.puntaje_naturalidad = puntaje
- 
+
             if self.mostrar_logs:
                 texto_corto = frase.texto[:50].ljust(50)
                 print(f"📝 '{texto_corto}' → Score: {puntaje:.4f}")
- 
+
     def _medir_naturalidad(self, texto: str) -> float:
         """
         Mide la naturalidad de un texto con GPT-2.
@@ -103,36 +103,36 @@ class EvaluadorNaturalidad:
             "GPT-2 debe cargarse antes de medir naturalidad"
         )
         entrada_tokenizada = self.tokenizador(texto, return_tensors="pt")
-        
+
         with torch.no_grad():
             resultados = self.modelo(
                 **entrada_tokenizada,
                 labels=entrada_tokenizada["input_ids"]
             )
             puntaje_naturalidad = -resultados.loss.item()
-        
+
         return puntaje_naturalidad
- 
+
     # -------------------------------------------------------------------------
     # DETECCIÓN DE PROPN/PRON
     # -------------------------------------------------------------------------
- 
+
     def _hay_nombre_propio(self, chunks: Chunks) -> bool:
         """
         Verifica si hay algún PROPN o PRON en las frases nominales.
         """
         return any(fn.es_propio for fn in chunks.fn)
- 
+
     def _obtener_textos_propios(self, chunks: Chunks) -> list[str]:
         """
         Retorna los textos de las FNs que son PROPN o PRON.
         """
         return [fn.texto for fn in chunks.fn if fn.es_propio]
- 
+
     # -------------------------------------------------------------------------
     # ORQUESTADOR DE REGLAS
     # -------------------------------------------------------------------------
- 
+
     def _aplicar_bonus_si_aplica_regla(self, frases: list[FraseGenerada], chunks: Chunks) -> None:
         """
         Evalúa las reglas en orden y suma el bonus a la frase donde el PROPN/PRON
@@ -144,16 +144,16 @@ class EvaluadorNaturalidad:
             (self._condicion_copulativa, BONUS_COPULATIVA),
             (self._condicion_pronombre_impersonal, BONUS_PRON_IMPERSONAL),
         ]
- 
+
         for condicion, bonus in reglas:
             if condicion(chunks):
                 self._bonificar_frase_con_propio_al_final(frases, chunks, bonus)
                 return
- 
+
     # -------------------------------------------------------------------------
     # PREDICADOS DE REGLAS SINTÁCTICAS
     # -------------------------------------------------------------------------
- 
+
     @staticmethod
     def _condicion_voz_pasiva(chunks: Chunks) -> bool:
         """
@@ -187,11 +187,11 @@ class EvaluadorNaturalidad:
         tiene_pron_imp = len(chunks.pron_imp) > 0
         tiene_a = "a" in chunks.verbo_pre
         return tiene_pron_imp and tiene_a
- 
+
     # -------------------------------------------------------------------------
     # APLICACIÓN DEL BONUS
     # -------------------------------------------------------------------------
- 
+
     def _bonificar_frase_con_propio_al_final(self, frases: list[FraseGenerada], chunks: Chunks, bonus: float) -> None:
         """
         Suma el bonus al puntaje existente de cada candidata que termina en PROPN/PRON.
@@ -203,12 +203,11 @@ class EvaluadorNaturalidad:
             ultima_palabra = palabras[-1] if palabras else ""
 
             if ultima_palabra in textos_propios:
-                # Garantizado por elegir_mejor_frase, que ejecuta _puntuar_frases() antes de aplicar reglas.
+                # elegir_mejor_frase puntúa todas las candidatas antes de aplicar reglas, por eso aquí ya tienen puntaje.
                 assert frase.puntaje_naturalidad is not None, (
                     "La frase debe estar puntuada antes de aplicar bonus"
                 )
-                # INVARIANTE 4: se escribe sobre frase.puntaje_naturalidad de cada candidata coincidente,
-                # porque eva_or.py lo lee tras elegir_mejor_frase.
+                # El bonus se suma al puntaje base de la candidata; no lo reemplaza.
                 frase.puntaje_naturalidad += bonus
                 if self.mostrar_logs:
                     print(f"✅ Bonus ({bonus}) aplicado a: '{frase.texto}'")

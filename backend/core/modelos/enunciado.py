@@ -13,12 +13,12 @@ class FraseGenerada:
     puntaje_naturalidad: float | None = None
     
     def __post_init__(self):
-        """Validación básica"""
+        """Rechaza frases cuyo texto esté vacío o contenga solo espacios."""
         if not self.texto or self.texto.strip() == "":
             raise ValueError("El texto de la oración no puede estar vacío")
     
     def fue_evaluada(self) -> bool:
-        """Verifica si la oración fue evaluada con GPT-2"""
+        """Indica si la frase tiene asignado un puntaje de naturalidad."""
         return self.puntaje_naturalidad is not None
     
     def __str__(self) -> str:

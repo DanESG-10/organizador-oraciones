@@ -4,26 +4,25 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True, slots=True)
 class Token:
-    # Inmutable para evitar efectos secundarios entre etapas del análisis.
+    # Impide que un consumidor cambie los rasgos que usan los demás componentes.
     texto: str
-    pos: str  # categoria gramatical
+    pos: str  # categoría gramatical
     gen: str | None = None  # género
     num: str | None = None  # número
 
     def __post_init__(self):
-        """Validación básica después de inicialización"""
+        """Rechaza tokens sin texto o sin categoría gramatical."""
         if not self.texto:
             raise ValueError("El texto del token no puede estar vacío")
         if not self.pos:
             raise ValueError("El POS tag es obligatorio")
 
-    # retorna un booleano verdadero o falso -> bool
     def tiene_gen(self) -> bool:
-        """Verifica si el token tiene género definido"""
+        """Indica si el token contiene un género no vacío."""
         return self.gen is not None and self.gen != ""
 
     def tiene_num(self) -> bool:
-        """Verifica si el token tiene número definido"""
+        """Indica si el token contiene un número no vacío."""
         return self.num is not None and self.num != ""
 
     def __str__(self) -> str:
