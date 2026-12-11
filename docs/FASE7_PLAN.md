@@ -570,7 +570,8 @@ Checkpoint 0-4 ejecutado por el autor: EMR 50/56 y las mismas 50 oraciones. Tag
 1. **`.lower()` asimétrico en participios** (`construir_chunks.py:183`,
    `chunks.py:85`): `endswith` se evalúa sensible a mayúsculas, a diferencia de
    gerundios e infinitivos.
-2. **Sufijo `"do"` solapado en `TERMINACIONES_PARTICIPIO`** (`core/lexico.py`, `TERMINACIONES_PARTICIPIO`):
+2. **Sufijo `"do"` solapado en `TERMINACIONES_PARTICIPIO`** (`core/lexico.py`,
+   `TERMINACIONES_PARTICIPIO`):
    `"do"` subsume a `"ado"` e `"ido"` y acepta palabras no participiales terminadas en
    `-do`.
 3. **Preposición sin verbo activa `tiene_verbo()`** (`construir_chunks.py:209-225`,
