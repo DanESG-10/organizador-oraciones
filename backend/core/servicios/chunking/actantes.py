@@ -1,3 +1,8 @@
+"""Agrupa determinantes, sustantivos, pronombres y nombres propios en frases nominales.
+
+Marca como usados los tokens que consume para que otras etapas no los repitan.
+No detecta ambigüedad ni coloca adjetivos.
+"""
 from core.lexico import JERARQUIA_CLITICOS, MAX_PRON_IMP
 from core.modelos.chunks import Chunks
 from core.modelos.token_datos import Token

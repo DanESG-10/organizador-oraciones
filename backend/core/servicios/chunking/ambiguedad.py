@@ -1,3 +1,9 @@
+"""Detecta un determinante con dos o más sustantivos compatibles.
+
+Genera las combinaciones posibles de sujeto y objeto, con el adjetivo si lo hay.
+No construye frases nominales normales ni coloca adjetivos sueltos.
+"""
+
 from core.modelos.chunks import Chunks, CombinacionAmbigua
 from core.modelos.token_datos import Token
 from core.servicios.chunking.actantes import extraer_determinantes

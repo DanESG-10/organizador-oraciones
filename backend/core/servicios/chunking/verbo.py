@@ -1,3 +1,8 @@
+"""Detecta el verbo de la oración y las preposiciones que se guardan junto a él.
+
+Cubre auxiliar con participio, verbo simple, formas no personales y sustantivos con
+valor verbal. No toca sustantivos, adjetivos ni la ambigüedad entre actantes.
+"""
 from core.lexico import (
     PREPOSICIONES_ESPECIALES,
     SUSTANTIVOS_VERBALES,

@@ -1,3 +1,9 @@
+"""Coloca los adjetivos según cuántos determinantes tiene la oración y registra la negación.
+
+Un adjetivo se une a la frase nominal con la que concuerda o queda suelto como predicativo.
+No forma frases nominales ni detecta ambigüedad entre sustantivos.
+"""
+
 from core.lexico import ADVERBIOS_NEGACION
 from core.modelos.chunks import Chunks
 from core.modelos.token_datos import Token

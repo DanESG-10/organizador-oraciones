@@ -1,3 +1,10 @@
+"""Fachada que construye los chunks de una oración.
+
+Llama a cada etapa en un orden fijo, porque cada una depende de los tokens que las
+anteriores ya consumieron. No contiene la lógica de clasificación: esa vive en los
+módulos de esta carpeta.
+"""
+
 from core.modelos.chunks import Chunks
 from core.modelos.token_datos import Token
 from core.servicios.chunking.actantes import (
