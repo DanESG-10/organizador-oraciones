@@ -20,8 +20,8 @@ from core.servicios.validar_concor import ValidarConcordancia
 
 class ConstructorDeChunks:
     """
-    Fachada sin estado mutable compartido: puede vivir en app.state y usarse
-    desde varios hilos a la vez sin mezclar datos entre oraciones.
+    Construye los chunks de una oración sin estado mutable compartido: puede
+    vivir en app.state y usarse desde varios hilos a la vez sin mezclar datos.
     """
 
     def __init__(self):
@@ -29,46 +29,36 @@ class ConstructorDeChunks:
         self.validador = ValidarConcordancia()
 
     def generar_chunks(self, tokens: list[Token]) -> Chunks:
-        # Un constructor por llamada evita compartir índices y contadores entre solicitudes.
-        return _ConstructorPorOracion(self.validador).generar_chunks(tokens)
-
-
-class _ConstructorPorOracion:
-    """Construye los chunks de una oración con estado aislado de otras solicitudes."""
-
-    def __init__(self, validador: ValidarConcordancia):
-        self.validador = validador
-        # Estos valores pertenecen a esta oración y no se comparten entre análisis simultáneos.
-        self.estado = EstadoOracion()
-
-    def generar_chunks(self, tokens: list[Token]) -> Chunks:
         """
         Clasifica los tokens en grupos verbales, nominales y otros elementos.
         """
+        # El estado se crea dentro del método para que cada oración tenga el suyo;
+        # así el constructor puede compartirse entre hilos sin mezclar datos.
+        estado = EstadoOracion()
         chunks = Chunks()
 
         # Cada etapa marca los tokens que consume para que las siguientes no los dupliquen.
-        agregar_verbo(self.estado, chunks, tokens)
-        agregar_preposiciones(self.estado, chunks, tokens)
+        agregar_verbo(estado, chunks, tokens)
+        agregar_preposiciones(estado, chunks, tokens)
 
         # Se cuenta antes de marcar tokens como usados; después, los determinantes ya consumidos no se contarían.
         # Con 2 o más determinantes los adjetivos se validan contra dos frases nominales; con menos, contra una.
-        _, self.estado.total_dets = extraer_determinantes(self.estado, tokens)
+        _, estado.total_dets = extraer_determinantes(estado, tokens)
 
-        hay_amb, det_info, nouns, adjs = detectar_ambiguedad(self.estado, self.validador, tokens)
+        hay_amb, det_info, nouns, adjs = detectar_ambiguedad(estado, self.validador, tokens)
 
         # _detectar_ambiguedad solo devuelve hay_amb=True junto a una tupla (i_det, det), nunca None.
         if hay_amb and det_info is not None:
-            procesar_ambiguedad(self.estado, chunks, det_info, nouns, adjs)
+            procesar_ambiguedad(estado, chunks, det_info, nouns, adjs)
         else:
-            agregar_frases_nominales(self.estado, self.validador, chunks, tokens)
-            agregar_det_huerfano(self.estado, self.validador, chunks, tokens)
-            agregar_nouns_sin_articulos(self.estado, chunks, tokens)
+            agregar_frases_nominales(estado, self.validador, chunks, tokens)
+            agregar_det_huerfano(estado, self.validador, chunks, tokens)
+            agregar_nouns_sin_articulos(estado, chunks, tokens)
 
         # Se reservan primero para que "se", "me" y "le" no se clasifiquen también
         # como actantes propios.
-        agregar_pronombres_impersonales(self.estado, chunks, tokens)
-        agregar_nombres_propios(self.estado, chunks, tokens)
-        agregar_adjetivos(self.estado, self.validador, chunks, tokens)
-        agregar_adverbios(self.estado, chunks, tokens)
+        agregar_pronombres_impersonales(estado, chunks, tokens)
+        agregar_nombres_propios(estado, chunks, tokens)
+        agregar_adjetivos(estado, self.validador, chunks, tokens)
+        agregar_adverbios(estado, chunks, tokens)
         return chunks
