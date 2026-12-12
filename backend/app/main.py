@@ -18,7 +18,7 @@ from config.settings import settings
 
 # Servicios que procesan la oración y generan sus alternativas.
 from core.servicios.analizador import Analizador
-from core.servicios.construir_chunks import ConstructorDeChunks
+from core.servicios.chunking import ConstructorDeChunks
 from core.servicios.evaluador_oraciones import EvaluadorNaturalidad
 from core.servicios.generar_frases import GeneradorOraciones
 

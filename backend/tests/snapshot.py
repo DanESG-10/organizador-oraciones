@@ -27,7 +27,7 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from core.servicios.analizador import Analizador
-from core.servicios.construir_chunks import ConstructorDeChunks
+from core.servicios.chunking import ConstructorDeChunks
 from core.servicios.generar_frases import GeneradorOraciones
 
 from tests.corpus import CORPUS

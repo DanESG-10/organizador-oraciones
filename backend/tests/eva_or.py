@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from core.servicios.analizador import Analizador
-from core.servicios.construir_chunks import ConstructorDeChunks
+from core.servicios.chunking import ConstructorDeChunks
 from core.servicios.evaluador_oraciones import EvaluadorNaturalidad
 from core.servicios.generar_frases import GeneradorOraciones
 
