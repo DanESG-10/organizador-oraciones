@@ -1,10 +1,16 @@
 from core.lexico import (
     ADVERBIOS_NEGACION,
-    JERARQUIA_CLITICOS,
-    MAX_PRON_IMP,
 )
 from core.modelos.chunks import Chunks, CombinacionAmbigua
 from core.modelos.token_datos import Token
+from core.servicios.chunking.actantes import (
+    agregar_det_huerfano,
+    agregar_frases_nominales,
+    agregar_nombres_propios,
+    agregar_nouns_sin_articulos,
+    agregar_pronombres_impersonales,
+    extraer_determinantes,
+)
 from core.servicios.chunking.estado import EstadoOracion
 from core.servicios.chunking.verbo import agregar_preposiciones, agregar_verbo
 from core.servicios.validar_concor import ValidarConcordancia
@@ -45,7 +51,7 @@ class _ConstructorPorOracion:
 
         # Se cuenta antes de marcar tokens como usados; después, los determinantes ya consumidos no se contarían.
         # Con 2 o más determinantes los adjetivos se validan contra dos frases nominales; con menos, contra una.
-        _, self.estado.total_dets = self._extraer_determinantes(tokens)
+        _, self.estado.total_dets = extraer_determinantes(self.estado, tokens)
 
         hay_amb, det_info, nouns, adjs = self._detectar_ambiguedad(tokens)
 
@@ -53,14 +59,14 @@ class _ConstructorPorOracion:
         if hay_amb and det_info is not None:
             self._procesar_ambiguedad(chunks, det_info, nouns, adjs)
         else:
-            self._agregar_frases_nominales(chunks, tokens)
-            self._agregar_det_huerfano(chunks, tokens)
-            self._agregar_nouns_sin_articulos(chunks, tokens)
+            agregar_frases_nominales(self.estado, self.validador, chunks, tokens)
+            agregar_det_huerfano(self.estado, self.validador, chunks, tokens)
+            agregar_nouns_sin_articulos(self.estado, chunks, tokens)
 
         # Se reservan primero para que "se", "me" y "le" no se clasifiquen también
         # como actantes propios.
-        self._agregar_pronombres_impersonales(chunks, tokens)
-        self._agregar_nombres_propios(chunks, tokens)
+        agregar_pronombres_impersonales(self.estado, chunks, tokens)
+        agregar_nombres_propios(self.estado, chunks, tokens)
         self._agregar_adjetivos(chunks, tokens)
         self._agregar_adverbios(chunks, tokens)
 
@@ -80,7 +86,7 @@ class _ConstructorPorOracion:
         Devuelve si hay ambigüedad, el determinante y las listas de nombres
         y adjetivos compatibles.
         """
-        dets_ordenados, total_dets = self._extraer_determinantes(tokens)
+        dets_ordenados, total_dets = extraer_determinantes(self.estado, tokens)
 
         # Debe haber exactamente 1 DET
         if total_dets != 1:
@@ -157,198 +163,6 @@ class _ConstructorPorOracion:
 
         # Estos tokens ya están representados en las combinaciones y no deben reutilizarse.
         self.estado.indices_usados.update([i_det, i_noun1, i_noun2])
-
-    # FRASES NOMINALES
-
-    def _agregar_frases_nominales(self, chunks: Chunks, tokens: list[Token]) -> None:
-        """
-        Construye frases nominales DET + NOUN.
-        Por cada DET busca el primer NOUN que concuerde.
-        Prioridad: NOUNs con morfología completa primero, None/None al final.
-        El validador decide si concuerdan según lo que tenga cada token.
-        Si un NOUN termina en -s pero tiene num=Sing y no hay otro NOUN
-        plural disponible, se permite que concuerde con DET plural.
-        """
-        dets_ordenados, _ = self._extraer_determinantes(tokens)
-
-        for i_det, det in dets_ordenados:
-            if i_det in self.estado.indices_usados:
-                continue
-
-            # La ordenación estable conserva el orden original entre prioridades iguales.
-            nouns_ordenados = sorted(
-                [
-                    (i, t)
-                    for i, t in enumerate(tokens)
-                    if t.pos == "NOUN" and i not in self.estado.indices_usados
-                ],
-                key=lambda par: par[1].tiene_gen() + par[1].tiene_num(),
-                reverse=True,
-            )
-
-            for i_noun, noun in nouns_ordenados:
-                permitir_plural = self._noun_puede_ser_plural(noun, tokens, i_noun)
-
-                if not self.validador.validar_concordancia(
-                    [det], noun, permitir_plural
-                ):
-                    continue
-
-                chunks.agregar_frase_nominal(
-                    texto=f"{det.texto} {noun.texto}",
-                    genero=noun.gen if noun.tiene_gen() else det.gen,
-                    numero=noun.num if noun.tiene_num() else det.num,
-                )
-                self.estado.indices_usados.add(i_det)
-                self.estado.indices_usados.add(i_noun)
-                break
-
-    def _noun_puede_ser_plural(
-        self, noun: Token, tokens: list[Token], i_noun: int
-    ) -> bool:
-        """
-        Determina si un NOUN que termina en -s pero tiene num=Sing
-        puede tratarse como plural.
-        Solo aplica si no hay otro NOUN disponible con num=Plur
-        o que termine en -s que compita por el mismo DET.
-        """
-        # Una forma singular terminada en -s puede confundirse con un plural.
-        if not noun.texto.lower().endswith("s"):
-            return False
-        if noun.num != "Sing":
-            return False
-
-        # Si hay otro sustantivo plural, no fuerces esta lectura para el actual.
-        for i, token in enumerate(tokens):
-            if token.pos != "NOUN" or i in self.estado.indices_usados or i == i_noun:
-                continue
-            if token.num == "Plur" or token.texto.lower().endswith("s"):
-                return False  # Hay competencia, no forzar plural
-
-        return True
-
-    def _agregar_det_huerfano(self, chunks: Chunks, tokens: list[Token]) -> None:
-        """
-        Si quedó algún DET sin emparejar, busca un ADJ compatible.
-        Cubre casos donde spaCy clasifica un sustantivo como ADJ.
-        Ejemplo: "los químicos" → "químicos" etiquetado como ADJ
-        Solo se activa si hay DETs sin usar Y no quedan NOUNs disponibles.
-        Si aún hay NOUNs libres, el DET les pertenece a ellos.
-        """
-        # Si hay algún NOUN sin usar, no tocar ADJs
-        hay_nouns_disponibles = any(
-            token.pos == "NOUN" and i not in self.estado.indices_usados
-            for i, token in enumerate(tokens)
-        )
-        if hay_nouns_disponibles:
-            return
-
-        for i_det, det in enumerate(tokens):
-            if det.pos != "DET" or i_det in self.estado.indices_usados:
-                continue
-
-            for i_adj, adj in enumerate(tokens):
-                if adj.pos != "ADJ" or i_adj in self.estado.indices_usados:
-                    continue
-
-                if not self.validador.validar_concordancia([det], adj):
-                    continue
-
-                chunks.agregar_frase_nominal(
-                    texto=f"{det.texto} {adj.texto}",
-                    genero=adj.gen if adj.tiene_gen() else det.gen,
-                    numero=adj.num if adj.tiene_num() else det.num,
-                )
-                self.estado.indices_usados.add(i_det)
-                self.estado.indices_usados.add(i_adj)
-                break
-
-    def _extraer_determinantes(
-        self, tokens: list[Token]
-    ) -> tuple[list[tuple[int, Token]], int]:
-        """
-        Separa los determinantes libres entre los que tienen género y los que no.
-        Devuelve la lista (primero los que tienen género) y el total de determinantes libres.
-        """
-        dets_indices = []
-        for i, token in enumerate(tokens):
-            if token.pos == "DET" and i not in self.estado.indices_usados:
-                dets_indices.append((i, token))
-
-        # Se separan por género porque el género de un determinante permite validar mejor la concordancia con el sustantivo.
-        dets_definidos = []
-        dets_indefinidos = []
-
-        for i, det in dets_indices:
-            if det.tiene_gen():
-                dets_definidos.append((i, det))
-            else:
-                dets_indefinidos.append((i, det))
-
-        # Los determinantes con género van primero para que condicionen la validación antes que los que no lo tienen.
-        dets_ordenados = dets_definidos + dets_indefinidos
-        total_dets = len(dets_indices)
-
-        return dets_ordenados, total_dets
-
-    # OTROS ELEMENTOS
-
-    def _agregar_nouns_sin_articulos(self, chunks: Chunks, tokens: list[Token]) -> None:
-        """
-        Añade como actantes los sustantivos libres que no tienen determinante.
-        """
-        for i, token in enumerate(tokens):
-            if i in self.estado.indices_usados:
-                continue
-
-            if token.pos == "NOUN":
-                chunks.agregar_frase_nominal(
-                    texto=token.texto, genero=token.gen, numero=token.num
-                )
-                self.estado.indices_usados.add(i)
-
-    def _agregar_nombres_propios(self, chunks: Chunks, tokens: list[Token]) -> None:
-        """
-        Agrega nombres propios y pronombres personales como actantes propios.
-
-        Debe ejecutarse después de _agregar_pronombres_impersonales, para que
-        "se/me/le" no queden como Actante(es_propio=True).
-        """
-        for i, token in enumerate(tokens):
-            if i in self.estado.indices_usados:
-                continue
-
-            # PROPN y PRON (él, ella, nosotros...) se tratan igual
-            if token.pos in ("PROPN", "PRON"):
-                chunks.agregar_frase_nominal(
-                    texto=token.texto,
-                    genero=token.gen or None,
-                    numero=token.num or None,
-                    es_propio=True,
-                )
-                self.estado.indices_usados.add(i)
-
-    def _agregar_pronombres_impersonales(
-        self, chunks: Chunks, tokens: list[Token]
-    ) -> None:
-        """
-        Reserva los clíticos reconocidos antes de clasificarlos como nombres propios.
-        """
-        # Recolectar todos los pronombres impersonales presentes (sin usar)
-        candidatos = []
-        for i, token in enumerate(tokens):
-            if i in self.estado.indices_usados:
-                continue
-            if token.pos == "PRON" and token.texto.lower() in JERARQUIA_CLITICOS:
-                candidatos.append((i, token))
-
-        # Se eligen primero los clíticos que aparecen antes en JERARQUIA_CLITICOS.
-        candidatos.sort(key=lambda x: JERARQUIA_CLITICOS.index(x[1].texto.lower()))
-        seleccionados = candidatos[:MAX_PRON_IMP]
-
-        for i, token in seleccionados:
-            chunks.pron_imp.append(token.texto)
-            self.estado.indices_usados.add(i)
 
     def _agregar_adjetivos(self, chunks: Chunks, tokens: list[Token]) -> None:
         """Coordina la lógica de adjetivos según el número de DETs en la oración.
