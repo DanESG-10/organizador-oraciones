@@ -176,14 +176,14 @@ agrupa por responsabilidad. No se renumera el resto de etapas; ver Sección 4.
 Orden estricto: `contexto` -> `constructor` -> `verbal` -> `nominal` ->
 `ambiguedad` -> `adjetivos`.
 
-- [ ] **5.1 (`contexto.py`)**: Crear `core/servicios/chunking/__init__.py` y
+- [x] **5.1 (`contexto.py`)**: Crear `core/servicios/chunking/__init__.py` y
   `chunking/contexto.py` (`@dataclass class ContextoChunking` con `tokens`,
   `validador`, `chunks`, `indices_usados`, `total_dets`). Hacer que
   `_ConstructorPorOracion` en `construir_chunks.py` delegue su estado en
   `self.ctx = ContextoChunking(...)`. El módulo nuevo en `chunking/` lleva un
   docstring de módulo de 2–4 líneas explicando su responsabilidad y qué NO hace.
   Incluye docstrings y comentarios del código tocado; no se difieren a la Etapa 7.
-- [ ] **5.2 (`constructor.py` + alias externo)**: Crear `chunking/constructor.py` con
+- [x] **5.2 (`constructor.py` + alias externo)**: Crear `chunking/constructor.py` con
   `ConstructorDeChunks` y el flujo de `generar_chunks`, reexportando
   `ConstructorDeChunks` en `chunking/__init__.py`. Convertir `construir_chunks.py` en
   alias temporal (`from core.servicios.chunking.constructor import ConstructorDeChunks`)
@@ -191,14 +191,14 @@ Orden estricto: `contexto` -> `constructor` -> `verbal` -> `nominal` ->
   `chunking/` lleva un docstring de módulo de 2–4 líneas explicando su responsabilidad
   y qué NO hace. Incluye docstrings y comentarios del código tocado; no se difieren a
   la Etapa 7.
-- [ ] **5.3 (`verbal.py`)**: Mover `agregar_verbo`, `_buscar_auxiliar`,
+- [x] **5.3 (`verbal.py`)**: Mover `agregar_verbo`, `_buscar_auxiliar`,
   `_buscar_participio`, `_buscar_verbo_simple`, `_buscar_gerundio_o_infinitivo`,
   `_buscar_sustantivo_verbal`, `agregar_preposiciones` y `agregar_adverbios` a
   `chunking/verbal.py` recibiendo `ctx: ContextoChunking`; conectar `constructor.py`
   y retirar sus alias internos. El módulo nuevo en `chunking/` lleva un docstring de
   módulo de 2–4 líneas explicando su responsabilidad y qué NO hace. Incluye docstrings
   y comentarios del código tocado; no se difieren a la Etapa 7.
-- [ ] **5.4 (`nominal.py`)**: Mover `extraer_determinantes`,
+- [x] **5.4 (`nominal.py`)**: Mover `extraer_determinantes`,
   `agregar_frases_nominales`, `_noun_puede_ser_plural`, `agregar_det_huerfano`,
   `agregar_nouns_sin_articulos`, `agregar_pronombres_impersonales` y
   `agregar_nombres_propios` a `chunking/nominal.py`; dejar alias temporal de
@@ -206,17 +206,17 @@ Orden estricto: `contexto` -> `constructor` -> `verbal` -> `nominal` ->
   `chunking/` lleva un docstring de módulo de 2–4 líneas explicando su responsabilidad
   y qué NO hace. Incluye docstrings y comentarios del código tocado; no se difieren a
   la Etapa 7.
-- [ ] **5.5 (`ambiguedad.py`)**: Mover `detectar_ambiguedad` y `procesar_ambiguedad` a
+- [x] **5.5 (`ambiguedad.py`)**: Mover `detectar_ambiguedad` y `procesar_ambiguedad` a
   `chunking/ambiguedad.py` importando `extraer_determinantes` desde `chunking.nominal`;
   retirar el alias interno de `extraer_determinantes`. El módulo nuevo en `chunking/`
   lleva un docstring de módulo de 2–4 líneas explicando su responsabilidad y qué NO
   hace. Incluye docstrings y comentarios del código tocado; no se difieren a la Etapa 7.
-- [ ] **5.6 (`adjetivos.py`)**: Mover `agregar_adjetivos`, `_adj_dos_dets` y
+- [x] **5.6 (`adjetivos.py`)**: Mover `agregar_adjetivos`, `_adj_dos_dets` y
   `_adj_un_det` a `chunking/adjetivos.py`; conectar `constructor.py` y retirar la
   clase puente `_ConstructorPorOracion`. El módulo nuevo en `chunking/` lleva un
   docstring de módulo de 2–4 líneas explicando su responsabilidad y qué NO hace.
   Incluye docstrings y comentarios del código tocado; no se difieren a la Etapa 7.
-- [ ] **5.7 (Retiro del alias `construir_chunks.py`)**: Actualizar imports en
+- [x] **5.7 (Retiro del alias `construir_chunks.py`)**: Actualizar imports en
   `main.py`, `pru.py`, `eva_or.py`, `test.py` y script de snapshot a
   `from core.servicios.chunking import ConstructorDeChunks`, y borrar
   `core/servicios/construir_chunks.py`. El módulo nuevo en `chunking/` lleva un
@@ -564,6 +564,26 @@ warnings** tanto en la base como en el árbol nuevo, con el mismo comando
 
 Checkpoint 0-4 ejecutado por el autor: EMR 50/56 y las mismas 50 oraciones. Tag
 `v1.1.0-pre-split`.
+
+### 6k) División de `construir_chunks.py` en `core/servicios/chunking/` (Etapa 5)
+
+Commits `5.1` a `5.7c`. El paquete queda con `estado.py` (`EstadoOracion`),
+`verbo.py`, `actantes.py`, `ambiguedad.py`, `modificadores.py` y `constructor.py`
+(`ConstructorDeChunks`, reexportado en `__init__.py`). Cambios de diseño respecto del
+plan: `contexto.py`/`ContextoChunking` pasó a `estado.py`/`EstadoOracion` y solo guarda
+`indices_usados` y `total_dets`; `verbal`, `nominal` y `adjetivos` pasaron a `verbo`,
+`actantes` y `modificadores`, y `modificadores` incluye el adverbio de negación; se
+movió el archivo entero en 5.2 para evitar un import circular, y `_es_participio` se
+sustituyó por `es_participio`. Renombrado `dets_definidos`/`dets_indefinidos` a
+`dets_con_genero`/`dets_sin_genero`. La clase puente `_ConstructorPorOracion` y el alias
+`construir_chunks.py` se retiraron.
+
+Snapshot idéntico byte a byte (70262 bytes) en cada paso, Ruff limpio, AST idéntico
+ignorando docstrings en el commit de documentación. basedpyright: 0 errores en base y
+nuevo; los warnings pasan de 241 a 283 por deuda trasladada y por parámetros sin anotar
+en `modificadores.py`. `coverage --branch`: total 79 %, igual que antes.
+
+Checkpoint 0-5 ejecutado por el autor: EMR 50/56 y las mismas 50 oraciones.
 
 ## 7. Registro de hallazgos pospuestos (fuera de 1.1.0)
 
