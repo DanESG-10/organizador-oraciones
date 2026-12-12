@@ -11,6 +11,10 @@ from core.servicios.chunking.actantes import (
     agregar_pronombres_impersonales,
     extraer_determinantes,
 )
+from core.servicios.chunking.ambiguedad import (
+    detectar_ambiguedad,
+    procesar_ambiguedad,
+)
 from core.servicios.chunking.estado import EstadoOracion
 from core.servicios.chunking.verbo import agregar_preposiciones, agregar_verbo
 from core.servicios.validar_concor import ValidarConcordancia
@@ -53,11 +57,11 @@ class _ConstructorPorOracion:
         # Con 2 o más determinantes los adjetivos se validan contra dos frases nominales; con menos, contra una.
         _, self.estado.total_dets = extraer_determinantes(self.estado, tokens)
 
-        hay_amb, det_info, nouns, adjs = self._detectar_ambiguedad(tokens)
+        hay_amb, det_info, nouns, adjs = detectar_ambiguedad(self.estado, self.validador, tokens)
 
         # _detectar_ambiguedad solo devuelve hay_amb=True junto a una tupla (i_det, det), nunca None.
         if hay_amb and det_info is not None:
-            self._procesar_ambiguedad(chunks, det_info, nouns, adjs)
+            procesar_ambiguedad(self.estado, chunks, det_info, nouns, adjs)
         else:
             agregar_frases_nominales(self.estado, self.validador, chunks, tokens)
             agregar_det_huerfano(self.estado, self.validador, chunks, tokens)
