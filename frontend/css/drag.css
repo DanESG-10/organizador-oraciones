@@ -145,12 +145,6 @@
   border-color: var(--accent);
 }
 
-.panel-drag .fichas {
-  min-height: 120px;
-  flex-wrap: wrap;
-  align-content: center;
-}
-
 /* Cuando el panel inferior tiene la respuesta correcta completa */
 .panel-drag.completo {
   border-color: #acd4a8;
