@@ -59,33 +59,6 @@
   line-height: 1;
 }
 
-/* ── DROPZONE ────────────────────────────────────────
-   Zona donde se sueltan las fichas.
-   Visible solo cuando el modo drag está activo.
-   ─────────────────────────────────────────────────── */
-.dropzone {
-  min-height: 90px;
-  border: 2px dashed var(--border-soft);
-  border-radius: 16px;
-  padding: 12px 16px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-content: center;
-  background: var(--surface2);
-  transition:
-    background var(--transition),
-    border-color var(--transition);
-  width: 100%;
-}
-
-/* Cuando una ficha está encima — resalta la zona */
-.dropzone.activa {
-  background: var(--accent-hi);
-  border-color: var(--accent);
-  border-style: solid;
-}
-
 /* ── ESTADOS DE FICHA ────────────────────────────────
    Correcto  → borde verde suave
    Incorrecto → borde ámbar suave
@@ -159,15 +132,6 @@
 .panel-drag.activa {
   background: var(--accent-hi);
   border-color: var(--accent);
-}
-
-/* Cuando el panel inferior tiene la respuesta correcta completa */
-.panel-drag.completo {
-  border-color: #acd4a8;
-}
-
-.panel-drag.completo .dot {
-  background: var(--accent);
 }
 
 /* ── BARRA DE ACCIONES ───────────────────────────────
@@ -258,50 +222,6 @@
   color: var(--accent);
   border-color: var(--accent);
   transform: translateY(-2px);
-}
-/* ── MENSAJE DE RESULTADO DRAG ───────────────────────
-   Reemplaza al panel de "oración corregida" en modos drag.
-   Muestra retroalimentación textual debajo de las acciones.
-   ─────────────────────────────────────────────────── */
-.resultado-drag {
-  display: none;
-  width: 100%;
-  max-width: 90vw;
-  margin-top: 12px;
-  background: var(--surface);
-  border: 1.5px solid var(--border-soft);
-  border-radius: var(--radius-card);
-  padding: 14px 20px;
-  box-shadow: var(--shadow-card);
-  transition: border-color var(--transition);
-}
-
-.resultado-drag.visible {
-  display: block;
-}
-
-.resultado-drag.ok {
-  border-color: #acd4a8;
-}
-
-.resultado-drag.fail {
-  border-color: #f5c6a0;
-}
-
-.resultado-drag-titulo {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-weight: 700;
-  font-size: 10px;
-  letter-spacing: 2.5px;
-  text-transform: uppercase;
-  color: var(--text-faint);
-  margin-bottom: 5px;
-}
-
-.resultado-drag-texto {
-  color: var(--text-muted);
-  font-size: 14px;
-  font-family: 'Inter', sans-serif;
 }
 
 /* ── RESPONSIVE ──────────────────────────────────────
