@@ -34,6 +34,7 @@ async function mostrarYProcesar() {
 
   try {
     ocultarError(elErrorMsg);
+    elOpcionesWrap.open = false;
     elOpcionesWrap.style.display = "none";
     elBtnRevelar.classList.remove("visible");
     elPanelRes.classList.remove("listo");
@@ -113,6 +114,7 @@ async function revelarResultado() {
           reanimar(palabrasOrigActuales, opcion.trim().split(/\s+/));
         elOpcionesLista.appendChild(boton);
       });
+      elOpcionesWrap.open = false;
       elOpcionesWrap.style.display = "block";
     }
   } finally {

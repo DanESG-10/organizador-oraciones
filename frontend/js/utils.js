@@ -276,26 +276,26 @@ const SVG_PULGAR_CENTRO =
   '</g>' +
   '</g>';
 
-function _crearSvgAnillo(proporcion, colorFondo, contenidoCentro = '') {
+function _crearSvgAnillo(proporcion, colorTrazo, colorFondo, contenidoCentro = '') {
   const circ = 2 * Math.PI * 41;
   const circTxt = circ.toFixed(2);
   const offsetTxt = (circ * (1 - proporcion)).toFixed(2);
   return (
     '<svg viewBox="0 0 100 100" aria-hidden="true">' +
     `<circle class="anillo-fondo" cx="50" cy="50" r="41" fill="none" stroke="${colorFondo}" stroke-width="8"/>` +
-    `<circle class="anillo-progreso" cx="50" cy="50" r="41" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${circTxt}" stroke-dashoffset="${offsetTxt}" transform="rotate(-90 50 50)" style="--anillo-circ:${circTxt};--anillo-offset:${offsetTxt};"/>` +
+    `<circle class="anillo-progreso" cx="50" cy="50" r="41" fill="none" stroke="${colorTrazo}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${circTxt}" stroke-dashoffset="${offsetTxt}" transform="rotate(-90 50 50)" style="--anillo-circ:${circTxt};--anillo-offset:${offsetTxt};"/>` +
     contenidoCentro +
     '</svg>'
   );
 }
 
 function _crearSvgAcierto() {
-  return _crearSvgAnillo(1, 'rgba(45, 106, 48, 0.16)', SVG_PULGAR_CENTRO);
+  return _crearSvgAnillo(1, 'var(--accent)', 'rgba(45, 106, 48, 0.16)', SVG_PULGAR_CENTRO);
 }
 
 function _crearSvgParcial(proporcion) {
   const p = Math.max(0.08, Math.min(0.95, Number(proporcion) || 0.5));
-  return _crearSvgAnillo(p, 'rgba(26, 122, 122, 0.18)');
+  return _crearSvgAnillo(p, '#d49a3a', 'rgba(212, 154, 58, 0.20)');
 }
 
 const SVG_REINTENTAR =

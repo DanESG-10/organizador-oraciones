@@ -57,6 +57,8 @@ function cancelarOperacionEnCurso() {
   ocultarEstado(elEstadoMsg);
   ocultarError(elErrorMsg);
   elBtnEnviar.disabled = false;
+  elBtnVerificar.classList.remove('cargando');
+  elBtnVerificar.setAttribute('aria-busy', 'false');
   _setOpcionesDeshabilitadas(false);
 }
 
@@ -88,6 +90,7 @@ function cambiarModo(modo) {
   // hayResultadoPendiente() — app.js expone su estado sin revelar la variable interna
   const hayPendiente = !esDrag && hayResultadoPendiente();
   elBtnRevelar.classList.toggle('visible', hayPendiente);
+  elOpcionesWrap.open = false;
   elOpcionesWrap.style.display = 'none';
   elAccionesDrag.classList.toggle('visible', esDrag);
 

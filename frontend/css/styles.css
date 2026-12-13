@@ -3,6 +3,8 @@
   --bg: #cfe8cc;
   --surface: #f7fbf7;
   /* blanco suavizado — no puro, tinte verde muy sutil */
+  --surface-panel: #f6f3e9;
+  /* crema suave para los paneles donde se colocan las fichas */
   --surface2: #eef6ed;
   --border: #c2dbbf;
   --border-soft: #d8ecd6;
@@ -114,8 +116,9 @@ header h1 {
 }
 
 #inputTexto:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(45, 106, 48, 0.10);
+  background: #fff;
+  border-color: rgba(45, 106, 48, 0.35);
+  box-shadow: 0 1px 6px rgba(28, 43, 26, 0.12);
 }
 
 #btnEnviar {
@@ -212,8 +215,7 @@ header h1 {
 
 /* ── PANEL ── */
 .panel {
-  /* blanco suavizado — no puro #fff, sino tinte verde muy leve */
-  background: var(--surface);
+  background: var(--surface-panel);
   border: 1.5px solid var(--border-soft);
   border-radius: var(--radius-card);
   padding: 28px 32px 32px;
@@ -460,7 +462,7 @@ header h1,
   display: block;
 }
 
-/* ── OPCIONES ── */
+/* ── OPCIONES (DESPLEGABLE) ── */
 .opciones-wrap {
   width: 100%;
   max-width: 1000px;
@@ -469,24 +471,44 @@ header h1,
   background: var(--surface);
   border: 1.5px solid var(--border-soft);
   border-radius: var(--radius-card);
-  padding: 18px 22px;
+  padding: 12px 20px;
   box-shadow: var(--shadow-card);
 }
 
 .opciones-titulo {
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-weight: 700;
-  font-size: 10px;
-  letter-spacing: 2.5px;
+  font-size: 11px;
+  letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--text-faint);
-  margin-bottom: 10px;
+  color: var(--text-muted);
+  cursor: pointer;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.opciones-titulo::-webkit-details-marker {
+  display: none;
+}
+
+.opciones-titulo::before {
+  content: '▸';
+  font-size: 12px;
+  line-height: 1;
+  transition: transform var(--transition);
+}
+
+.opciones-wrap[open] .opciones-titulo::before {
+  transform: rotate(90deg);
 }
 
 .opciones-lista {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  margin-top: 12px;
 }
 
 .opcion-btn {
@@ -513,7 +535,7 @@ header h1,
   pointer-events: none;
 }
 
-/* ── ESTADO / LOADING ── */
+/* ── ESTADO / LOADING (modo animación, en el lugar de btnRevelar) ── */
 #estadoMsg {
   display: none;
   align-items: center;
@@ -522,7 +544,7 @@ header h1,
   font-size: 13px;
   font-family: 'Inter', sans-serif;
   font-weight: 500;
-  margin-bottom: 12px;
+  margin: 16px auto 0;
   background: var(--surface);
   padding: 9px 16px;
   border-radius: var(--radius-pill);
@@ -591,7 +613,7 @@ header h1,
 
 /* ── FOCO VISIBLE POR TECLADO ── */
 button:focus-visible,
-#inputTexto:focus-visible,
+summary:focus-visible,
 .ficha:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;

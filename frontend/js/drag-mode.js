@@ -28,6 +28,11 @@ function cancelarTimeoutsDrag() {
   timeoutsActivos = [];
 }
 
+function _setVerificarCargando(cargando) {
+  elBtnVerificar.classList.toggle("cargando", cargando);
+  elBtnVerificar.setAttribute("aria-busy", cargando ? "true" : "false");
+}
+
 // =========================
 // 1. ENTRADA – cargar palabras
 // =========================
@@ -64,7 +69,7 @@ async function cargarPalabrasDrag() {
     // Llama a la API una sola vez al cargar – guarda la respuesta en estado.
     // verificarRespuesta() usará oracionCorrecta sin volver a llamar al backend.
     elBtnVerificar.disabled = true;
-    mostrarEstado(elEstadoMsg, elEstadoTexto, "Preparando...");
+    _setVerificarCargando(true);
 
     const data = await consultarAPI(texto); // utils.js
     if (miEjecucion !== ejecucion) return;
@@ -78,6 +83,7 @@ async function cargarPalabrasDrag() {
     expandirInput(elInputWrap, elInput);
   } finally {
     if (miEjecucion === ejecucion) {
+      _setVerificarCargando(false);
       ocultarEstado(elEstadoMsg);
       enviando = false;
       textoEnCurso = "";
@@ -492,6 +498,7 @@ function reiniciarDrag() {
     "Arrastra aquí las palabras para formar la oración.",
   );
 
+  _setVerificarCargando(false);
   elBtnVerificar.disabled = true;
 }
 
@@ -505,6 +512,7 @@ function iniciarDrag() {
     elFichasDest,
     "Arrastra aquí las palabras para formar la oración.",
   );
+  _setVerificarCargando(false);
   elBtnVerificar.disabled = true;
 }
 

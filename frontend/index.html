@@ -38,10 +38,6 @@
 
   <!-- ── MENSAJES DE ESTADO ──────────────────────────── -->
   <div id="errorMsg" role="alert"><span id="errorTexto"></span><button type="button" id="btnReintentar" onclick="reintentarEnvio()" hidden>Reintentar</button></div>
-  <div id="estadoMsg" role="status" aria-live="polite">
-    <div class="spinner" aria-hidden="true"></div>
-    <span id="estadoTexto"></span>
-  </div>
 
   <!-- ── INPUT ───────────────────────────────────────── -->
   <div class="input-wrap" id="inputWrap">
@@ -93,16 +89,21 @@
 
   </div>
 
-  <!-- ── BOTÓN REVELAR (solo modo animación) ─────────── -->
+  <!-- ── ESTADO / BOTÓN REVELAR (solo modo animación) ─ -->
+  <div id="estadoMsg" role="status" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <span id="estadoTexto"></span>
+  </div>
   <button id="btnRevelar" onclick="revelarResultado()">Ver oración corregida</button>
 
   <!-- ── ACCIONES DRAG (modos retro y eval) ──────────── -->
   <div class="acciones-drag" id="accionesDrag">
     <button class="accion-btn" id="btnVerificar" onclick="verificar()" disabled title="Verificar" aria-label="Verificar respuesta">
-      <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+      <svg class="btn-icon icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polyline points="20 6 9 17 4 12"></polyline>
       </svg>
+      <span class="btn-spinner" aria-hidden="true"></span>
       Verificar
     </button>
     <button class="accion-btn" id="btnLimpiar" onclick="limpiarPanelInferior()" title="limpiar" aria-label="Limpiar panel">
@@ -123,11 +124,11 @@
     </button>
   </div>
 
-  <!-- ── OPCIONES ALTERNATIVAS (solo modo animación) ─── -->
-  <div class="opciones-wrap" id="opcionesWrap">
-    <div class="opciones-titulo">Otras posibilidades</div>
+  <!-- ── OPCIONES ALTERNATIVAS (solo modo animación, desplegable) ─── -->
+  <details class="opciones-wrap" id="opcionesWrap">
+    <summary class="opciones-titulo">Otras posibilidades</summary>
     <div class="opciones-lista" id="opcionesLista"></div>
-  </div>
+  </details>
 
   <!-- ── BOTÓN + PANEL DE EJEMPLOS ── -->
   <button class="ej-toggle" id="ejToggle" aria-expanded="false" aria-controls="ejDrawer">
