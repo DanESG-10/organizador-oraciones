@@ -5,7 +5,27 @@
   const lista   = document.getElementById("ejList");
   const cerrarB = document.getElementById("ejClose");
 
+  const paleta = typeof COLORES !== "undefined" ? COLORES : ["#2d6a30"];
+  const normalizar = (s) => (s || "").trim().replace(/\s+/g, " ");
+
+  function calcularNivel(numPalabras) {
+    if (numPalabras <= 5) return 1;
+    if (numPalabras === 6) return 2;
+    return 3;
+  }
+
+  function marcarActiva() {
+    const actual = normalizar(
+      (typeof elInput !== "undefined" && elInput ? elInput.value : "") ||
+      (typeof textoEnCurso !== "undefined" ? textoEnCurso : ""),
+    );
+    lista.querySelectorAll(".ej-card").forEach((card) => {
+      card.classList.toggle("activa", actual.length > 0 && card.dataset.frase === actual);
+    });
+  }
+
   function abrir() {
+    marcarActiva();
     drawer.classList.add("abierto");
     overlay.classList.add("abierto");
     drawer.setAttribute("aria-hidden", "false");
@@ -24,17 +44,43 @@
     if (typeof usarEjemplo === "function") usarEjemplo(frase);
   }
 
-  // Construir tarjetas con fichas
+  // Construir tarjetas con mini-fichas suaves e indicador gráfico de longitud
   CORPUS.forEach((frase) => {
+    const palabras = normalizar(frase).split(" ");
+    const nivel = calcularNivel(palabras.length);
+
     const card = document.createElement("button");
     card.type = "button";
     card.className = "ej-card";
-    frase.split(" ").forEach((palabra) => {
+    card.dataset.frase = normalizar(frase);
+
+    const fichasWrap = document.createElement("div");
+    fichasWrap.className = "ej-fichas";
+
+    const mapaLocal = {};
+    palabras.forEach((palabra, idx) => {
+      const clave = palabra.toLowerCase();
+      if (!mapaLocal[clave]) {
+        mapaLocal[clave] = paleta[idx % paleta.length];
+      }
       const f = document.createElement("span");
       f.className = "ej-ficha";
       f.textContent = palabra;
-      card.appendChild(f);
+      f.style.setProperty("--chip-color", mapaLocal[clave]);
+      fichasWrap.appendChild(f);
     });
+
+    const nivelWrap = document.createElement("span");
+    nivelWrap.className = "ej-nivel";
+    nivelWrap.setAttribute("aria-hidden", "true");
+    for (let i = 1; i <= 3; i++) {
+      const punto = document.createElement("span");
+      punto.className = i <= nivel ? "ej-punto lleno" : "ej-punto";
+      nivelWrap.appendChild(punto);
+    }
+
+    card.appendChild(fichasWrap);
+    card.appendChild(nivelWrap);
     card.addEventListener("click", () => seleccionarEjemplo(frase));
     lista.appendChild(card);
   });

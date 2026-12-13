@@ -132,7 +132,12 @@
 
   <!-- ── BOTÓN + PANEL DE EJEMPLOS ── -->
   <button class="ej-toggle" id="ejToggle" aria-expanded="false" aria-controls="ejDrawer">
-    <span>💡</span> Ejemplos
+    <svg class="ej-toggle-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+      stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="6" rx="2"></rect>
+      <rect x="3" y="14" width="12" height="6" rx="2"></rect>
+    </svg>
+    Ejemplos
   </button>
   <div class="ej-overlay" id="ejOverlay"></div>
   <aside class="ej-drawer" id="ejDrawer" aria-hidden="true">
@@ -140,7 +145,6 @@
       <h2>Ejemplos</h2>
       <button class="ej-close" id="ejClose" aria-label="Cerrar">✕</button>
     </div>
-    <p class="ej-sub">Toca una oración para probarla</p>
     <div class="ej-list" id="ejList"></div>
   </aside>
 
