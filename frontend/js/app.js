@@ -29,6 +29,7 @@ async function mostrarYProcesar() {
 
   enviando = true;
   textoEnCurso = texto;
+  ultimoTextoEnviado = texto;
   elBtnEnviar.disabled = true;
 
   try {
@@ -57,7 +58,7 @@ async function mostrarYProcesar() {
     marcarEnvio(); // ui-controller.js
   } catch (error) {
     if (miEjecucion !== ejecucion) return;
-    mostrarError(elErrorMsg, obtenerMensajeError(error));
+    mostrarError(elErrorMsg, obtenerMensajeError(error), true);
     expandirInput(elInputWrap, elInput);
   } finally {
     if (miEjecucion === ejecucion) {
@@ -230,5 +231,5 @@ async function reanimar(orig, dest) {
 
 // ── EVENTOS ───────────────────────────────────────────
 elInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && puedeEnviar()) enviar(); // ui-controller.js — respeta el modo activo (ACCION_ENVIO)
+  if (e.key === "Enter") enviar(); // ui-controller.js — respeta guardas y muestra aviso si está vacío
 });

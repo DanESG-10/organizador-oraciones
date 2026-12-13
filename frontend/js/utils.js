@@ -10,6 +10,7 @@ let ejecucion = 0;
 let enviando = false;
 let animandoVuelo = false;
 let textoEnCurso = '';
+let ultimoTextoEnviado = '';
 const vuelosActivos = new Set();
 
 function cancelarVuelos() {
@@ -228,15 +229,21 @@ function mostrarEstado(elEstadoMsg, elEstadoTexto, msg) {
 
 function ocultarEstado(elEstadoMsg) {
   elEstadoMsg.style.display = 'none';
+  if (typeof elEstadoTexto !== 'undefined' && elEstadoTexto) {
+    elEstadoTexto.textContent = '';
+  }
 }
 
-function mostrarError(elErrorMsg, msg) {
-  elErrorMsg.textContent = msg;
-  elErrorMsg.style.display = 'block';
+function mostrarError(elErrorMsg, msg, conReintentar = false) {
+  elErrorTexto.textContent = msg;
+  elBtnReintentar.hidden = !conReintentar;
+  elErrorMsg.style.display = 'flex';
 }
 
 function ocultarError(elErrorMsg) {
   elErrorMsg.style.display = 'none';
+  elErrorTexto.textContent = '';
+  elBtnReintentar.hidden = true;
 }
 
 function obtenerMensajeError(error) {

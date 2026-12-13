@@ -42,6 +42,7 @@ async function cargarPalabrasDrag() {
 
   enviando = true;
   textoEnCurso = texto;
+  ultimoTextoEnviado = texto;
   elBtnEnviar.disabled = true;
 
   try {
@@ -73,7 +74,7 @@ async function cargarPalabrasDrag() {
     marcarEnvio(); // ui-controller.js
   } catch (error) {
     if (miEjecucion !== ejecucion) return;
-    mostrarError(elErrorMsg, obtenerMensajeError(error));
+    mostrarError(elErrorMsg, obtenerMensajeError(error), true);
     expandirInput(elInputWrap, elInput);
   } finally {
     if (miEjecucion === ejecucion) {

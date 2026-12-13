@@ -126,9 +126,29 @@ function puedeEnviar() {
 }
 
 function enviar() {
+  if (enviando || animandoVuelo) return;
+  if (elInput.value.trim().length === 0) {
+    mostrarError(elErrorMsg, 'Escribe o elige una oración primero.');
+    elInput.focus();
+    return;
+  }
   if (!puedeEnviar()) return;
   ACCION_ENVIO[modoActivo]();
 }
+
+function reintentarEnvio() {
+  if (enviando || animandoVuelo) return;
+  const texto = elInput.value.trim() || ultimoTextoEnviado;
+  if (!texto) return;
+  elInput.value = texto;
+  if (!puedeEnviar()) return;
+  ocultarError(elErrorMsg);
+  enviar();
+}
+
+elInput.addEventListener('input', () => {
+  if (elErrorMsg.style.display !== 'none') ocultarError(elErrorMsg);
+});
 
 function verificar() {
   verificarRespuesta(modoActivo); // le pasa el modo — drag-mode.js no lo lee solo

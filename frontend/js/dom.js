@@ -16,7 +16,9 @@ const elInputWrap   = document.getElementById('inputWrap');
 // ── MENSAJES ──────────────────────────────────────────
 const elEstadoMsg   = document.getElementById('estadoMsg');
 const elEstadoTexto = document.getElementById('estadoTexto');
-const elErrorMsg    = document.getElementById('errorMsg');
+const elErrorMsg      = document.getElementById('errorMsg');
+const elErrorTexto    = document.getElementById('errorTexto');
+const elBtnReintentar = document.getElementById('btnReintentar');
 
 // ── PANELES ───────────────────────────────────────────
 const elZona        = document.getElementById('zona');

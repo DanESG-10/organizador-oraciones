@@ -37,7 +37,7 @@
   </header>
 
   <!-- ── MENSAJES DE ESTADO ──────────────────────────── -->
-  <div id="errorMsg">No se pudo conectar con el servidor.</div>
+  <div id="errorMsg"><span id="errorTexto"></span><button type="button" id="btnReintentar" onclick="reintentarEnvio()" hidden>Reintentar</button></div>
   <div id="estadoMsg">
     <div class="spinner"></div>
     <span id="estadoTexto">Procesando...</span>

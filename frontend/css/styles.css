@@ -548,14 +548,43 @@ header h1,
 
 #errorMsg {
   display: none;
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   color: #5a1a1a;
   font-size: 13px;
   padding: 9px 16px;
   background: #fdecea;
   border-radius: 12px;
   border: 1.5px solid #f5b8b8;
-  margin-bottom: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
   font-weight: 500;
-  width: 100%;
-  max-width: 700px;
+  width: min(540px, calc(100vw - 32px));
+}
+
+#btnReintentar {
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid #d98c8c;
+  background: #fff;
+  color: #5a1a1a;
+  font-size: 12px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+#btnReintentar:hover {
+  background: #f9d6d3;
+  border-color: #b86666;
 }
