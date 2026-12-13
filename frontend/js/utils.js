@@ -23,7 +23,7 @@ function cancelarVuelos() {
 
 // ── COLORES ──────────────────────────────────────────────────────────────────
 //
-// Sin rojo — genera fatiga visual en sesiones largas.
+// Paleta única de las fichas del tablero (sin rojo — evita fatiga visual).
 // Saturación moderada — señala relevancia sin sobrecargar.
 const COLORES = [
   '#2563a8', // azul medio

@@ -14,15 +14,6 @@
   --accent-hover: #235225;
   --accent-hi: #d4ebd2;
 
-  /* Bloques — sin rojo, saturación moderada (Fan et al. 2024; Désiron & Schneider 2024) */
-  --c1: #2563a8;
-  --c2: #2d7d4f;
-  --c3: #6d3fa8;
-  --c4: #b06820;
-  --c5: #1a7a7a;
-  --c6: #c9db52;
-  --c7: #7a6020;
-
   --radius-card: 20px;
   --radius-pill: 999px;
   --radius-chip: 14px;

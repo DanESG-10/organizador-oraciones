@@ -7,6 +7,7 @@ Registro de cambios relevantes del proyecto **Corrector de Oraciones** a partir 
 ### Documentación
 - Agregado `docs/FRONTEND_MEJORAS.md` con el plan por etapas del frontend y la sección de `Limitaciones conocidas`.
 - **Fase 3 (tarea 3.3) — Corrección de comentarios desactualizados** (`dom.js`, `ui-controller.js`, `app.js`, `drag-mode.js`, `utils.js`, `drag.css`): alineadas cabeceras y referencias (`consultarAPI` en `api.js`, excepciones de `getElementById` en `ejemplos-drawer.js`/`ui-controller.js`, manejadores en `index.html`, alcance real de `drag.css`) y retiradas notas internas de borrador.
+- **Fase 3 (tarea 3.1) — Limpieza de tokens CSS muertos `--c1`..`--c7`** (`styles.css`, `utils.js`, `docs/FRONTEND_MEJORAS.md`): eliminadas las variables sin uso `--c1`..`--c7` de `:root` en `styles.css`, anotado `COLORES` en `utils.js` como paleta única de fichas y verificado que `ejemplos.css` ya está alineado con `:root`.
 
 ### Corregido
 - **Etapa 1A — Invalidación de vuelos y peticiones al cambiar de modo o reiniciar** (`utils.js`, `app.js`, `drag-mode.js`, `ui-controller.js`): añadido token incremental `ejecucion` y `cancelarVuelos()` sobre las animaciones activas para evitar fichas volando a la esquina `(0,0)`, aparición de "Otras posibilidades" en modo drag y respuestas tardías que sobrescribían el estado al cambiar de modo o reiniciar en pleno vuelo/petición.
