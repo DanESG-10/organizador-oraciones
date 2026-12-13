@@ -68,7 +68,8 @@ async function cargarPalabrasDrag() {
     const data = await consultarAPI(texto); // utils.js
     if (miEjecucion !== ejecucion) return;
     oracionCorrecta = data.texto_corregido.trim().split(/\s+/);
-    // No activamos btnVerificar aquí – lo hace _actualizarVerificar() al mover fichas
+    // Recalcula btnVerificar por si el usuario ya bajó todas las fichas mientras cargaba la API
+    _actualizarVerificar();
     marcarEnvio(); // ui-controller.js
   } catch (error) {
     if (miEjecucion !== ejecucion) return;
