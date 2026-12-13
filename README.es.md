@@ -8,7 +8,7 @@
 
 Está diseñada para apoyar a **estudiantes sordos**, personas que aprenden **español como segunda lengua (L2)** y personas con dificultades para aprender sintaxis. Toda la interacción y la retroalimentación son visuales, sin depender del sonido ni del audio.
 
-El proyecto surge de una monografía académica para optar el título de Licenciatura en Humanidades y Lengua Castellana (Propuesta de un aplicativo web para la reorganización sintáctica de oraciones simples).
+El proyecto surge de la monografía *Propuesta de un aplicativo web para la reorganización sintáctica de oraciones simples*, presentada para optar al título en la Licenciatura en Humanidades y Lengua Castellana.
 
 ### Herramientas utilizadas
 
