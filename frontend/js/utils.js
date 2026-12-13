@@ -8,6 +8,7 @@
 // Token incremental compartido: invalida peticiones y animaciones al cambiar de modo o reenviar.
 let ejecucion = 0;
 let enviando = false;
+let animandoVuelo = false;
 const vuelosActivos = new Set();
 
 function cancelarVuelos() {

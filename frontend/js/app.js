@@ -67,39 +67,57 @@ async function mostrarYProcesar() {
   }
 }
 
+function _setOpcionesDeshabilitadas(deshabilitar) {
+  elOpcionesLista
+    .querySelectorAll(".opcion-btn")
+    .forEach((b) => {
+      b.disabled = deshabilitar;
+    });
+}
+
 async function revelarResultado() {
-  if (!estadoPendiente) return;
+  if (!estadoPendiente || animandoVuelo) return;
 
   const miEjecucion = ++ejecucion;
   cancelarVuelos();
 
-  elBtnRevelar.classList.remove("visible");
-  const data = estadoPendiente;
-  estadoPendiente = null;
+  animandoVuelo = true;
+  elBtnEnviar.disabled = true;
+  _setOpcionesDeshabilitadas(true);
 
-  const palabrasDest = data.texto_corregido.trim().split(/\s+/);
-  await animarVuelo(palabrasOrigActuales, palabrasDest, miEjecucion);
-  if (miEjecucion !== ejecucion) return;
+  try {
+    elBtnRevelar.classList.remove("visible");
+    const data = estadoPendiente;
+    estadoPendiente = null;
 
-  const otras = (data.opciones || []).filter(
-    (op) =>
-      op.trim().toLowerCase() !== data.texto_corregido.trim().toLowerCase(),
-  );
+    const palabrasDest = data.texto_corregido.trim().split(/\s+/);
+    await animarVuelo(palabrasOrigActuales, palabrasDest, miEjecucion);
+    if (miEjecucion !== ejecucion) return;
 
-  if (otras.length > 0) {
-    elOpcionesLista.innerHTML = "";
-    otras.forEach((opcion) => {
-      const boton = document.createElement("button");
-      boton.className = "opcion-btn";
-      boton.textContent = opcion;
-      boton.onclick = () =>
-        reanimar(palabrasOrigActuales, opcion.trim().split(/\s+/));
-      elOpcionesLista.appendChild(boton);
-    });
-    elOpcionesWrap.style.display = "block";
+    const otras = (data.opciones || []).filter(
+      (op) =>
+        op.trim().toLowerCase() !== data.texto_corregido.trim().toLowerCase(),
+    );
+
+    if (otras.length > 0) {
+      elOpcionesLista.innerHTML = "";
+      otras.forEach((opcion) => {
+        const boton = document.createElement("button");
+        boton.className = "opcion-btn";
+        boton.textContent = opcion;
+        boton.onclick = () =>
+          reanimar(palabrasOrigActuales, opcion.trim().split(/\s+/));
+        elOpcionesLista.appendChild(boton);
+      });
+      elOpcionesWrap.style.display = "block";
+    }
+  } finally {
+    if (miEjecucion === ejecucion) {
+      animandoVuelo = false;
+      elBtnEnviar.disabled = false;
+      _setOpcionesDeshabilitadas(false);
+    }
   }
-
-  elBtnEnviar.disabled = false;
 }
 
 // ── RENDERIZADO ───────────────────────────────────────
@@ -176,16 +194,30 @@ async function animarVuelo(palabrasOrig, palabrasDest, miEjecucion) {
 }
 
 async function reanimar(orig, dest) {
+  if (animandoVuelo) return;
+
   const miEjecucion = ++ejecucion;
   cancelarVuelos();
 
-  elFichasDest.innerHTML = '<span class="ph">Reordenando...</span>';
-  elFichasOrig
-    .querySelectorAll(".ficha")
-    .forEach((f) => (f.style.opacity = "1"));
-  await wait(160);
-  if (miEjecucion !== ejecucion) return;
-  await animarVuelo(orig, dest, miEjecucion);
+  animandoVuelo = true;
+  elBtnEnviar.disabled = true;
+  _setOpcionesDeshabilitadas(true);
+
+  try {
+    elFichasDest.innerHTML = '<span class="ph">Reordenando...</span>';
+    elFichasOrig
+      .querySelectorAll(".ficha")
+      .forEach((f) => (f.style.opacity = "1"));
+    await wait(160);
+    if (miEjecucion !== ejecucion) return;
+    await animarVuelo(orig, dest, miEjecucion);
+  } finally {
+    if (miEjecucion === ejecucion) {
+      animandoVuelo = false;
+      elBtnEnviar.disabled = false;
+      _setOpcionesDeshabilitadas(false);
+    }
+  }
 }
 
 // ── EVENTOS ───────────────────────────────────────────

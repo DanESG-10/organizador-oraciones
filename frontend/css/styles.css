@@ -481,6 +481,12 @@ header h1 {
   border-color: var(--accent);
 }
 
+.opcion-btn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
 /* ── ESTADO / LOADING ── */
 #estadoMsg {
   display: none;

@@ -50,6 +50,7 @@ const ES_DRAG = {
 function cambiarModo(modo) {
   ejecucion++;
   enviando = false;
+  animandoVuelo = false;
   cancelarVuelos();
   ocultarEstado(elEstadoMsg);
   ocultarError(elErrorMsg);
@@ -107,7 +108,7 @@ function _resetearPaneles() {
 // No saben nada de app.js ni drag-mode.js — solo consultan las tablas.
 
 function puedeEnviar() {
-  return !enviando && elInput.value.trim().length > 0;
+  return !enviando && !animandoVuelo && elInput.value.trim().length > 0;
 }
 
 function enviar() {
@@ -121,7 +122,7 @@ function verificar() {
 
 function editar() {
   expandirInput(elInputWrap, elInput);
-  if (!enviando) elBtnEnviar.disabled = false;
+  if (!enviando && !animandoVuelo) elBtnEnviar.disabled = false;
 }
 
 // Coordina el reinicio completo del modo drag.
@@ -129,6 +130,7 @@ function editar() {
 function reiniciar() {
   ejecucion++;
   enviando = false;
+  animandoVuelo = false;
   elBtnEnviar.disabled = false;
   ocultarEstado(elEstadoMsg);
   reiniciarDrag();       // drag-mode.js — limpia fichas, banco, estado interno
@@ -137,7 +139,7 @@ function reiniciar() {
 }
 
 function usarEjemplo(texto) {
-  if (enviando) return;
+  if (enviando || animandoVuelo) return;
   elInput.value = texto;
   enviar();
 }
