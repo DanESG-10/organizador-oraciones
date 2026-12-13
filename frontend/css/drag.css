@@ -239,18 +239,9 @@
   cursor: not-allowed;
 }
 
-.btn-spinner {
-  display: none;
-  width: 18px;
-  height: 18px;
-  border: 2.5px solid rgba(255, 255, 255, 0.35);
-  border-top-color: #fff;
-  border-radius: 50%;
-  animation: spin 0.75s linear infinite;
-}
-
 #btnVerificar.cargando {
   opacity: 0.85;
+  cursor: wait;
 }
 
 #btnVerificar.cargando .icon-check {
@@ -396,7 +387,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--surface);
+  background: rgba(247, 251, 247, 0.84);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
@@ -418,21 +411,21 @@
 
 .feedback-icono.acierto {
   color: var(--accent);
-  border: 4px solid var(--accent);
-  box-shadow: 0 14px 36px rgba(45, 106, 48, 0.26);
+  border: 1.5px solid rgba(45, 106, 48, 0.22);
+  box-shadow: 0 12px 32px rgba(45, 106, 48, 0.16);
   animation: feedbackAcierto 1.85s ease-out both;
 }
 
 .feedback-icono.parcial {
-  border: 4px solid #d49a3a;
-  box-shadow: 0 14px 36px rgba(212, 154, 58, 0.24);
+  border: 1.5px solid rgba(212, 154, 58, 0.28);
+  box-shadow: 0 12px 32px rgba(212, 154, 58, 0.16);
   animation: feedbackSuave 1.35s ease-out both;
 }
 
 .feedback-icono.reintentar {
   color: #2563a8;
-  border: 4px solid #2563a8;
-  box-shadow: 0 14px 36px rgba(37, 99, 168, 0.24);
+  border: 1.5px solid rgba(37, 99, 168, 0.22);
+  box-shadow: 0 12px 32px rgba(37, 99, 168, 0.16);
   animation: feedbackSuave 1.2s ease-out both;
 }
 
@@ -515,6 +508,7 @@
     border-color: #2563a8;
   }
 
+  #btnRevelar.cargando .btn-spinner,
   #btnVerificar.cargando .btn-spinner {
     animation: none;
     opacity: 0.75;

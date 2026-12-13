@@ -18,6 +18,13 @@ function limpiarPendiente() {
   estadoPendiente = null;
 }
 
+function _setRevelarCargando(cargando) {
+  elBtnRevelar.classList.toggle("cargando", cargando);
+  elBtnRevelar.disabled = cargando;
+  elBtnRevelar.setAttribute("aria-busy", cargando ? "true" : "false");
+  if (cargando) elBtnRevelar.classList.add("visible");
+}
+
 // ── FLUJO PRINCIPAL ───────────────────────────────────
 
 async function mostrarYProcesar() {
@@ -36,6 +43,7 @@ async function mostrarYProcesar() {
     ocultarError(elErrorMsg);
     elOpcionesWrap.open = false;
     elOpcionesWrap.style.display = "none";
+    _setRevelarCargando(false);
     elBtnRevelar.classList.remove("visible");
     elPanelRes.classList.remove("listo");
     elFichasDest.innerHTML = '<span class="ph">Esperando resultado...</span>';
@@ -48,21 +56,28 @@ async function mostrarYProcesar() {
 
     await mostrarOriginales(palabrasOrig, miEjecucion);
     if (miEjecucion !== ejecucion) return;
-    mostrarEstado(elEstadoMsg, elEstadoTexto, "Analizando la oración...");
+    _setRevelarCargando(true);
 
     const data = await consultarAPI(texto); // utils.js
     if (miEjecucion !== ejecucion) return;
 
     estadoPendiente = data;
+    _setRevelarCargando(false);
     elBtnRevelar.classList.add("visible");
     elPanelRes.classList.add("listo");
     marcarEnvio(); // ui-controller.js
   } catch (error) {
     if (miEjecucion !== ejecucion) return;
+    _setRevelarCargando(false);
+    elBtnRevelar.classList.remove("visible");
     mostrarError(elErrorMsg, obtenerMensajeError(error), true);
     expandirInput(elInputWrap, elInput);
   } finally {
     if (miEjecucion === ejecucion) {
+      if (elBtnRevelar.classList.contains("cargando")) {
+        _setRevelarCargando(false);
+        elBtnRevelar.classList.remove("visible");
+      }
       ocultarEstado(elEstadoMsg);
       enviando = false;
       textoEnCurso = "";

@@ -59,10 +59,7 @@ async function cargarPalabrasDrag() {
     resetColores(); // utils.js
 
     colapsarInput(elInputWrap); // utils.js
-    _limpiarPanel(
-      elFichasDest,
-      "Arrastra aquí las palabras para formar la oración.",
-    );
+    _limpiarPanel(elFichasDest, "");
     _renderizarBanco(palabrasActuales);
     ajustarEscala();
 
@@ -103,10 +100,6 @@ function _renderizarBanco(palabras) {
     const ficha = _crearFichaDrag(palabra, idx);
     elFichasOrig.appendChild(ficha);
   });
-
-  if (palabras.length === 0) {
-    _ponerPlaceholder(elFichasOrig, "Aquí aparecen las palabras disponibles.");
-  }
 }
 
 // Crea una ficha arrastrable – extiende crearFicha() de utils.js.
@@ -207,24 +200,8 @@ function _insertarFicha(contenedor, ficha, event) {
 }
 
 function _actualizarPlaceholders() {
-  if (!elFichasOrig.querySelector(".ficha")) {
-    _ponerPlaceholder(
-      elFichasOrig,
-      "Banco vacío. Puedes devolver fichas si quieres reorganizar.",
-    );
-  } else {
-    _quitarPlaceholder(elFichasOrig);
-  }
-
-  if (!elFichasDest.querySelector(".ficha")) {
-    _ponerPlaceholder(
-      elFichasDest,
-      "Arrastra aquí las palabras para formar la oración.",
-    );
-  } else {
-    _quitarPlaceholder(elFichasDest);
-  }
-
+  _quitarPlaceholder(elFichasOrig);
+  _quitarPlaceholder(elFichasDest);
   _actualizarVerificar();
 }
 
@@ -456,10 +433,6 @@ function limpiarPanelInferior() {
 
   const fichasAbajo = [...elFichasDest.querySelectorAll(".ficha")];
   if (fichasAbajo.length === 0) {
-    _ponerPlaceholder(
-      elFichasDest,
-      "Arrastra aquí las palabras para formar la oración.",
-    );
     _actualizarVerificar();
     return;
   }
@@ -471,10 +444,6 @@ function limpiarPanelInferior() {
     elFichasOrig.appendChild(ficha);
   });
 
-  _ponerPlaceholder(
-    elFichasDest,
-    "Arrastra aquí las palabras para formar la oración.",
-  );
   _actualizarVerificar(); // banco ya no está vacío → desactiva Verificar
 }
 
@@ -492,11 +461,8 @@ function reiniciarDrag() {
   expandirInput(elInputWrap, elInput);
   elInput.value = "";
 
-  _limpiarPanel(elFichasOrig, "Aquí aparecen las palabras disponibles.");
-  _limpiarPanel(
-    elFichasDest,
-    "Arrastra aquí las palabras para formar la oración.",
-  );
+  _limpiarPanel(elFichasOrig, "");
+  _limpiarPanel(elFichasDest, "");
 
   _setVerificarCargando(false);
   elBtnVerificar.disabled = true;
@@ -507,11 +473,8 @@ function iniciarDrag() {
   cancelarTimeoutsDrag();
   resetearEscala();
   itemArrastrado = null;
-  _limpiarPanel(elFichasOrig, "Aquí aparecen las palabras disponibles.");
-  _limpiarPanel(
-    elFichasDest,
-    "Arrastra aquí las palabras para formar la oración.",
-  );
+  _limpiarPanel(elFichasOrig, "");
+  _limpiarPanel(elFichasDest, "");
   _setVerificarCargando(false);
   elBtnVerificar.disabled = true;
 }

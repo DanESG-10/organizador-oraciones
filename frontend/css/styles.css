@@ -3,8 +3,6 @@
   --bg: #cfe8cc;
   --surface: #f7fbf7;
   /* blanco suavizado — no puro, tinte verde muy sutil */
-  --surface-panel: #f6f3e9;
-  /* crema suave para los paneles donde se colocan las fichas */
   --surface2: #eef6ed;
   --border: #c2dbbf;
   --border-soft: #d8ecd6;
@@ -215,7 +213,8 @@ header h1 {
 
 /* ── PANEL ── */
 .panel {
-  background: var(--surface-panel);
+  /* blanco suavizado — no puro #fff, sino tinte verde muy leve */
+  background: var(--surface);
   border: 1.5px solid var(--border-soft);
   border-radius: var(--radius-card);
   padding: 28px 32px 32px;
@@ -439,8 +438,11 @@ header h1,
 /* ── BOTÓN REVELAR ── */
 #btnRevelar {
   display: none;
+  align-items: center;
+  justify-content: center;
   margin: 16px auto 0;
   padding: 13px 34px;
+  min-height: 46px;
   border-radius: var(--radius-pill);
   border: none;
   background: var(--accent);
@@ -453,13 +455,39 @@ header h1,
   transition: background var(--transition), transform var(--transition);
 }
 
-#btnRevelar:hover {
+#btnRevelar:hover:not(:disabled) {
   background: var(--accent-hover);
   transform: translateY(-1px);
 }
 
 #btnRevelar.visible {
+  display: inline-flex;
+}
+
+#btnRevelar.cargando {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  opacity: 0.85;
+  cursor: wait;
+}
+
+#btnRevelar.cargando .btn-texto {
+  display: none;
+}
+
+#btnRevelar.cargando .btn-spinner {
   display: block;
+}
+
+.btn-spinner {
+  display: none;
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
 }
 
 /* ── OPCIONES (DESPLEGABLE) ── */

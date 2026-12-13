@@ -26,9 +26,9 @@ const TITULOS = {
 };
 
 const LABELS = {
-  animacion : { superior: 'Oración ingresada',    inferior: 'Oración corregida' },
-  retro     : { superior: 'Palabras disponibles', inferior: 'Tu oración'        },
-  eval      : { superior: 'Palabras disponibles', inferior: 'Tu oración'        }
+  animacion : { superior: 'Oración ingresada', inferior: 'Oración corregida' },
+  retro     : { superior: '',                  inferior: 'Tu oración'        },
+  eval      : { superior: '',                  inferior: 'Tu oración'        }
 };
 
 // Qué función ejecutar al enviar según el modo activo.
@@ -57,6 +57,9 @@ function cancelarOperacionEnCurso() {
   ocultarEstado(elEstadoMsg);
   ocultarError(elErrorMsg);
   elBtnEnviar.disabled = false;
+  elBtnRevelar.classList.remove('cargando', 'visible');
+  elBtnRevelar.disabled = false;
+  elBtnRevelar.setAttribute('aria-busy', 'false');
   elBtnVerificar.classList.remove('cargando');
   elBtnVerificar.setAttribute('aria-busy', 'false');
   _setOpcionesDeshabilitadas(false);
@@ -75,6 +78,7 @@ function cambiarModo(modo) {
   // Actualiza título y labels
   elTituloApp.textContent     = TITULOS[modo];
   elLabelSuperior.textContent = LABELS[modo].superior;
+  elLabelSuperior.parentElement.style.display = LABELS[modo].superior ? '' : 'none';
   elLabelInferior.textContent = LABELS[modo].inferior;
 
   const esDrag = ES_DRAG[modo];
