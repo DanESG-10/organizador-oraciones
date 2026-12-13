@@ -19,10 +19,9 @@
     toggle.setAttribute("aria-expanded", "false");
   }
 
-  function usarEjemplo(frase) {
-    document.getElementById("inputTexto").value = frase;
+  function seleccionarEjemplo(frase) {
     cerrar();
-    if (typeof enviar === "function") enviar();
+    if (typeof usarEjemplo === "function") usarEjemplo(frase);
   }
 
   // Construir tarjetas con fichas
@@ -36,7 +35,7 @@
       f.textContent = palabra;
       card.appendChild(f);
     });
-    card.addEventListener("click", () => usarEjemplo(frase));
+    card.addEventListener("click", () => seleccionarEjemplo(frase));
     lista.appendChild(card);
   });
 
