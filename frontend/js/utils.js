@@ -4,12 +4,6 @@
 // =========================
 
 // ── CONTROL DE EJECUCIÓN Y VUELOS ACTIVOS ──────────────────────────────────
-// Token incremental compartido: invalida peticiones y animaciones al cambiar de modo o reenviar.
-let ejecucion = 0;
-let enviando = false;
-let animandoVuelo = false;
-let textoEnCurso = '';
-let ultimoTextoEnviado = '';
 const vuelosActivos = new Set();
 
 function cancelarVuelos() {
@@ -28,37 +22,37 @@ async function solicitarCorreccion({ preparar, setCargando, alExito, alError }) 
   const texto = elInput.value.trim();
   if (!texto) return;
 
-  const miEjecucion = ++ejecucion;
+  const miEjecucion = ++estado.ejecucion;
   cancelarVuelos();
   if (typeof cancelarTimeoutsDrag === 'function') cancelarTimeoutsDrag();
 
-  enviando = true;
-  textoEnCurso = texto;
-  ultimoTextoEnviado = texto;
+  estado.enviando = true;
+  estado.textoEnCurso = texto;
+  estado.ultimoTextoEnviado = texto;
   elBtnEnviar.disabled = true;
 
   try {
     ocultarError(elErrorMsg);
     await preparar(texto, miEjecucion);
-    if (miEjecucion !== ejecucion) return;
+    if (miEjecucion !== estado.ejecucion) return;
 
     if (setCargando) setCargando(true);
     const data = await consultarAPI(texto); // api.js
-    if (miEjecucion !== ejecucion) return;
+    if (miEjecucion !== estado.ejecucion) return;
 
     alExito(data);
     marcarEnvio(); // ui-controller.js
   } catch (error) {
-    if (miEjecucion !== ejecucion) return;
+    if (miEjecucion !== estado.ejecucion) return;
     if (alError) alError(error);
     mostrarError(elErrorMsg, obtenerMensajeError(error), true);
     expandirInput(elInputWrap, elInput);
   } finally {
-    if (miEjecucion === ejecucion) {
+    if (miEjecucion === estado.ejecucion) {
       if (setCargando) setCargando(false);
       ocultarEstado(elEstadoMsg);
-      enviando = false;
-      textoEnCurso = '';
+      estado.enviando = false;
+      estado.textoEnCurso = '';
       elBtnEnviar.disabled = false;
     }
   }

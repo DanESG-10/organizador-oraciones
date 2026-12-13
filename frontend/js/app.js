@@ -4,17 +4,15 @@
 // Todas las referencias DOM viven en dom.js
 // =========================
 
-// ── ESTADO ───────────────────────────────────────────
-let estadoPendiente = null;
+// ── ESTADO LOCAL ─────────────────────────────────────
 let palabrasOrigActuales = [];
 
-// ui-controller.js necesita saber si hay un resultado pendiente y poder limpiarlo,
-// pero no debe tocar estadoPendiente directamente — estas funciones son la interfaz.
+// ui-controller.js consulta/limpia estado.estadoPendiente mediante estas funciones.
 function hayResultadoPendiente() {
-  return estadoPendiente !== null;
+  return estado.estadoPendiente !== null;
 }
 function limpiarPendiente() {
-  estadoPendiente = null;
+  estado.estadoPendiente = null;
 }
 
 function _setRevelarCargando(cargando) {
@@ -35,7 +33,7 @@ async function mostrarYProcesar() {
       elBtnRevelar.classList.remove("visible");
       elPanelRes.classList.remove("listo");
       elFichasDest.innerHTML = '<span class="ph">Esperando resultado...</span>';
-      estadoPendiente = null;
+      estado.estadoPendiente = null;
 
       colapsarInput(elInputWrap);
 
@@ -45,7 +43,7 @@ async function mostrarYProcesar() {
     },
     setCargando: _setRevelarCargando,
     alExito: (data) => {
-      estadoPendiente = data;
+      estado.estadoPendiente = data;
       _setRevelarCargando(false);
       elBtnRevelar.classList.add("visible");
       elPanelRes.classList.add("listo");
@@ -66,24 +64,24 @@ function _setOpcionesDeshabilitadas(deshabilitar) {
 }
 
 async function revelarResultado() {
-  if (!estadoPendiente || animandoVuelo) return;
+  if (!estado.estadoPendiente || estado.animandoVuelo) return;
 
-  const miEjecucion = ++ejecucion;
+  const miEjecucion = ++estado.ejecucion;
   cancelarVuelos();
 
-  animandoVuelo = true;
-  textoEnCurso = palabrasOrigActuales.join(" ");
+  estado.animandoVuelo = true;
+  estado.textoEnCurso = palabrasOrigActuales.join(" ");
   elBtnEnviar.disabled = true;
   _setOpcionesDeshabilitadas(true);
 
   try {
     elBtnRevelar.classList.remove("visible");
-    const data = estadoPendiente;
-    estadoPendiente = null;
+    const data = estado.estadoPendiente;
+    estado.estadoPendiente = null;
 
     const palabrasDest = data.texto_corregido.trim().split(/\s+/);
     await animarVuelo(palabrasOrigActuales, palabrasDest, miEjecucion);
-    if (miEjecucion !== ejecucion) return;
+    if (miEjecucion !== estado.ejecucion) return;
 
     const otras = (data.opciones || []).filter(
       (op) =>
@@ -104,9 +102,9 @@ async function revelarResultado() {
       elOpcionesWrap.style.display = "block";
     }
   } finally {
-    if (miEjecucion === ejecucion) {
-      animandoVuelo = false;
-      textoEnCurso = "";
+    if (miEjecucion === estado.ejecucion) {
+      estado.animandoVuelo = false;
+      estado.textoEnCurso = "";
       elBtnEnviar.disabled = false;
       _setOpcionesDeshabilitadas(false);
     }
@@ -127,7 +125,7 @@ async function mostrarOriginales(palabras, miEjecucion) {
   ajustarEscala();
 
   await wait(palabras.length * 70 + 100);
-  if (miEjecucion !== ejecucion) return;
+  if (miEjecucion !== estado.ejecucion) return;
   await agitarFichas(elFichasOrig);
 }
 
@@ -144,7 +142,7 @@ async function animarVuelo(palabrasOrig, palabrasDest, miEjecucion) {
   });
 
   await wait(60);
-  if (miEjecucion !== ejecucion) return;
+  if (miEjecucion !== estado.ejecucion) return;
 
   const fichasOriginales = Array.from(elFichasOrig.querySelectorAll(".ficha"));
   const usados = new Set();
@@ -154,7 +152,7 @@ async function animarVuelo(palabrasOrig, palabrasDest, miEjecucion) {
     const color = getColor(palabra, i);
     const ghost = fantasmas[i];
 
-    if (miEjecucion !== ejecucion || !ghost.isConnected) return;
+    if (miEjecucion !== estado.ejecucion || !ghost.isConnected) return;
 
     let fichaOrig = null;
     for (let j = 0; j < fichasOriginales.length; j++) {
@@ -175,7 +173,7 @@ async function animarVuelo(palabrasOrig, palabrasDest, miEjecucion) {
       const rectOrig = fichaOrig.getBoundingClientRect();
       fichaOrig.style.opacity = "0.2";
       await volarFicha(palabra, color, rectOrig, rectDest);
-      if (miEjecucion !== ejecucion) return;
+      if (miEjecucion !== estado.ejecucion) return;
     }
 
     if (!ghost.isConnected) return;
@@ -184,18 +182,18 @@ async function animarVuelo(palabrasOrig, palabrasDest, miEjecucion) {
     ghost.style.opacity = "1";
 
     await wait(70);
-    if (miEjecucion !== ejecucion) return;
+    if (miEjecucion !== estado.ejecucion) return;
   }
 }
 
 async function reanimar(orig, dest) {
-  if (animandoVuelo) return;
+  if (estado.animandoVuelo) return;
 
-  const miEjecucion = ++ejecucion;
+  const miEjecucion = ++estado.ejecucion;
   cancelarVuelos();
 
-  animandoVuelo = true;
-  textoEnCurso = orig.join(" ");
+  estado.animandoVuelo = true;
+  estado.textoEnCurso = orig.join(" ");
   elBtnEnviar.disabled = true;
   _setOpcionesDeshabilitadas(true);
 
@@ -205,12 +203,12 @@ async function reanimar(orig, dest) {
       .querySelectorAll(".ficha")
       .forEach((f) => (f.style.opacity = "1"));
     await wait(160);
-    if (miEjecucion !== ejecucion) return;
+    if (miEjecucion !== estado.ejecucion) return;
     await animarVuelo(orig, dest, miEjecucion);
   } finally {
-    if (miEjecucion === ejecucion) {
-      animandoVuelo = false;
-      textoEnCurso = "";
+    if (miEjecucion === estado.ejecucion) {
+      estado.animandoVuelo = false;
+      estado.textoEnCurso = "";
       elBtnEnviar.disabled = false;
       _setOpcionesDeshabilitadas(false);
     }

@@ -6,12 +6,10 @@
 // Feedback: visual en fichas y capa superpuesta accesible.
 // =========================
 
-// ── ESTADO ───────────────────────────────────────────────
+// ── ESTADO LOCAL ─────────────────────────────────────────
 let itemArrastrado = null; // ficha que está siendo arrastrada
 let contadorIds = 0; // id único por ficha para evitar colisiones
 let palabrasActuales = []; // palabras de la oración activa (para reiniciar)
-let oracionCorrecta = []; // respuesta del backend – se guarda al primer envío
-// los reintentos usan este valor sin llamar a la API
 let timeoutsActivos = [];
 
 function _programarTimeout(fn, ms) {
@@ -40,7 +38,7 @@ function _setVerificarCargando(cargando) {
 async function cargarPalabrasDrag() {
   await solicitarCorreccion({
     preparar: (texto) => {
-      oracionCorrecta = []; // resetea respuesta anterior
+      estado.oracionCorrecta = []; // resetea respuesta anterior
       palabrasActuales = texto.split(/\s+/);
       contadorIds = 0;
       resetColores(); // utils.js
@@ -51,12 +49,12 @@ async function cargarPalabrasDrag() {
       ajustarEscala();
 
       // Llama a la API una sola vez al cargar – guarda la respuesta en estado.
-      // verificarRespuesta() usará oracionCorrecta sin volver a llamar al backend.
+      // verificarRespuesta() usará estado.oracionCorrecta sin volver a llamar al backend.
       elBtnVerificar.disabled = true;
     },
     setCargando: _setVerificarCargando,
     alExito: (data) => {
-      oracionCorrecta = data.texto_corregido.trim().split(/\s+/);
+      estado.oracionCorrecta = data.texto_corregido.trim().split(/\s+/);
       // Recalcula btnVerificar por si el usuario ya bajó todas las fichas mientras cargaba la API
       _actualizarVerificar();
     },
@@ -186,7 +184,7 @@ function _actualizarPlaceholders() {
 function _actualizarVerificar() {
   const bancioVacio = !elFichasOrig.querySelector(".ficha");
   const hayFichasAbajo = !!elFichasDest.querySelector(".ficha");
-  const hayRespuesta = oracionCorrecta.length > 0;
+  const hayRespuesta = estado.oracionCorrecta.length > 0;
   elBtnVerificar.disabled = !(bancioVacio && hayFichasAbajo && hayRespuesta);
 }
 
@@ -233,15 +231,15 @@ function verificarRespuesta(modo) {
   if (fichasAbajo.length === 0) return;
 
   // Usa la respuesta guardada al cargar – sin llamar a la API de nuevo
-  if (oracionCorrecta.length === 0) return;
+  if (estado.oracionCorrecta.length === 0) return;
 
-  const miEjecucion = ejecucion;
+  const miEjecucion = estado.ejecucion;
   elBtnVerificar.disabled = true;
 
   if (modo === "retro") {
-    _aplicarRetroalimentacion(fichasAbajo, oracionCorrecta, miEjecucion);
+    _aplicarRetroalimentacion(fichasAbajo, estado.oracionCorrecta, miEjecucion);
   } else {
-    _aplicarEvaluacion(fichasAbajo, oracionCorrecta, miEjecucion);
+    _aplicarEvaluacion(fichasAbajo, estado.oracionCorrecta, miEjecucion);
   }
 }
 
@@ -274,7 +272,7 @@ function _aplicarRetroalimentacion(fichasAbajo, oracionCorrecta, miEjecucion) {
 
   incorrectas.forEach((ficha, i) => {
     _programarTimeout(() => {
-      if (miEjecucion !== ejecucion) return;
+      if (miEjecucion !== estado.ejecucion) return;
       if (ficha.parentElement === elFichasDest) {
         // Inserta hueco gris en la posición exacta de la ficha incorrecta
         const hueco = _crearHueco(ficha);
@@ -291,7 +289,7 @@ function _aplicarRetroalimentacion(fichasAbajo, oracionCorrecta, miEjecucion) {
       // Al terminar de animar todas las incorrectas, recalcula el botón
       if (i === incorrectas.length - 1) {
         _programarTimeout(() => {
-          if (miEjecucion !== ejecucion) return;
+          if (miEjecucion !== estado.ejecucion) return;
           _actualizarVerificar();
         }, 50);
       }
@@ -373,7 +371,7 @@ function _aplicarEvaluacion(fichasAbajo, oracionCorrecta, miEjecucion) {
     errorAnim(elPanelRes);
     fichasAbajo.forEach((ficha, i) => {
       _programarTimeout(() => {
-        if (miEjecucion !== ejecucion) return;
+        if (miEjecucion !== estado.ejecucion) return;
         if (ficha.parentElement === elFichasDest) {
           ficha.classList.remove("correcta", "incorrecta");
           ficha.draggable = true;
@@ -384,7 +382,7 @@ function _aplicarEvaluacion(fichasAbajo, oracionCorrecta, miEjecucion) {
 
         if (i === fichasAbajo.length - 1) {
           _programarTimeout(() => {
-            if (miEjecucion !== ejecucion) return;
+            if (miEjecucion !== estado.ejecucion) return;
             _actualizarVerificar();
           }, 50);
         }
@@ -428,7 +426,7 @@ function reiniciarDrag() {
   resetearEscala();
 
   palabrasActuales = [];
-  oracionCorrecta = [];
+  estado.oracionCorrecta = [];
   contadorIds = 0;
   itemArrastrado = null;
 

@@ -6,15 +6,9 @@
 // Para agregar un modo: añadir una entrada en TITULOS, LABELS, ES_DRAG y ACCION_ENVIO.
 // =========================
 
-// ── ESTADO DE MODO ────────────────────────────────────
-let modoActivo = 'animacion';
-
-// Flag compartido con app.js y drag-mode.js.
-// Se activa cuando el usuario envía una oración y recibe respuesta.
-// cambiarModo() lo consulta para decidir si resetea los paneles.
-let yaSeEnvio = false;
-function marcarEnvio()   { yaSeEnvio = true;  }
-function resetearEnvio() { yaSeEnvio = false; }
+// ── ESTADO DE MODO (vive en estado.js) ────────────────
+function marcarEnvio()   { estado.yaSeEnvio = true;  }
+function resetearEnvio() { estado.yaSeEnvio = false; }
 
 // ── CONFIGURACIÓN POR MODO ────────────────────────────
 // Agregar un modo nuevo = una entrada en cada tabla, nada más.
@@ -48,10 +42,10 @@ const ES_DRAG = {
 
 // Cancela cualquier petición, vuelo o timer drag en curso y restaura controles.
 function cancelarOperacionEnCurso() {
-  ejecucion++;
-  enviando = false;
-  animandoVuelo = false;
-  textoEnCurso = '';
+  estado.ejecucion++;
+  estado.enviando = false;
+  estado.animandoVuelo = false;
+  estado.textoEnCurso = '';
   cancelarVuelos();
   cancelarTimeoutsDrag();
   ocultarEstado(elEstadoMsg);
@@ -69,7 +63,7 @@ function cancelarOperacionEnCurso() {
 function cambiarModo(modo) {
   cancelarOperacionEnCurso();
 
-  modoActivo = modo;
+  estado.modoActivo = modo;
 
   // Actualiza botones del selector
   document.querySelectorAll('.modo-btn').forEach(b => b.classList.remove('activo'));
@@ -85,7 +79,7 @@ function cambiarModo(modo) {
 
   // Si ya se envió una oración o había una petición en vuelo, resetea los paneles al cambiar de modo.
   // El input se conserva siempre — el profesor puede reutilizar la oración.
-  if (yaSeEnvio || elInputWrap.classList.contains('colapsado')) {
+  if (estado.yaSeEnvio || elInputWrap.classList.contains('colapsado')) {
     _resetearPaneles();
     resetearEnvio();
   }
@@ -129,23 +123,23 @@ function _resetearPaneles() {
 // (revelarResultado vive en app.js y limpiarPanelInferior en drag-mode.js).
 
 function puedeEnviar() {
-  return !enviando && !animandoVuelo && elInput.value.trim().length > 0;
+  return !estado.enviando && !estado.animandoVuelo && elInput.value.trim().length > 0;
 }
 
 function enviar() {
-  if (enviando || animandoVuelo) return;
+  if (estado.enviando || estado.animandoVuelo) return;
   if (elInput.value.trim().length === 0) {
     mostrarError(elErrorMsg, 'Escribe o elige una oración primero.');
     elInput.focus();
     return;
   }
   if (!puedeEnviar()) return;
-  ACCION_ENVIO[modoActivo]();
+  ACCION_ENVIO[estado.modoActivo]();
 }
 
 function reintentarEnvio() {
-  if (enviando || animandoVuelo) return;
-  const texto = elInput.value.trim() || ultimoTextoEnviado;
+  if (estado.enviando || estado.animandoVuelo) return;
+  const texto = elInput.value.trim() || estado.ultimoTextoEnviado;
   if (!texto) return;
   elInput.value = texto;
   if (!puedeEnviar()) return;
@@ -158,12 +152,12 @@ elInput.addEventListener('input', () => {
 });
 
 function verificar() {
-  verificarRespuesta(modoActivo); // le pasa el modo — drag-mode.js no lo lee solo
+  verificarRespuesta(estado.modoActivo); // le pasa el modo — drag-mode.js no lo lee solo
 }
 
 function editar() {
   expandirInput(elInputWrap, elInput);
-  if (!enviando && !animandoVuelo) elBtnEnviar.disabled = false;
+  if (!estado.enviando && !estado.animandoVuelo) elBtnEnviar.disabled = false;
 }
 
 // Coordina el reinicio completo del modo drag.
@@ -179,9 +173,9 @@ function usarEjemplo(texto) {
   const limpio = texto.trim();
   if (!limpio) return;
 
-  if (enviando || animandoVuelo) {
+  if (estado.enviando || estado.animandoVuelo) {
     const normalizarEspacios = (s) => s.trim().replace(/\s+/g, ' ');
-    if (normalizarEspacios(limpio) === normalizarEspacios(textoEnCurso)) return;
+    if (normalizarEspacios(limpio) === normalizarEspacios(estado.textoEnCurso)) return;
     cancelarOperacionEnCurso();
   }
 

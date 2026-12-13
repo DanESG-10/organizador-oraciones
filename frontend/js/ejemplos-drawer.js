@@ -26,7 +26,7 @@
   function marcarActiva() {
     const actual = normalizar(
       (typeof elInput !== "undefined" && elInput ? elInput.value : "") ||
-      (typeof textoEnCurso !== "undefined" ? textoEnCurso : ""),
+      (typeof estado !== "undefined" ? estado.textoEnCurso : ""),
     );
     lista.querySelectorAll(".ej-card").forEach((card) => {
       card.classList.toggle("activa", actual.length > 0 && card.dataset.frase === actual);
