@@ -12,7 +12,7 @@ from core.servicios.generar_frases import GeneradorOraciones
 from tests.corpus import CORPUS
 
 # ============================================================
-# FUNCIONES WRAPPER (igual que en test.py)
+# FUNCIONES WRAPPER
 # ============================================================
 
 
@@ -76,7 +76,7 @@ def clasificar_error(tokens, chunks, candidatas, resultado_correcto):
 def evaluar_corpus():
     """
     Corre las 56 oraciones del corpus, registra evidencia por capas
-    y exporta los resultados a evaluacion_resultados.csv
+    y exporta los resultados a test_DeepESP_puntajegpt.csv
     """
     # Se carga spaCy una sola vez en memoria (evita agotar la RAM en las 56 iteraciones).
     analizador = Analizador()

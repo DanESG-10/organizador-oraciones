@@ -1,6 +1,6 @@
 """Agrupa determinantes, sustantivos, pronombres y nombres propios en frases nominales.
 
-Marca como usados los tokens que consume para que otras etapas no los repitan.
+Marca como usados los tokens que consume para que otras funciones del armado no los repitan.
 No detecta ambigüedad ni coloca adjetivos.
 """
 from core.lexico import JERARQUIA_CLITICOS, MAX_PRON_IMP
@@ -176,7 +176,7 @@ def agregar_nombres_propios(estado: EstadoOracion, chunks: Chunks, tokens: list[
     """
     Agrega nombres propios y pronombres personales como actantes propios.
 
-    Debe ejecutarse después de _agregar_pronombres_impersonales, para que
+    Debe ejecutarse después de agregar_pronombres_impersonales, para que
     "se/me/le" no queden como Actante(es_propio=True).
     """
     for i, token in enumerate(tokens):

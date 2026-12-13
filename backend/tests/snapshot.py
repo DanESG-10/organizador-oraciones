@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Snapshot determinista sin GPT-2 para el Paso 0.2 (línea base de refactorización).
+"""Snapshot determinista sin GPT-2 sobre el corpus de evaluación.
 
 Congela la salida completa del pipeline determinista:
     Analizador -> ConstructorDeChunks -> GeneradorOraciones
@@ -59,13 +59,9 @@ def capturar_snapshot() -> list[dict[str, Any]]:
         # y los desempates posteriores de selección dependen de la secuencia.
         candidatas = generador.generar_frases(chunks)
 
-        # Se leen los atributos directamente (sin usar *.to_dict()) porque:
-        # - La serialización legacy de Actante omitía `es_propio` y convertía None en "".
-        # - La serialización legacy de Token convertía None en ""; los métodos *_dict
-        #   restantes son código legacy.
-        # - Solo se capturan atributos funcionales de los chunks usados en la salida.
-        # - `verbo_num or None` y `verbo_gen or None` unifican "" y None, ya que
-        #   ambos representan ausencia de rasgo morfológico en las comparaciones actuales.
+        # Se leen los atributos directamente para conservar `es_propio` y distinguir
+        # None de "". `verbo_num or None` y `verbo_gen or None` normalizan ambos
+        # valores cuando no hay rasgo morfológico.
         registro = {
             "tokens": [
                 {

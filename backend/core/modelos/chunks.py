@@ -44,7 +44,6 @@ class Chunks:
     fn: list[Actante] = field(default_factory=list)
     verbo_pre: list[str] = field(default_factory=list)
     adj: list[str] = field(default_factory=list)
-    #nombres: List[str] = field(default_factory=list)
     pron_imp: list[str] = field(default_factory=list) # Clíticos que preceden al verbo; no todos son impersonales.
     verbo_num: str | None = None
     verbo_gen: str | None = None

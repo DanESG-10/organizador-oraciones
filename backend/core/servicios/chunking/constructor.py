@@ -1,8 +1,8 @@
 """Fachada que construye los chunks de una oración.
 
-Llama a cada etapa en un orden fijo, porque cada una depende de los tokens que las
-anteriores ya consumieron. No contiene la lógica de clasificación: esa vive en los
-módulos de esta carpeta.
+Llama a cada paso del armado en un orden fijo, porque cada uno depende de los tokens
+que los anteriores ya consumieron. No contiene la lógica de clasificación: esa vive en
+los módulos de esta carpeta.
 """
 
 from core.modelos.chunks import Chunks
@@ -44,7 +44,7 @@ class ConstructorDeChunks:
         estado = EstadoOracion()
         chunks = Chunks()
 
-        # Cada etapa marca los tokens que consume para que las siguientes no los dupliquen.
+        # Cada paso marca los tokens que consume para que los siguientes no los dupliquen.
         agregar_verbo(estado, chunks, tokens)
         agregar_preposiciones(estado, chunks, tokens)
 
@@ -54,7 +54,7 @@ class ConstructorDeChunks:
 
         hay_amb, det_info, nouns, adjs = detectar_ambiguedad(estado, self.validador, tokens)
 
-        # _detectar_ambiguedad solo devuelve hay_amb=True junto a una tupla (i_det, det), nunca None.
+        # detectar_ambiguedad solo devuelve hay_amb=True junto a una tupla (i_det, det), nunca None.
         if hay_amb and det_info is not None:
             procesar_ambiguedad(estado, chunks, det_info, nouns, adjs)
         else:
