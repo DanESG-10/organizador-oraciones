@@ -53,7 +53,7 @@ Antes de ejecutar las fases, conviene tener presentes las causas y diferencias c
 
 ---
 
-## Fase 1: Estabilizar (bugs)
+## Fase 1: Estabilizar (bugs) — COMPLETADA
 
 **Objetivo**: evitar estados rotos, vuelos a la esquina al cambiar de modo, zonas de drop difíciles de atinar, respuestas tardías, doble envío y bloqueos de botones cuando el usuario interactúa rápido.
 
@@ -74,6 +74,7 @@ Antes de ejecutar las fases, conviene tener presentes las causas y diferencias c
 | 7. Cancelar `setTimeout` escalonados en `drag-mode.js` | `_aplicarRetroalimentacion` (`drag-mode.js:247-265`) y `_aplicarEvaluacion` (`L338-L350`) programan `setTimeout` (`i * 120`, `i * 80` y `50 ms`) sin guardar IDs. Si el usuario pulsa Limpiar, Reiniciar o cambia de modo durante la animación, los callbacks tardíos insertan `.ficha-hueco`, mueven fichas o dejan `btnVerificar` mal calculado. | Guardar todos los IDs de `setTimeout` en `timeoutsActivos` y vaciarlos con `cancelarTimeoutsDrag()` en `limpiarPanelInferior()`, `reiniciarDrag()`, `iniciarDrag()`, `cargarPalabrasDrag()` y también explícitamente en `cambiarModo()` (incluso al pasar de drag a `animacion`). Añadir guarda al inicio de cada callback o comprobar que `miEjecucion === ejecucion`. | S | Bajo: elimina condiciones de carrera visuales en ambos modos drag. | En Retroalimentación con 6+ fichas mal ordenadas, pulsar `Verificar` y de inmediato `Limpiar panel`, `Reiniciar` o cambiar a `Animación`: no deben aparecer huecos grises ni activarse `Verificar` después. |
 | 9. Cerrar `@keyframes emojiSube` en `drag.css` *(la antigua tarea 8 y el límite de confeti / `animationend` pasan a "Limitaciones conocidas")* | En `frontend/css/drag.css:346`, el bloque `@keyframes emojiSube` termina sin llave de cierre `}`. | Añadir `}` al final de `frontend/css/drag.css:346`. | S | Nulo. | Revisar `drag.css:342-347` y verificar en navegador que los estilos posteriores/animación de emoji parsean sin error CSS. |
 | 10. Unificar `usarEjemplo` entre `ui-controller.js` y `ejemplos-drawer.js` | Existen dos `usarEjemplo`: una global en `ui-controller.js:123-126` y otra privada en la IIFE de `ejemplos-drawer.js:22-26`. Además de acceder directo a `document.getElementById("inputTexto")` y omitir futuros guards, conservar el mismo nombre dentro de la IIFE provocaría recursión si llama a `usarEjemplo(...)`. | Renombrar o eliminar la función interna en `ejemplos-drawer.js:22-26` (p. ej. `seleccionarEjemplo(frase)`), cerrar el drawer y delegar en la función global `usarEjemplo(frase)` (respetando `puedeEnviar()`). Dejar una única `usarEjemplo(texto)` en `ui-controller.js`. | S | Bajo. | Abrir el drawer lateral, pulsar una tarjeta de ejemplo y confirmar que cierra el drawer, rellena `#inputTexto` y respeta el bloqueo `puedeEnviar()` sin error de recursión. |
+| 11. Hotfix: política "el último gana" en `usarEjemplo()` | Si hay una oración cargando o animando y el usuario abre el drawer lateral para elegir otro ejemplo, `puedeEnviar()` bloquea el cambio y obliga a esperar hasta que termine el análisis actual. | Extraer `cancelarOperacionEnCurso()` en `utils.js` (reutilizada en `cambiarModo()`, `reiniciar()` y `usarEjemplo()`): si el ejemplo elegido coincide con el que está en curso, solo cierra el drawer; si es distinto, cancela vuelos/timeouts/petición previa mediante token `ejecucion` y lanza el nuevo ejemplo en los 3 modos, manteniendo `Enter` y `Enviar` bloqueados contra doble envío. | S | Bajo: respuestas canceladas quedan descartadas por `miEjecucion === ejecucion`. | Enviar un ejemplo lento, abrir el drawer a mitad de carga/vuelo y elegir otro ejemplo distinto: debe cancelar el anterior y cargar el nuevo en los 3 modos. |
 
 ### Decisión (fuera del alcance obligatorio de Fase 1)
 
@@ -85,21 +86,24 @@ Antes de ejecutar las fases, conviene tener presentes las causas y diferencias c
 `fix(frontend): estabilizar cambio de modo en vuelo, zona de drop y concurrencia`
 
 **Lista de verificación manual (Fase 1)**:
-- [ ] Cambiar de modo a mitad de "Ver oración corregida" no dispara fichas a la esquina, no muestra "Otras posibilidades" en drag y mantiene el botón Enviar consistente.
-- [ ] Cambiar de modo durante una petición lenta en vuelo descarta la respuesta tardía sin mostrar `btnRevelar` ni pisar `oracionCorrecta`.
-- [ ] Soltar fichas cerca de bordes y esquinas del panel superior e inferior funciona sin apuntar al centro y sin parpadeo al pasar sobre fichas existentes.
-- [ ] Doble `Enter` rápido, `editar()` durante carga y clic repetido en ejemplos solo disparan una petición HTTP.
-- [ ] Clics rápidos en "Otras posibilidades" no superponen vuelos ni dejan `.ficha-voladora` en pantalla.
-- [ ] Con backend apagado o timeout simulado, `btnEnviar` y el input recuperan su estado y muestran mensaje claro.
-- [ ] Pulsar `Limpiar` o `Reiniciar` justo tras `Verificar` en Retroalimentación/Evaluación no deja huecos tardíos.
-- [ ] `drag.css` cierra correctamente `@keyframes emojiSube`.
-- [ ] Al hacer clic en una tarjeta del drawer lateral se cierra el panel y se reutiliza `usarEjemplo` respetando el bloqueo mientras hay envío en curso.
+- [x] Cambiar de modo a mitad de "Ver oración corregida" no dispara fichas a la esquina, no muestra "Otras posibilidades" en drag y mantiene el botón Enviar consistente.
+- [x] Cambiar de modo durante una petición lenta en vuelo descarta la respuesta tardía sin mostrar `btnRevelar` ni pisar `oracionCorrecta`.
+- [x] Soltar fichas cerca de bordes y esquinas del panel superior e inferior funciona sin apuntar al centro y sin parpadeo al pasar sobre fichas existentes.
+- [x] Doble `Enter` rápido, `editar()` durante carga y clic repetido en `Enter`/`Enviar` solo disparan una petición HTTP.
+- [x] Clics rápidos en "Otras posibilidades" no superponen vuelos ni dejan `.ficha-voladora` en pantalla.
+- [x] Con backend apagado o timeout simulado, `btnEnviar` y el input recuperan su estado y muestran mensaje claro.
+- [x] Pulsar `Limpiar` o `Reiniciar` justo tras `Verificar` en Retroalimentación/Evaluación no deja huecos tardíos.
+- [x] `drag.css` cierra correctamente `@keyframes emojiSube`.
+- [x] Al hacer clic en una tarjeta del drawer lateral se cierra el panel y se reutiliza `usarEjemplo` sin recursión.
+- [x] Al elegir otro ejemplo distinto desde el drawer durante una carga o vuelo en curso, se cancela la operación previa ("el último gana") y el mismo ejemplo solo cierra el drawer.
 
 ---
 
 ## Fase 2: Interfaz, accesibilidad y animaciones
 
 **Objetivo**: que la app sea operable por teclado, comprensible para lectores de pantalla y personas sordas, segura ante usuarios sensibles al movimiento, y con control explícito sobre carga, errores y animaciones largas.
+
+> **Estado — Etapa 2A COMPLETADA**: escalado continuo de fichas para oraciones largas (`--escala`, `ajustarEscala()` con `ESCALA_MIN = 0.7`, clase `.zona-wrap` solo por debajo de `ESCALA_MIN`, y recálculo debounced en `resize`) implementado y validado a mano en los 3 modos. Quedan pendientes las tareas 1–6 y Pulido visual.
 
 | Tarea | Problema | Solución mínima | Esfuerzo | Riesgo | Cómo probar |
 |---|---|---|---|---|---|
@@ -125,6 +129,7 @@ Propuestas pequeñas y opcionales para enriquecer la experiencia; **no se implem
 `feat(frontend): feedback visual accesible, reduced-motion, reintento y saltar animacion`
 
 **Lista de verificación manual (Fase 2)**:
+- [x] **(Etapa 2A)** Oraciones de 1 a 5 palabras conservan tamaño original (`--escala: 1`) y oraciones de 8–15 palabras se ajustan dentro del panel en los 3 modos sin scroll vertical.
 - [ ] Al acertar en drag se muestra pulgar arriba animado + confeti; al fallar se muestra pulgar abajo o `✗` (sin `🔄`/`🔂`), y ambos respetan `prefers-reduced-motion: reduce`.
 - [ ] Con `prefers-reduced-motion: reduce`, los 3 modos funcionan sin animaciones molestas ni nodos colgados.
 - [ ] Toda la interfaz es navegable con `Tab` y foco visible; los botones solo-ícono tienen `aria-label` claro.
