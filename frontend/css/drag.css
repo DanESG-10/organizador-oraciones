@@ -137,6 +137,18 @@
 .panel-drag {
   opacity: 1 !important;
   pointer-events: auto !important;
+  transition: background var(--transition), border-color var(--transition), opacity var(--transition);
+}
+
+.panel-drag.activa {
+  background: var(--accent-hi);
+  border-color: var(--accent);
+}
+
+.panel-drag .fichas {
+  min-height: 120px;
+  flex-wrap: wrap;
+  align-content: center;
 }
 
 /* Cuando el panel inferior tiene la respuesta correcta completa */

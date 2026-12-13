@@ -83,10 +83,15 @@ function cambiarModo(modo) {
   elOpcionesWrap.style.display = 'none';
   elAccionesDrag.classList.toggle('visible', esDrag);
 
-  // Panel inferior: siempre activo en drag, inactivo en animación hasta recibir respuesta
+  // Paneles: activos como dropzone en drag; en animación el inferior espera respuesta
+  elPanelSup.classList.toggle('panel-drag', esDrag);
   elPanelRes.classList.toggle('panel-drag', esDrag);
   elPanelRes.classList.toggle('panel-resultado', !esDrag);
-  if (!esDrag) elPanelRes.classList.remove('listo');
+  if (!esDrag) {
+    elPanelSup.classList.remove('activa');
+    elPanelRes.classList.remove('activa');
+    elPanelRes.classList.remove('listo');
+  }
 
   if (esDrag) iniciarDrag(); // drag-mode.js
 }

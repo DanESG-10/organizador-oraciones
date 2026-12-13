@@ -19,6 +19,7 @@ const elEstadoTexto = document.getElementById('estadoTexto');
 const elErrorMsg    = document.getElementById('errorMsg');
 
 // ── PANELES ───────────────────────────────────────────
+const elPanelSup    = document.getElementById('panelSuperior');
 const elFichasOrig  = document.getElementById('fichasOrig');
 const elFichasDest  = document.getElementById('fichasDest');
 const elPanelRes    = document.getElementById('panelResultado');

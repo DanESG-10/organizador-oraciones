@@ -96,8 +96,8 @@ function _crearFichaDrag(texto, idx) {
   ficha.addEventListener("dragend", () => {
     ficha.classList.remove("arrastrando");
     itemArrastrado = null;
-    elFichasOrig.classList.remove("activa");
-    elFichasDest.classList.remove("activa");
+    elPanelSup.classList.remove("activa");
+    elPanelRes.classList.remove("activa");
   });
 
   return ficha;
@@ -107,24 +107,43 @@ function _crearFichaDrag(texto, idx) {
 // 3. DRAG & DROP
 // =========================
 
-// Inserta la ficha en la posición correcta según dónde suelta el usuario.
-function _insertarFicha(panel, ficha, event) {
-  _quitarPlaceholder(panel);
+// Inserta la ficha en la posición más cercana dentro del contenedor según dónde suelta el usuario.
+function _insertarFicha(contenedor, ficha, event) {
+  _quitarPlaceholder(contenedor);
 
-  // Considera fichas Y huecos para calcular la posición de inserción
-  const hijos = [...panel.querySelectorAll(".ficha, .ficha-hueco")];
-  let insertada = false;
+  // Considera fichas Y huecos para calcular la posición de inserción en 2D
+  const hijos = [...contenedor.querySelectorAll(".ficha, .ficha-hueco")].filter(
+    (el) => el !== ficha,
+  );
 
-  for (const actual of hijos) {
-    const rect = actual.getBoundingClientRect();
+  if (hijos.length === 0) {
+    contenedor.appendChild(ficha);
+  } else {
+    let masCercano = null;
+    let menorDist = Infinity;
+
+    for (const actual of hijos) {
+      const rect = actual.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = Math.max(rect.left - event.clientX, 0, event.clientX - rect.right);
+      const dy = Math.max(rect.top - event.clientY, 0, event.clientY - rect.bottom);
+      const dist =
+        Math.hypot(dx, dy) * 1000 + Math.hypot(event.clientX - cx, event.clientY - cy);
+
+      if (dist < menorDist) {
+        menorDist = dist;
+        masCercano = actual;
+      }
+    }
+
+    const rect = masCercano.getBoundingClientRect();
     if (event.clientX < rect.left + rect.width / 2) {
-      panel.insertBefore(ficha, actual);
-      insertada = true;
-      break;
+      contenedor.insertBefore(ficha, masCercano);
+    } else {
+      contenedor.insertBefore(ficha, masCercano.nextElementSibling);
     }
   }
-
-  if (!insertada) panel.appendChild(ficha);
 
   // ── IMÁN ──────────────────────────────────────────────────────────────────
   // Si la ficha quedó pegada a un hueco (sibling inmediato izquierdo o derecho),
@@ -140,7 +159,7 @@ function _insertarFicha(panel, ficha, event) {
     huecoSiguiente.classList.contains("ficha-hueco")
   ) {
     // Mueve la ficha al lugar del hueco (antes de él) y elimina el hueco
-    panel.insertBefore(ficha, huecoSiguiente);
+    contenedor.insertBefore(ficha, huecoSiguiente);
     huecoSiguiente.remove();
   }
   // ──────────────────────────────────────────────────────────────────────────
@@ -179,17 +198,21 @@ function _actualizarVerificar() {
   elBtnVerificar.disabled = !(bancioVacio && hayFichasAbajo && hayRespuesta);
 }
 
-function _configurarPanel(panel) {
+function _configurarPanel(panel, contenedor) {
   panel.addEventListener("dragover", (e) => {
+    if (!panel.classList.contains("panel-drag") || !itemArrastrado) return;
     e.preventDefault();
     panel.classList.add("activa");
   });
 
-  panel.addEventListener("dragleave", () => {
+  panel.addEventListener("dragleave", (e) => {
+    if (!panel.classList.contains("panel-drag")) return;
+    if (e.relatedTarget && panel.contains(e.relatedTarget)) return;
     panel.classList.remove("activa");
   });
 
   panel.addEventListener("drop", (e) => {
+    if (!panel.classList.contains("panel-drag")) return;
     e.preventDefault();
     panel.classList.remove("activa");
     if (!itemArrastrado) return;
@@ -197,7 +220,7 @@ function _configurarPanel(panel) {
     // Quita marcas de verificación previas al mover
     itemArrastrado.classList.remove("correcta", "incorrecta");
 
-    _insertarFicha(panel, itemArrastrado, e);
+    _insertarFicha(contenedor, itemArrastrado, e);
     _actualizarPlaceholders();
   });
 }
@@ -310,6 +333,7 @@ function _crearHueco(fichaRef) {
     e.preventDefault();
     e.stopPropagation(); // evita que el panel capture el drop antes que el hueco
     hueco.classList.remove("hueco-activo");
+    elPanelRes.classList.remove("activa");
     if (!itemArrastrado) return;
 
     // Coloca la ficha en la posición del hueco y elimina el hueco
@@ -452,5 +476,5 @@ function _quitarPlaceholder(panel) {
 // =========================
 
 // Configura ambos paneles como zonas de drop al cargar la página.
-_configurarPanel(elFichasOrig);
-_configurarPanel(elFichasDest);
+_configurarPanel(elPanelSup, elFichasOrig);
+_configurarPanel(elPanelRes, elFichasDest);
