@@ -588,3 +588,11 @@ header h1,
   background: #f9d6d3;
   border-color: #b86666;
 }
+
+/* ── FOCO VISIBLE POR TECLADO ── */
+button:focus-visible,
+#inputTexto:focus-visible,
+.ficha:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
