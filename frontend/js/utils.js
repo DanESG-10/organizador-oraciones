@@ -257,17 +257,34 @@ function expandirInput(elInputWrap, elInput) {
 
 // ── CELEBRACIÓN Y ERROR VISUAL ───────────────────────────────────────────────
 
-const CONFETI_CANTIDAD = 40;
+const CONFETI_CANTIDAD = 32;
 
 const SVG_ACIERTO =
-  '<svg viewBox="0 0 24 24" width="46" height="46" fill="currentColor" aria-hidden="true">' +
+  '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
   '<path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/>' +
   '</svg>';
 
-const SVG_ERROR =
-  '<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true">' +
-  '<line x1="6" y1="6" x2="18" y2="18"/>' +
-  '<line x1="18" y1="6" x2="6" y2="18"/>' +
+function _crearSvgParcial(proporcion) {
+  const p = Math.max(0.08, Math.min(0.95, Number(proporcion) || 0.5));
+  const circ = 2 * Math.PI * 41;
+  const circTxt = circ.toFixed(2);
+  const offsetTxt = (circ * (1 - p)).toFixed(2);
+  return (
+    '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+    '<circle class="anillo-fondo" cx="50" cy="50" r="41" fill="none" stroke="rgba(26, 122, 122, 0.18)" stroke-width="8"/>' +
+    `<circle class="anillo-progreso" cx="50" cy="50" r="41" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${circTxt}" stroke-dashoffset="${offsetTxt}" transform="rotate(-90 50 50)" style="--anillo-circ:${circTxt};--anillo-offset:${offsetTxt};"/>` +
+    '<g class="flecha-continuar" fill="none" stroke="#1a7a7a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">' +
+    '<line x1="33" y1="50" x2="65" y2="50"/>' +
+    '<polyline points="53 38 66 50 53 62"/>' +
+    '</g>' +
+    '</svg>'
+  );
+}
+
+const SVG_REINTENTAR =
+  '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<g class="flecha-der"><line x1="13" y1="20" x2="50" y2="20"/><polyline points="41 12 51 20 41 28"/></g>' +
+  '<g class="flecha-izq"><line x1="51" y1="44" x2="14" y2="44"/><polyline points="23 36 13 44 23 52"/></g>' +
   '</svg>';
 
 const animacionPanelActiva = new WeakMap();
@@ -295,7 +312,7 @@ function _limpiarAnimacionPanel(panelEl) {
 
 function _animarPanel(panelEl, clase, duracionMs) {
   _limpiarAnimacionPanel(panelEl);
-  panelEl.classList.remove('panel-correcto', 'panel-error');
+  panelEl.classList.remove('panel-correcto', 'panel-parcial', 'panel-error');
   void panelEl.offsetWidth;
   panelEl.classList.add(clase);
 
@@ -325,20 +342,24 @@ function _limpiarFeedbackIcono() {
   el.remove();
 }
 
-function _mostrarFeedbackIcono(panelEl, tipo) {
+function _mostrarFeedbackIcono(tipo, proporcion) {
   _limpiarFeedbackIcono();
 
-  const rect = panelEl.getBoundingClientRect();
   const el = document.createElement('div');
   el.className = `feedback-icono ${tipo}`;
   el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = tipo === 'acierto' ? SVG_ACIERTO : SVG_ERROR;
-  el.style.left = (rect.left + rect.width / 2) + 'px';
-  el.style.top = (rect.top + rect.height / 2) + 'px';
+  if (tipo === 'acierto') {
+    el.innerHTML = SVG_ACIERTO;
+  } else if (tipo === 'parcial') {
+    el.innerHTML = _crearSvgParcial(proporcion);
+  } else {
+    el.innerHTML = SVG_REINTENTAR;
+  }
   document.body.appendChild(el);
 
   const reducido = _prefiereMovimientoReducido();
-  const duracionMs = reducido ? 600 : (tipo === 'acierto' ? 1200 : 1000);
+  const duraciones = { acierto: 1250, parcial: 1350, reintentar: 1200 };
+  const duracionMs = reducido ? 600 : (duraciones[tipo] || 1200);
   const onEnd = reducido
     ? null
     : (e) => {
@@ -371,7 +392,7 @@ function _limpiarConfeti() {
 }
 
 function _lanzarConfeti() {
-  const colores = ['#3b82f6', '#60a5fa', '#93c5fd', '#facc15', '#34d399', '#f472b6'];
+  const colores = ['#2d6a30', '#34d399', '#60a5fa', '#2563a8', '#facc15', '#1a7a7a'];
   for (let i = 0; i < CONFETI_CANTIDAD; i++) {
     const el = document.createElement('div');
     el.className = 'confeti-pieza';
@@ -411,7 +432,7 @@ function _lanzarConfeti() {
 
 function celebrar(panelEl) {
   _limpiarAnimacionPanel(panelEl);
-  _mostrarFeedbackIcono(panelEl, 'acierto');
+  _mostrarFeedbackIcono('acierto');
   _animarPanel(panelEl, 'panel-correcto', 1200);
   _limpiarConfeti();
   if (!_prefiereMovimientoReducido()) {
@@ -419,8 +440,14 @@ function celebrar(panelEl) {
   }
 }
 
+function parcialAnim(panelEl, proporcion) {
+  _limpiarAnimacionPanel(panelEl);
+  _mostrarFeedbackIcono('parcial', proporcion);
+  _animarPanel(panelEl, 'panel-parcial', 900);
+}
+
 function errorAnim(panelEl) {
   _limpiarAnimacionPanel(panelEl);
-  _mostrarFeedbackIcono(panelEl, 'error');
-  _animarPanel(panelEl, 'panel-error', 450);
+  _mostrarFeedbackIcono('reintentar');
+  _animarPanel(panelEl, 'panel-error', 420);
 }

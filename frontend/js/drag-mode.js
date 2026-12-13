@@ -338,13 +338,14 @@ function _aplicarRetroalimentacion(fichasAbajo, oracionCorrecta, miEjecucion) {
       }
     }, i * 120);
   });
-  if (!todasCorrectas) {
-    errorAnim(elPanelRes);
-  }
-
+  const aciertos = fichasAbajo.length - incorrectas.length;
   if (todasCorrectas) {
     elBtnVerificar.disabled = true;
     celebrar(elPanelRes);
+  } else if (aciertos > 0) {
+    parcialAnim(elPanelRes, aciertos / fichasAbajo.length);
+  } else {
+    errorAnim(elPanelRes);
   }
   // Si no todas correctas: _actualizarVerificar lo resolverá tras las animaciones
 }
