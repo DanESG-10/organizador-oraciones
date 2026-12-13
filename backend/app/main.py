@@ -1,3 +1,4 @@
+import logging
 import os
 import sys
 import threading
@@ -22,6 +23,9 @@ from core.servicios.chunking import ConstructorDeChunks
 from core.servicios.evaluador_oraciones import EvaluadorNaturalidad
 from core.servicios.generar_frases import GeneradorOraciones
 
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
 
 # ============ MODELOS DE DATOS ============
 class CorreccionRequest(BaseModel):  # lo que envía el usuario
@@ -44,7 +48,7 @@ class CorreccionResponse(BaseModel):  # lo que responde la api
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    print("🚀 Cargando modelos y servicios... (esto solo ocurre una vez)")
+    logger.info("🚀 Cargando modelos y servicios... (esto solo ocurre una vez)")
     # El lock serializa la inferencia; la variable permite desactivarlo explícitamente.
     usar_lock = os.getenv("USAR_LOCK_INFERENCIA", "1") != "0"
     app.state.lock_inferencia = threading.Lock() if usar_lock else nullcontext()
@@ -54,12 +58,12 @@ async def lifespan(app: FastAPI):
     evaluador = EvaluadorNaturalidad(mostrar_logs=True)
 
     # Precarga GPT-2 para que la primera petición no espere a cargar el modelo.
-    print("🔄 Forzando carga de GPT-2 en memoria...")
-    evaluador._cargar_modelo_si_es_necesario()
+    logger.info("🔄 Forzando carga de GPT-2 en memoria...")
+    evaluador.precargar_modelo()
     app.state.evaluador = evaluador
-    print("✅ GPT-2 cargado y listo en memoria")
+    logger.info("✅ GPT-2 cargado y listo en memoria")
 
-    print("✅ Todo listo. Servidor esperando peticiones.")
+    logger.info("✅ Todo listo. Servidor esperando peticiones.")
     yield
 
 
