@@ -261,7 +261,8 @@ const CONFETI_CANTIDAD = 32;
 
 const SVG_ACIERTO =
   '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
-  '<path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/>' +
+  '<rect x="1" y="9" width="4" height="12" rx="1"/>' +
+  '<path d="M23 10c0-1.1-0.9-2-2-2h-6.31l0.95-4.57 0.03-0.32c0-0.41-0.17-0.79-0.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1 0.9 2 2 2h9c0.83 0 1.54-0.5 1.84-1.22l3.02-7.05c0.09-0.23 0.14-0.47 0.14-0.73v-2z"/>' +
   '</svg>';
 
 function _crearSvgParcial(proporcion) {
@@ -273,10 +274,6 @@ function _crearSvgParcial(proporcion) {
     '<svg viewBox="0 0 100 100" aria-hidden="true">' +
     '<circle class="anillo-fondo" cx="50" cy="50" r="41" fill="none" stroke="rgba(26, 122, 122, 0.18)" stroke-width="8"/>' +
     `<circle class="anillo-progreso" cx="50" cy="50" r="41" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${circTxt}" stroke-dashoffset="${offsetTxt}" transform="rotate(-90 50 50)" style="--anillo-circ:${circTxt};--anillo-offset:${offsetTxt};"/>` +
-    '<g class="flecha-continuar" fill="none" stroke="#1a7a7a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">' +
-    '<line x1="33" y1="50" x2="65" y2="50"/>' +
-    '<polyline points="53 38 66 50 53 62"/>' +
-    '</g>' +
     '</svg>'
   );
 }
