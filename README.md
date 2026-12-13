@@ -1,94 +1,107 @@
-# Corrector de Oraciones
+🇪🇸 [Leer en español](README.es.md)
 
-<!-- GIFs aquí -->
+# Sentence Corrector (Corrector de Oraciones)
 
-## Propósito y contexto
+## Purpose and Context
 
-**Corrector de Oraciones** es una herramienta de apoyo diseñada para que el docente trabaje el orden sintáctico del español junto con sus estudiantes y supervise el proceso; no está pensada como una aplicación de uso autónomo.
+**Corrector de Oraciones** is a support tool designed for teachers to work on Spanish syntactic word order alongside their students and supervise the process; it is not intended as a standalone autonomous application.
 
-Está diseñada para apoyar a **estudiantes sordos**, personas que aprenden **español como segunda lengua (L2)** y personas con dificultades para aprender sintaxis. Toda la interacción y la retroalimentación son visuales, sin depender del sonido ni del audio.
+It is designed to support **deaf students**, learners of **Spanish as a second language (L2)**, and people with difficulties learning syntax. All interaction and feedback are visual, without relying on sound or audio.
 
-El proyecto surge de una monografía académica (Propuesta de un aplicativo web para la reorganización de oraciones simples).
+The project stems from an academic thesis for a Bachelor's degree in Humanities and Spanish Language (*Licenciatura en Humanidades y Lengua Castellana*: *Propuesta de un aplicativo web para la reorganización sintáctica de oraciones simples* — Proposal for a web application for the syntactic reorganization of simple sentences).
 
-### Herramientas utilizadas
+### Tools Used
 
-- **Análisis lingüístico**: Python (`3.14`), **spaCy** (`3.8.16`) y el modelo en español `es_core_news_lg`.
-- **Modelo de lenguaje**: **Transformers** (`5.17.0`) y **PyTorch** (`2.14.0`) con el modelo `DeepESP/gpt2-spanish`.
-- **Servidor y API**: **FastAPI** (`0.141.1`), **Uvicorn** (`0.53.0`) y **Pydantic** (`2.13.5`).
-- **Frontend**: **HTML, CSS y JavaScript vanilla** con módulos ES nativos, sin frameworks ni herramientas de compilación.
+- **Linguistic analysis**: Python (`3.14`), **spaCy** (`3.8.16`), and the Spanish model `es_core_news_lg`.
+- **Language model**: **Transformers** (`5.17.0`) and **PyTorch** (`2.14.0`) with the `DeepESP/gpt2-spanish` model.
+- **Server and API**: **FastAPI** (`0.141.1`), **Uvicorn** (`0.53.0`), and **Pydantic** (`2.13.5`).
+- **Frontend**: **HTML, CSS, and vanilla JavaScript** with native ES modules, with no frameworks or build tools.
 
-## Modos de uso
+## Usage Modes
 
-- **Animación**: muestra la oración desordenada y anima el vuelo de cada ficha hasta su posición corregida, con un desplegable opcional de otras posibilidades.
-- **Retroalimentación**: permite arrastrar las fichas para armar la oración; al verificar mantiene fijas las palabras correctas y devuelve al banco solo las pendientes con un anillo proporcional de avance.
-- **Evaluación**: permite arrastrar las fichas sin pistas parciales; al verificar celebra si toda la oración es correcta o devuelve todas las fichas para volver a intentar.
+### Animation (*Animación*)
 
-## Cómo ejecutarlo
+Displays the scrambled sentence and animates each word chip flying to its corrected position, with an optional dropdown for other possibilities.
 
-### Requisitos
+![Demonstration of Animation mode with word chips flying into their corrected positions](assets/animacion.gif)
 
-- **Python 3.14** (versión fijada en `backend/requirements.txt`; compatibilidad con otras versiones de Python 3 *por confirmar*).
-- Conexión a internet la primera vez para descargar las dependencias y los modelos de lenguaje:
-  - Al ejecutar `pip install`, se descarga el modelo de spaCy **`es_core_news_lg`** (rueda desde GitHub Releases), junto con PyTorch y Transformers.
-  - Al iniciar el servidor por primera vez, Hugging Face descarga y guarda en caché el modelo **`DeepESP/gpt2-spanish`**.
+### Feedback (*Retroalimentación*)
 
-### Instalación y arranque desde un clon limpio
+Lets the user drag word chips to build the sentence; upon verification, it keeps correct words locked in place and returns only the remaining ones to the bank with a proportional progress ring.
+
+![Demonstration of Feedback mode dragging word chips and verifying with a proportional progress ring and success feedback](assets/retroalimentacion.gif)
+
+### Evaluation (*Evaluación*)
+
+Lets the user drag word chips without partial hints; upon verification, it celebrates if the entire sentence is correct or returns all chips to try again.
+
+![Demonstration of Evaluation mode dragging word chips and verifying the full sentence](assets/evaluacion.gif)
+
+## How to Run
+
+### Requirements
+
+- **Python 3.14** (recommended version, pinned in `backend/requirements.txt`; it also works with other recent Python 3 versions).
+- Internet connection on first run to download dependencies and language models:
+  - Running `pip install` downloads the spaCy **`es_core_news_lg`** model (wheel from GitHub Releases), along with PyTorch and Transformers.
+  - Starting the server for the first time downloads and caches the **`DeepESP/gpt2-spanish`** model from Hugging Face.
+
+### Installation and Startup from a Clean Clone
 
 ```bash
 git clone <url-del-repositorio>
 cd Organizador
 python -m venv venv
-source venv/bin/activate        # En Windows: venv\Scripts\activate
+source venv/bin/activate        # On Windows: venv\Scripts\activate
 pip install -r backend/requirements.txt
 python backend/app/main.py
 ```
 
-Al terminar la precarga de GPT-2 en consola, abre `http://127.0.0.1:8000` en el navegador.
+Once GPT-2 preloading finishes in the console, open `http://127.0.0.1:8000` in your browser.
 
-## Estructura del proyecto
+## Project Structure
 
-- `backend/`: API en FastAPI (`app/main.py`), configuración (`config/settings.py`), pipeline lingüístico (`core/`) y pruebas (`tests/`).
-- `frontend/`: interfaz web en HTML, CSS y JavaScript vanilla con módulos ES, sin frameworks ni paso de compilación.
-- `docs/`: documentos internos de planificación y seguimiento del backend y frontend.
-- `prototipos/`: scripts históricos previos a la separación en `backend/` y `frontend/`.
+- `backend/`: FastAPI API (`app/main.py`), configuration (`config/settings.py`), linguistic pipeline (`core/`), and tests (`tests/`).
+- `frontend/`: web interface in HTML, CSS, and vanilla JavaScript with ES modules, with no frameworks or build step.
+- `prototipos/`: historical scripts prior to the split into `backend/` and `frontend/`.
 
-### Módulos del frontend (`frontend/js/`)
+### Frontend Modules (`frontend/js/`)
 
-- `main.js`: punto de entrada único (`<script type="module">`), enlaza los eventos del HTML e inicializa los módulos.
-- `estado.js`: estado mutable compartido entre módulos (ejecución activa, modo, texto en curso, respuesta esperada).
-- `dom.js`: referencias a los elementos principales del DOM.
-- `api.js`: comunicación HTTP con `POST /api/corregir` y control de timeout.
-- `corpus.js`: listado de oraciones de ejemplo precargadas y selección aleatoria.
-- `utils.js`: flujo común de envío (`solicitarCorreccion`), paleta y creación de fichas, escala automática y animaciones de vuelo.
-- `feedback.js`: retroalimentación visual de 3 estados (anillo verde + pulgar arriba + confeti, anillo ámbar proporcional, flechas de intercambio) con soporte para `prefers-reduced-motion`.
-- `app.js`: lógica del modo Animación (vuelo de fichas y alternativas desplegables).
-- `drag-mode.js`: lógica de arrastrar y soltar, huecos con imán y verificación de Retroalimentación y Evaluación.
-- `ui-controller.js`: cambio de modo, cancelación de operaciones en curso y acciones principales de la interfaz.
-- `ejemplos-drawer.js`: cajón lateral visual de ejemplos con mini-fichas e indicador de longitud.
+- `main.js`: single entry point (`<script type="module">`), binds HTML event listeners and initializes the modules.
+- `estado.js`: shared mutable state across modules (active run token, mode, in-progress text, expected answer).
+- `dom.js`: references to the main DOM elements.
+- `api.js`: HTTP communication with `POST /api/corregir` and timeout handling.
+- `corpus.js`: list of preloaded example sentences and random selection.
+- `utils.js`: shared submission flow (`solicitarCorreccion`), chip color palette and creation, automatic scaling, and flight animations.
+- `feedback.js`: 3-state visual feedback (green ring + thumbs up + confetti, proportional amber ring, swap arrows) with `prefers-reduced-motion` support.
+- `app.js`: Animation mode logic (chip flight and collapsible alternatives).
+- `drag-mode.js`: drag-and-drop logic, magnetic placeholders, and verification for Feedback and Evaluation modes.
+- `ui-controller.js`: mode switching, cancellation of in-progress operations, and main interface actions.
+- `ejemplos-drawer.js`: visual side drawer of examples with mini-chips and length indicator.
 
-## Cómo funciona
+## How It Works
 
-- **Backend**: `OrquestadorOraciones` analiza la oración con spaCy (`es_core_news_lg`), agrupa sintagmas (verbo, actantes, modificadores y ambigüedad), genera candidatas válidas en concordancia y las ordena con `DeepESP/gpt2-spanish`. FastAPI precarga el modelo al arrancar, serializa la inferencia con un lock y sirve tanto `POST /api/corregir` como los archivos estáticos de `frontend/`.
-- **Frontend**: aplicación estática en módulos ES servida desde FastAPI. En Animación consulta la API y vuela las fichas; en Retroalimentación y Evaluación consulta una sola vez al cargar la oración y valida localmente los intentos de arrastrar y soltar.
+- **Backend**: `OrquestadorOraciones` analyzes the sentence with spaCy (`es_core_news_lg`), groups phrases (verb, actants, modifiers, and ambiguity), generates grammatically concordant candidates, and ranks them with `DeepESP/gpt2-spanish`. FastAPI preloads the model on startup, serializes inference with a lock, and serves both `POST /api/corregir` and the static files from `frontend/`.
+- **Frontend**: static ES-module application served by FastAPI. In Animation mode it queries the API and flies the chips; in Feedback and Evaluation modes it queries once when loading the sentence and validates drag-and-drop attempts locally.
 
-## Pruebas del backend
+## Backend Tests
 
-Con el entorno virtual activado, ejecuta las pruebas rápidas del orquestador desde la raíz del proyecto:
+With the virtual environment activated, run the quick orchestrator tests from the project root:
 
 ```bash
 python backend/tests/test.py
 ```
 
-## Limitaciones conocidas
+## Known Limitations
 
-- **Puntuación pegada a una palabra**: el frontend separa por espacios (`"casa."`), mientras el backend separa la puntuación final (`"casa"`), por lo que signos pegados pueden impedir el emparejamiento o el vuelo de esa ficha.
-- **Oraciones sin verbo**: cuando el texto no contiene verbo, el backend devuelve el aviso `"No se pudo construir oración (falta verbo)"` y el frontend lo presenta actualmente como fichas.
-- **Solo ratón en escritorio**: los modos de arrastrar y soltar usan la API HTML5 de Drag & Drop, orientada a escritorio/proyector con ratón; no cuentan con soporte táctil en móviles ni tabletas.
+- **Punctuation attached to a word**: the frontend splits by whitespace (`"casa."`), whereas the backend separates trailing punctuation (`"casa"`), so attached punctuation can prevent that chip from matching or flying.
+- **Sentences without a verb**: when the text contains no verb, the backend returns the message `"No se pudo construir oración (falta verbo)"` ("Could not construct sentence (missing verb)"), and the frontend currently displays it as word chips.
+- **Desktop mouse only**: drag-and-drop modes use the HTML5 Drag & Drop API, aimed at desktop/projector use with a mouse; touch input on phones or tablets is not supported.
 
-## Decisiones de diseño
+## Design Decisions
 
-- **Tildes obligatorias**: la comparación de palabras exige tildes exactas de forma intencional para reforzar la ortografía correcta en español, en lugar de normalizarlas o ignorarlas.
+- **Mandatory accent marks (tildes)**: word comparison intentionally requires exact accent marks to reinforce proper Spanish spelling, rather than normalizing or ignoring them.
 
-## Más información
+## More Information
 
-- Licencia: [GNU General Public License v3.0](LICENSE)
+- License: [GNU General Public License v3.0](LICENSE)
