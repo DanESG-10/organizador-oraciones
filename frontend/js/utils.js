@@ -267,9 +267,9 @@ const CONFETI_CANTIDAD = 32;
 const SVG_PULGAR_CENTRO =
   '<g transform="translate(50 50)">' +
   '<g class="pulgar-pop">' +
-  '<g transform="scale(2) translate(-12 -11)" fill="currentColor">' +
-  '<rect x="1" y="9" width="4" height="12" rx="1"/>' +
-  '<path d="M23 10c0-1.1-0.9-2-2-2h-6.31l0.95-4.57 0.03-0.32c0-0.41-0.17-0.79-0.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1 0.9 2 2 2h9c0.83 0 1.54-0.5 1.84-1.22l3.02-7.05c0.09-0.23 0.14-0.47 0.14-0.73v-2z"/>' +
+  '<g transform="scale(1.9) translate(-12 -12)" fill="rgba(45, 106, 48, 0.10)" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
+  '<path d="M7 10v12"/>' +
+  '<path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>' +
   '</g>' +
   '</g>' +
   '</g>';
@@ -280,8 +280,8 @@ function _crearSvgAnillo(proporcion, colorTrazo, colorFondo, contenidoCentro = '
   const offsetTxt = (circ * (1 - proporcion)).toFixed(2);
   return (
     '<svg viewBox="0 0 100 100" aria-hidden="true">' +
-    `<circle class="anillo-fondo" cx="50" cy="50" r="41" fill="none" stroke="${colorFondo}" stroke-width="8"/>` +
-    `<circle class="anillo-progreso" cx="50" cy="50" r="41" fill="none" stroke="${colorTrazo}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${circTxt}" stroke-dashoffset="${offsetTxt}" transform="rotate(-90 50 50)" style="--anillo-circ:${circTxt};--anillo-offset:${offsetTxt};"/>` +
+    `<circle class="anillo-fondo" cx="50" cy="50" r="41" fill="none" stroke="${colorFondo}" stroke-width="6.5"/>` +
+    `<circle class="anillo-progreso" cx="50" cy="50" r="41" fill="none" stroke="${colorTrazo}" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="${circTxt}" stroke-dashoffset="${offsetTxt}" transform="rotate(-90 50 50)" style="--anillo-circ:${circTxt};--anillo-offset:${offsetTxt};"/>` +
     contenidoCentro +
     '</svg>'
   );

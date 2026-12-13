@@ -306,9 +306,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(247, 251, 247, 0.84);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(247, 251, 247, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
@@ -331,20 +331,20 @@
 .feedback-icono.acierto {
   color: var(--accent);
   border: 1.5px solid rgba(45, 106, 48, 0.22);
-  box-shadow: 0 12px 32px rgba(45, 106, 48, 0.16);
+  box-shadow: 0 12px 32px rgba(45, 106, 48, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.75);
   animation: feedbackAcierto 1.85s ease-out both;
 }
 
 .feedback-icono.parcial {
   border: 1.5px solid rgba(212, 154, 58, 0.28);
-  box-shadow: 0 12px 32px rgba(212, 154, 58, 0.16);
+  box-shadow: 0 12px 32px rgba(212, 154, 58, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.75);
   animation: feedbackSuave 1.35s ease-out both;
 }
 
 .feedback-icono.reintentar {
   color: #2563a8;
   border: 1.5px solid rgba(37, 99, 168, 0.22);
-  box-shadow: 0 12px 32px rgba(37, 99, 168, 0.16);
+  box-shadow: 0 12px 32px rgba(37, 99, 168, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.75);
   animation: feedbackSuave 1.2s ease-out both;
 }
 
@@ -354,7 +354,7 @@
 }
 
 .feedback-icono.acierto .pulgar-pop {
-  animation: pulgarAparece 0.38s ease-out 0.62s both;
+  animation: pulgarAparece 0.42s cubic-bezier(0.22, 1.25, 0.36, 1) 0.62s both;
 }
 
 .feedback-icono.reintentar .flecha-der {
@@ -374,9 +374,8 @@
 }
 
 @keyframes pulgarAparece {
-  0%   { opacity: 0; transform: scale(0.4); }
-  65%  { opacity: 1; transform: scale(1.12); }
-  100% { opacity: 1; transform: scale(1); }
+  0%   { opacity: 0; transform: translateY(4px) scale(0.62); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes feedbackSuave {
