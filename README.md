@@ -8,7 +8,7 @@
 
 It is designed to support **deaf students**, learners of **Spanish as a second language (L2)**, and people with difficulties learning syntax. All interaction and feedback are visual, without relying on sound or audio.
 
-The project stems from an academic thesis for a Bachelor's degree in Humanities and Spanish Language (*Licenciatura en Humanidades y Lengua Castellana*: *Propuesta de un aplicativo web para la reorganización sintáctica de oraciones simples* — Proposal for a web application for the syntactic reorganization of simple sentences).
+The project stems from an undergraduate thesis for the degree in Humanities and Spanish Language (*Licenciatura en Humanidades y Lengua Castellana*), titled *Propuesta de un aplicativo web para la reorganización sintáctica de oraciones simples* ("Proposal for a web application for the syntactic reorganization of simple sentences").
 
 ### Tools Used
 
