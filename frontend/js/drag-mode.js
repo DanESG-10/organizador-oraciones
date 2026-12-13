@@ -12,6 +12,21 @@ let contadorIds = 0; // id único por ficha para evitar colisiones
 let palabrasActuales = []; // palabras de la oración activa (para reiniciar)
 let oracionCorrecta = []; // respuesta del backend – se guarda al primer envío
 // los reintentos usan este valor sin llamar a la API
+let timeoutsActivos = [];
+
+function _programarTimeout(fn, ms) {
+  const id = setTimeout(() => {
+    timeoutsActivos = timeoutsActivos.filter((t) => t !== id);
+    fn();
+  }, ms);
+  timeoutsActivos.push(id);
+  return id;
+}
+
+function cancelarTimeoutsDrag() {
+  timeoutsActivos.forEach((id) => clearTimeout(id));
+  timeoutsActivos = [];
+}
 
 // =========================
 // 1. ENTRADA – cargar palabras
@@ -23,6 +38,7 @@ async function cargarPalabrasDrag() {
 
   const miEjecucion = ++ejecucion;
   cancelarVuelos();
+  cancelarTimeoutsDrag();
 
   enviando = true;
   elBtnEnviar.disabled = true;
@@ -232,6 +248,8 @@ function _configurarPanel(panel, contenedor) {
 // modo llega desde ui-controller.js – drag-mode.js no lee modoActivo directamente.
 // Así este módulo no depende del estado interno de ui-controller.
 function verificarRespuesta(modo) {
+  cancelarTimeoutsDrag();
+
   // Limpia huecos del intento anterior
   elFichasDest.querySelectorAll(".ficha-hueco").forEach((h) => h.remove());
 
@@ -241,12 +259,13 @@ function verificarRespuesta(modo) {
   // Usa la respuesta guardada al cargar – sin llamar a la API de nuevo
   if (oracionCorrecta.length === 0) return;
 
+  const miEjecucion = ejecucion;
   elBtnVerificar.disabled = true;
 
   if (modo === "retro") {
-    _aplicarRetroalimentacion(fichasAbajo, oracionCorrecta);
+    _aplicarRetroalimentacion(fichasAbajo, oracionCorrecta, miEjecucion);
   } else {
-    _aplicarEvaluacion(fichasAbajo, oracionCorrecta);
+    _aplicarEvaluacion(fichasAbajo, oracionCorrecta, miEjecucion);
   }
 }
 
@@ -257,7 +276,7 @@ function verificarRespuesta(modo) {
 // Correctas: se quedan, brillan en verde, quedan bloqueadas.
 // Incorrectas: dejan un hueco gris en su posición y vuelven al banco.
 // El hueco acepta drop – cuando el estudiante arrastra una ficha encima, desaparece.
-function _aplicarRetroalimentacion(fichasAbajo, oracionCorrecta) {
+function _aplicarRetroalimentacion(fichasAbajo, oracionCorrecta, miEjecucion) {
   const incorrectas = [];
   let todasCorrectas = true;
 
@@ -278,21 +297,27 @@ function _aplicarRetroalimentacion(fichasAbajo, oracionCorrecta) {
   });
 
   incorrectas.forEach((ficha, i) => {
-    setTimeout(() => {
-      // Inserta hueco gris en la posición exacta de la ficha incorrecta
-      const hueco = _crearHueco(ficha);
-      elFichasDest.insertBefore(hueco, ficha);
+    _programarTimeout(() => {
+      if (miEjecucion !== ejecucion) return;
+      if (ficha.parentElement === elFichasDest) {
+        // Inserta hueco gris en la posición exacta de la ficha incorrecta
+        const hueco = _crearHueco(ficha);
+        elFichasDest.insertBefore(hueco, ficha);
 
-      // Devuelve la ficha al banco
-      ficha.classList.remove("incorrecta");
-      ficha.draggable = true;
-      _quitarPlaceholder(elFichasOrig);
-      elFichasOrig.appendChild(ficha);
-      _actualizarPlaceholders();
+        // Devuelve la ficha al banco
+        ficha.classList.remove("incorrecta");
+        ficha.draggable = true;
+        _quitarPlaceholder(elFichasOrig);
+        elFichasOrig.appendChild(ficha);
+        _actualizarPlaceholders();
+      }
 
       // Al terminar de animar todas las incorrectas, recalcula el botón
       if (i === incorrectas.length - 1) {
-        setTimeout(_actualizarVerificar, 50);
+        _programarTimeout(() => {
+          if (miEjecucion !== ejecucion) return;
+          _actualizarVerificar();
+        }, 50);
       }
     }, i * 120);
   });
@@ -352,7 +377,7 @@ function _crearHueco(fichaRef) {
 
 // Correcto: todas brillan en verde y se bloquean.
 // Incorrecto: todas vuelven al banco sin pistas de posición.
-function _aplicarEvaluacion(fichasAbajo, oracionCorrecta) {
+function _aplicarEvaluacion(fichasAbajo, oracionCorrecta, miEjecucion) {
   const respuestaUsuario = fichasAbajo.map((f) =>
     f.dataset.palabra.toLowerCase(),
   );
@@ -370,15 +395,21 @@ function _aplicarEvaluacion(fichasAbajo, oracionCorrecta) {
   } else {
     errorAnim(elPanelRes);
     fichasAbajo.forEach((ficha, i) => {
-      setTimeout(() => {
-        ficha.classList.remove("correcta", "incorrecta");
-        ficha.draggable = true;
-        _quitarPlaceholder(elFichasOrig);
-        elFichasOrig.appendChild(ficha);
-        _actualizarPlaceholders();
+      _programarTimeout(() => {
+        if (miEjecucion !== ejecucion) return;
+        if (ficha.parentElement === elFichasDest) {
+          ficha.classList.remove("correcta", "incorrecta");
+          ficha.draggable = true;
+          _quitarPlaceholder(elFichasOrig);
+          elFichasOrig.appendChild(ficha);
+          _actualizarPlaceholders();
+        }
 
         if (i === fichasAbajo.length - 1) {
-          setTimeout(_actualizarVerificar, 50);
+          _programarTimeout(() => {
+            if (miEjecucion !== ejecucion) return;
+            _actualizarVerificar();
+          }, 50);
         }
       }, i * 80);
     });
@@ -392,6 +423,8 @@ function _aplicarEvaluacion(fichasAbajo, oracionCorrecta) {
 // Devuelve todas las fichas del panel inferior al superior.
 // También elimina los huecos grises que pudieran haber quedado.
 function limpiarPanelInferior() {
+  cancelarTimeoutsDrag();
+
   // Elimina huecos primero
   elFichasDest.querySelectorAll(".ficha-hueco").forEach((h) => h.remove());
 
@@ -401,6 +434,7 @@ function limpiarPanelInferior() {
       elFichasDest,
       "Arrastra aquí las palabras para formar la oración.",
     );
+    _actualizarVerificar();
     return;
   }
 
@@ -421,6 +455,8 @@ function limpiarPanelInferior() {
 // Reinicia completamente el modo drag al estado inicial.
 // Solo limpia lo propio – ui-controller.js coordina el resto tras llamar aquí.
 function reiniciarDrag() {
+  cancelarTimeoutsDrag();
+
   palabrasActuales = [];
   oracionCorrecta = [];
   contadorIds = 0;
@@ -440,6 +476,7 @@ function reiniciarDrag() {
 
 // Llamada desde ui-controller.js al entrar a un modo drag.
 function iniciarDrag() {
+  cancelarTimeoutsDrag();
   itemArrastrado = null;
   _limpiarPanel(elFichasOrig, "Aquí aparecen las palabras disponibles.");
   _limpiarPanel(

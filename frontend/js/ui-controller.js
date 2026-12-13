@@ -52,6 +52,7 @@ function cambiarModo(modo) {
   enviando = false;
   animandoVuelo = false;
   cancelarVuelos();
+  cancelarTimeoutsDrag();
   ocultarEstado(elEstadoMsg);
   ocultarError(elErrorMsg);
   elBtnEnviar.disabled = false;
