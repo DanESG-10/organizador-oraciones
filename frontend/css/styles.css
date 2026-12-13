@@ -639,10 +639,11 @@ header h1,
   border-color: #b86666;
 }
 
-/* ── FOCO VISIBLE POR TECLADO ── */
+/* ── FOCO VISIBLE POR TECLADO (anillo morado tenue tipo navegador) ── */
 button:focus-visible,
 summary:focus-visible,
 .ficha:focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 1.5px solid rgba(124, 92, 214, 0.72);
   outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgba(124, 92, 214, 0.16);
 }

@@ -156,9 +156,9 @@
 .ej-ficha {
   padding: 4px 10px;
   border-radius: 9px;
-  background: color-mix(in srgb, var(--chip-color, var(--accent)) 11%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--chip-color, var(--accent)) 22%, transparent);
-  color: color-mix(in srgb, var(--chip-color, var(--accent)) 76%, var(--text));
+  background: color-mix(in srgb, var(--chip-color, var(--accent)) 10%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--chip-color, var(--accent)) 18%, transparent);
+  color: color-mix(in srgb, var(--chip-color, var(--accent)) 72%, var(--text));
   font: 700 12.5px 'Plus Jakarta Sans', sans-serif;
   letter-spacing: -0.1px;
   line-height: 1.3;

@@ -5,7 +5,16 @@
   const lista   = document.getElementById("ejList");
   const cerrarB = document.getElementById("ejClose");
 
-  const paleta = typeof COLORES !== "undefined" ? COLORES : ["#2d6a30"];
+  // Paleta serena sin tonos rojos/terracota y con morado tenue para baja fatiga visual
+  const paleta = [
+    "#2563a8", // azul medio
+    "#2d7d4f", // verde bosque
+    "#1a7a7a", // teal
+    "#7d6b99", // lavanda / morado tenue
+    "#7a6830", // dorado oliva suave
+    "#5a7086", // azul pizarra suave
+    "#4a7c59", // verde salvia
+  ];
   const normalizar = (s) => (s || "").trim().replace(/\s+/g, " ");
 
   function calcularNivel(numPalabras) {
