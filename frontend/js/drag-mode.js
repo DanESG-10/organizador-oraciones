@@ -52,14 +52,13 @@ async function cargarPalabrasDrag() {
     contadorIds = 0;
     resetColores(); // utils.js
 
-    _renderizarBanco(palabrasActuales);
-    ajustarEscala();
+    colapsarInput(elInputWrap); // utils.js
     _limpiarPanel(
       elFichasDest,
       "Arrastra aquí las palabras para formar la oración.",
     );
-
-    colapsarInput(elInputWrap); // utils.js
+    _renderizarBanco(palabrasActuales);
+    ajustarEscala();
 
     // Llama a la API una sola vez al cargar – guarda la respuesta en estado.
     // verificarRespuesta() usará oracionCorrecta sin volver a llamar al backend.

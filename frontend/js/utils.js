@@ -91,9 +91,10 @@ function resetearEscala() {
 }
 
 function ajustarEscala() {
-  // Restaurar a escala 1 y una sola fila para medir el ancho natural real
+  // Restaurar a escala 1 y una sola fila, y forzar reflow antes de medir el ancho natural real
   elZona.style.setProperty('--escala', '1');
   elZona.classList.remove('zona-wrap');
+  void elZona.offsetWidth;
 
   const estilosPanel = getComputedStyle(elPanelSup);
   const padH = parseFloat(estilosPanel.paddingLeft) + parseFloat(estilosPanel.paddingRight);
