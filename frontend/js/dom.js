@@ -8,35 +8,43 @@
 // - ejemplos-drawer.js encapsula sus propios IDs del drawer lateral (ejToggle, ejDrawer, etc.).
 // =========================
 
+// ── SELECTOR DE MODO ──────────────────────────────────
+export const elModoAnimacion = document.getElementById('modoAnimacion');
+export const elModoRetro     = document.getElementById('modoRetro');
+export const elModoEval      = document.getElementById('modoEval');
+
 // ── INPUT ─────────────────────────────────────────────
-const elInput       = document.getElementById('inputTexto');
-const elBtnEnviar   = document.getElementById('btnEnviar');
-const elInputWrap   = document.getElementById('inputWrap');
+export const elInput       = document.getElementById('inputTexto');
+export const elBtnEnviar   = document.getElementById('btnEnviar');
+export const elBtnEditar   = document.getElementById('btnEditar');
+export const elInputWrap   = document.getElementById('inputWrap');
 
 // ── MENSAJES ──────────────────────────────────────────
-const elEstadoMsg   = document.getElementById('estadoMsg');
-const elEstadoTexto = document.getElementById('estadoTexto');
-const elErrorMsg      = document.getElementById('errorMsg');
-const elErrorTexto    = document.getElementById('errorTexto');
-const elBtnReintentar = document.getElementById('btnReintentar');
+export const elEstadoMsg     = document.getElementById('estadoMsg');
+export const elEstadoTexto   = document.getElementById('estadoTexto');
+export const elErrorMsg      = document.getElementById('errorMsg');
+export const elErrorTexto    = document.getElementById('errorTexto');
+export const elBtnReintentar = document.getElementById('btnReintentar');
 
 // ── PANELES ───────────────────────────────────────────
-const elZona        = document.getElementById('zona');
-const elPanelSup    = document.getElementById('panelSuperior');
-const elFichasOrig  = document.getElementById('fichasOrig');
-const elFichasDest  = document.getElementById('fichasDest');
-const elPanelRes    = document.getElementById('panelResultado');
+export const elZona        = document.getElementById('zona');
+export const elPanelSup    = document.getElementById('panelSuperior');
+export const elFichasOrig  = document.getElementById('fichasOrig');
+export const elFichasDest  = document.getElementById('fichasDest');
+export const elPanelRes    = document.getElementById('panelResultado');
 
 // ── BOTONES DE ACCIÓN ─────────────────────────────────
-const elBtnRevelar  = document.getElementById('btnRevelar');
-const elBtnVerificar= document.getElementById('btnVerificar');
-const elAccionesDrag= document.getElementById('accionesDrag');
+export const elBtnRevelar       = document.getElementById('btnRevelar');
+export const elBtnVerificar     = document.getElementById('btnVerificar');
+export const elBtnLimpiar       = document.getElementById('btnLimpiar');
+export const elBtnReiniciarDrag = document.getElementById('btnReiniciarDrag');
+export const elAccionesDrag     = document.getElementById('accionesDrag');
 
 // ── OPCIONES (modo animación) ─────────────────────────
-const elOpcionesWrap = document.getElementById('opcionesWrap');
-const elOpcionesLista= document.getElementById('opcionesLista');
+export const elOpcionesWrap  = document.getElementById('opcionesWrap');
+export const elOpcionesLista = document.getElementById('opcionesLista');
 
 // ── TEXTOS DE UI ──────────────────────────────────────
-const elTituloApp     = document.getElementById('tituloApp');
-const elLabelSuperior = document.getElementById('labelSuperior');
-const elLabelInferior = document.getElementById('labelInferior');
+export const elTituloApp     = document.getElementById('tituloApp');
+export const elLabelSuperior = document.getElementById('labelSuperior');
+export const elLabelInferior = document.getElementById('labelInferior');

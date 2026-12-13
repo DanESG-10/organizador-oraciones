@@ -1,17 +1,40 @@
 // =========================
 // app.js — Modo Animación
-// Depende de: dom.js, api.js, utils.js (deben cargarse antes en el HTML)
 // Todas las referencias DOM viven en dom.js
 // =========================
+
+import {
+  elBtnEnviar,
+  elInputWrap,
+  elFichasOrig,
+  elFichasDest,
+  elPanelRes,
+  elBtnRevelar,
+  elOpcionesWrap,
+  elOpcionesLista,
+} from './dom.js';
+import { estado } from './estado.js';
+import {
+  solicitarCorreccion,
+  cancelarVuelos,
+  colapsarInput,
+  resetColores,
+  crearFicha,
+  ajustarEscala,
+  wait,
+  agitarFichas,
+  getColor,
+  volarFicha,
+} from './utils.js';
 
 // ── ESTADO LOCAL ─────────────────────────────────────
 let palabrasOrigActuales = [];
 
 // ui-controller.js consulta/limpia estado.estadoPendiente mediante estas funciones.
-function hayResultadoPendiente() {
+export function hayResultadoPendiente() {
   return estado.estadoPendiente !== null;
 }
-function limpiarPendiente() {
+export function limpiarPendiente() {
   estado.estadoPendiente = null;
 }
 
@@ -24,7 +47,7 @@ function _setRevelarCargando(cargando) {
 
 // ── FLUJO PRINCIPAL ───────────────────────────────────
 
-async function mostrarYProcesar() {
+export async function mostrarYProcesar() {
   await solicitarCorreccion({
     preparar: async (texto, miEjecucion) => {
       elOpcionesWrap.open = false;
@@ -55,7 +78,7 @@ async function mostrarYProcesar() {
   });
 }
 
-function _setOpcionesDeshabilitadas(deshabilitar) {
+export function setOpcionesDeshabilitadas(deshabilitar) {
   elOpcionesLista
     .querySelectorAll(".opcion-btn")
     .forEach((b) => {
@@ -63,7 +86,7 @@ function _setOpcionesDeshabilitadas(deshabilitar) {
     });
 }
 
-async function revelarResultado() {
+export async function revelarResultado() {
   if (!estado.estadoPendiente || estado.animandoVuelo) return;
 
   const miEjecucion = ++estado.ejecucion;
@@ -72,7 +95,7 @@ async function revelarResultado() {
   estado.animandoVuelo = true;
   estado.textoEnCurso = palabrasOrigActuales.join(" ");
   elBtnEnviar.disabled = true;
-  _setOpcionesDeshabilitadas(true);
+  setOpcionesDeshabilitadas(true);
 
   try {
     elBtnRevelar.classList.remove("visible");
@@ -106,7 +129,7 @@ async function revelarResultado() {
       estado.animandoVuelo = false;
       estado.textoEnCurso = "";
       elBtnEnviar.disabled = false;
-      _setOpcionesDeshabilitadas(false);
+      setOpcionesDeshabilitadas(false);
     }
   }
 }
@@ -195,7 +218,7 @@ async function reanimar(orig, dest) {
   estado.animandoVuelo = true;
   estado.textoEnCurso = orig.join(" ");
   elBtnEnviar.disabled = true;
-  _setOpcionesDeshabilitadas(true);
+  setOpcionesDeshabilitadas(true);
 
   try {
     elFichasDest.innerHTML = '<span class="ph">Reordenando...</span>';
@@ -210,12 +233,7 @@ async function reanimar(orig, dest) {
       estado.animandoVuelo = false;
       estado.textoEnCurso = "";
       elBtnEnviar.disabled = false;
-      _setOpcionesDeshabilitadas(false);
+      setOpcionesDeshabilitadas(false);
     }
   }
 }
-
-// ── EVENTOS ───────────────────────────────────────────
-elInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") enviar(); // ui-controller.js — respeta guardas y muestra aviso si está vacío
-});

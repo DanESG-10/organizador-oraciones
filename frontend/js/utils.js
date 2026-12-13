@@ -3,10 +3,30 @@
 // Control de ejecución, paleta de fichas, escalado, animaciones de fichas y utilidades de UI.
 // =========================
 
+import {
+  elInput,
+  elBtnEnviar,
+  elInputWrap,
+  elEstadoMsg,
+  elEstadoTexto,
+  elErrorMsg,
+  elErrorTexto,
+  elBtnReintentar,
+  elZona,
+  elPanelSup,
+  elFichasOrig,
+  elFichasDest,
+  elPanelRes,
+} from './dom.js';
+import { consultarAPI } from './api.js';
+import { estado } from './estado.js';
+import { cancelarTimeoutsDrag } from './drag-mode.js';
+import { puedeEnviar, marcarEnvio } from './ui-controller.js';
+
 // ── CONTROL DE EJECUCIÓN Y VUELOS ACTIVOS ──────────────────────────────────
 const vuelosActivos = new Set();
 
-function cancelarVuelos() {
+export function cancelarVuelos() {
   const activos = [...vuelosActivos];
   vuelosActivos.clear();
   activos.forEach(({ anim, finalizar }) => {
@@ -17,14 +37,14 @@ function cancelarVuelos() {
 
 // Flujo común de envío de oración para los 3 modos (Animación, Retroalimentación, Evaluación).
 // Encapsula validaciones, token de ejecución, cancelaciones, consulta a la API, error con Reintentar y limpieza.
-async function solicitarCorreccion({ preparar, setCargando, alExito, alError }) {
+export async function solicitarCorreccion({ preparar, setCargando, alExito, alError }) {
   if (!puedeEnviar()) return;
   const texto = elInput.value.trim();
   if (!texto) return;
 
   const miEjecucion = ++estado.ejecucion;
   cancelarVuelos();
-  if (typeof cancelarTimeoutsDrag === 'function') cancelarTimeoutsDrag();
+  cancelarTimeoutsDrag();
 
   estado.enviando = true;
   estado.textoEnCurso = texto;
@@ -62,7 +82,7 @@ async function solicitarCorreccion({ preparar, setCargando, alExito, alError }) 
 //
 // Paleta única de las fichas del tablero (sin rojo — evita fatiga visual).
 // Saturación moderada — señala relevancia sin sobrecargar.
-const COLORES = [
+export const COLORES = [
   '#2563a8', // azul medio
   '#2d7d4f', // verde bosque
   '#6d3fa8', // violeta suave
@@ -81,13 +101,13 @@ const COLORES = [
 // El mapa garantiza que "casa" siempre sea el mismo color en ambos paneles.
 let mapaColor = {};
 
-function resetColores() {
+export function resetColores() {
   // Limpia el mapa al inicio de cada oración nueva.
   // Sin esto, los colores de una sesión anterior "contaminarían" la siguiente.
   mapaColor = {};
 }
 
-function getColor(palabra, idx) {
+export function getColor(palabra, idx) {
   const clave = palabra.toLowerCase();
   if (!mapaColor[clave]) {
     mapaColor[clave] = COLORES[idx % COLORES.length];
@@ -103,7 +123,7 @@ function getColor(palabra, idx) {
 // ¿Por qué está aquí y no en cada módulo?
 // Porque duplicar esta lógica en dos sitios significa que un cambio visual
 // (padding, clase CSS, color) hay que hacerlo dos veces — fuente garantizada de bugs.
-function crearFicha(texto, idx, draggable = false) {
+export function crearFicha(texto, idx, draggable = false) {
   const ficha = document.createElement('div');
   ficha.className = 'ficha anim-aparecer';
   ficha.textContent = texto;
@@ -119,14 +139,14 @@ function crearFicha(texto, idx, draggable = false) {
 }
 
 // Escala mínima antes de activar wrap en varias filas (ajustable entre 0.55 y 0.8).
-const ESCALA_MIN = 0.7;
+export const ESCALA_MIN = 0.7;
 
-function resetearEscala() {
+export function resetearEscala() {
   elZona.style.setProperty('--escala', '1');
   elZona.classList.remove('zona-wrap');
 }
 
-function ajustarEscala() {
+export function ajustarEscala() {
   // Restaurar a escala 1 y una sola fila, y forzar reflow antes de medir el ancho natural real
   elZona.style.setProperty('--escala', '1');
   elZona.classList.remove('zona-wrap');
@@ -172,10 +192,12 @@ function ajustarEscala() {
 }
 
 let resizeEscalaTimer = null;
-window.addEventListener('resize', () => {
-  clearTimeout(resizeEscalaTimer);
-  resizeEscalaTimer = setTimeout(ajustarEscala, 150);
-});
+export function iniciarAjusteEscala() {
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeEscalaTimer);
+    resizeEscalaTimer = setTimeout(ajustarEscala, 150);
+  });
+}
 
 
 // ── ANIMACIONES ──────────────────────────────────────────────────────────────
@@ -183,10 +205,10 @@ window.addEventListener('resize', () => {
 // wait(ms) — pausa asíncrona legible.
 // Alternativa a setTimeout anidados: permite escribir "await wait(300)"
 // dentro de funciones async en vez de callbacks dentro de callbacks.
-const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+export const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 // Agita todas las fichas de un contenedor para llamar la atención.
-async function agitarFichas(contenedor) {
+export async function agitarFichas(contenedor) {
   contenedor.querySelectorAll('.ficha').forEach(ficha => {
     ficha.classList.remove('anim-shake');
     void ficha.offsetWidth; // fuerza reflow para reiniciar la animación CSS
@@ -196,7 +218,7 @@ async function agitarFichas(contenedor) {
 }
 
 // Hace brillar una ficha en verde para confirmar posición correcta.
-function brillarFicha(ficha) {
+export function brillarFicha(ficha) {
   ficha.classList.remove('anim-glow');
   void ficha.offsetWidth; // mismo truco: reflow para reiniciar la animación
   ficha.classList.add('anim-glow');
@@ -205,7 +227,7 @@ function brillarFicha(ficha) {
 // Anima una ficha volando entre dos posiciones absolutas en pantalla.
 // Usada en modo animación para el vuelo de corrección.
 // Recibe rectángulos del DOM (getBoundingClientRect) para saber de dónde a dónde volar.
-function volarFicha(palabra, color, rectO, rectD) {
+export function volarFicha(palabra, color, rectO, rectD) {
   return new Promise(resolve => {
     const fichaVoladora = document.createElement('div');
     fichaVoladora.className = 'ficha-voladora';
@@ -257,42 +279,42 @@ function volarFicha(palabra, color, rectO, rectD) {
 // ¿Por qué? Porque así son más fáciles de reutilizar y de testear:
 // puedes llamarlas con cualquier elemento, no solo los específicos del HTML.
 
-function mostrarEstado(elEstadoMsg, elEstadoTexto, msg) {
+export function mostrarEstado(elEstadoMsg, elEstadoTexto, msg) {
   elEstadoTexto.textContent = msg;
   elEstadoMsg.style.display = 'flex';
 }
 
-function ocultarEstado(elEstadoMsg) {
+export function ocultarEstado(elEstadoMsg) {
   elEstadoMsg.style.display = 'none';
-  if (typeof elEstadoTexto !== 'undefined' && elEstadoTexto) {
+  if (elEstadoTexto) {
     elEstadoTexto.textContent = '';
   }
 }
 
-function mostrarError(elErrorMsg, msg, conReintentar = false) {
+export function mostrarError(elErrorMsg, msg, conReintentar = false) {
   elErrorTexto.textContent = msg;
   elBtnReintentar.hidden = !conReintentar;
   elErrorMsg.style.display = 'flex';
 }
 
-function ocultarError(elErrorMsg) {
+export function ocultarError(elErrorMsg) {
   elErrorMsg.style.display = 'none';
   elErrorTexto.textContent = '';
   elBtnReintentar.hidden = true;
 }
 
-function obtenerMensajeError(error) {
+export function obtenerMensajeError(error) {
   if (!error || error instanceof TypeError || !error.message) {
     return 'No se pudo conectar con el servidor.';
   }
   return error.message;
 }
 
-function colapsarInput(elInputWrap) {
+export function colapsarInput(elInputWrap) {
   elInputWrap.classList.add('colapsado');
 }
 
-function expandirInput(elInputWrap, elInput) {
+export function expandirInput(elInputWrap, elInput) {
   elInputWrap.classList.remove('colapsado');
   elInput.focus();
 }

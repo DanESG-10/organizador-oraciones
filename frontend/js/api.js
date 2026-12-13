@@ -8,7 +8,7 @@ const API_URL = "/api/corregir";
 // para una app local — si tarda más, algo está mal y es mejor avisar.
 const TIMEOUT_MS = 31000;
 
-async function consultarAPI(texto) {
+export async function consultarAPI(texto) {
   // parámetro timeout nativo como en otras librerías.
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);

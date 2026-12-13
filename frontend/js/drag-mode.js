@@ -1,10 +1,31 @@
 // =========================
 // drag-mode.js – Modos Retroalimentación y Evaluación
-// Depende de: dom.js, api.js, utils.js (deben cargarse antes en el HTML)
 // Todas las referencias DOM viven en dom.js.
 // Responsabilidad: drag & drop entre paneles + verificación con FastAPI.
 // Feedback: visual en fichas y capa superpuesta accesible.
 // =========================
+
+import {
+  elInput,
+  elInputWrap,
+  elPanelSup,
+  elFichasOrig,
+  elFichasDest,
+  elPanelRes,
+  elBtnVerificar,
+} from './dom.js';
+import { estado } from './estado.js';
+import {
+  solicitarCorreccion,
+  resetColores,
+  colapsarInput,
+  ajustarEscala,
+  crearFicha,
+  brillarFicha,
+  resetearEscala,
+  expandirInput,
+} from './utils.js';
+import { celebrar, parcialAnim, errorAnim } from './feedback.js';
 
 // ── ESTADO LOCAL ─────────────────────────────────────────
 let itemArrastrado = null; // ficha que está siendo arrastrada
@@ -21,7 +42,7 @@ function _programarTimeout(fn, ms) {
   return id;
 }
 
-function cancelarTimeoutsDrag() {
+export function cancelarTimeoutsDrag() {
   timeoutsActivos.forEach((id) => clearTimeout(id));
   timeoutsActivos = [];
 }
@@ -35,7 +56,7 @@ function _setVerificarCargando(cargando) {
 // 1. ENTRADA – cargar palabras
 // =========================
 
-async function cargarPalabrasDrag() {
+export async function cargarPalabrasDrag() {
   await solicitarCorreccion({
     preparar: (texto) => {
       estado.oracionCorrecta = []; // resetea respuesta anterior
@@ -221,7 +242,7 @@ function _configurarPanel(panel, contenedor) {
 
 // modo llega desde ui-controller.js – drag-mode.js no lee modoActivo directamente.
 // Así este módulo no depende del estado interno de ui-controller.
-function verificarRespuesta(modo) {
+export function verificarRespuesta(modo) {
   cancelarTimeoutsDrag();
 
   // Limpia huecos del intento anterior
@@ -397,7 +418,7 @@ function _aplicarEvaluacion(fichasAbajo, oracionCorrecta, miEjecucion) {
 
 // Devuelve todas las fichas del panel inferior al superior.
 // También elimina los huecos grises que pudieran haber quedado.
-function limpiarPanelInferior() {
+export function limpiarPanelInferior() {
   cancelarTimeoutsDrag();
 
   // Elimina huecos primero
@@ -421,7 +442,7 @@ function limpiarPanelInferior() {
 
 // Reinicia completamente el modo drag al estado inicial.
 // Solo limpia lo propio – ui-controller.js coordina el resto tras llamar aquí.
-function reiniciarDrag() {
+export function reiniciarDrag() {
   cancelarTimeoutsDrag();
   resetearEscala();
 
@@ -441,7 +462,7 @@ function reiniciarDrag() {
 }
 
 // Llamada desde ui-controller.js al entrar a un modo drag.
-function iniciarDrag() {
+export function iniciarDrag() {
   cancelarTimeoutsDrag();
   resetearEscala();
   itemArrastrado = null;
@@ -477,6 +498,8 @@ function _quitarPlaceholder(panel) {
 // 9. INICIALIZACIÓN
 // =========================
 
-// Configura ambos paneles como zonas de drop al cargar la página.
-_configurarPanel(elPanelSup, elFichasOrig);
-_configurarPanel(elPanelRes, elFichasDest);
+// Configura ambos paneles como zonas de drop al arrancar la aplicación (llamado por main.js).
+export function iniciarPanelesDrag() {
+  _configurarPanel(elPanelSup, elFichasOrig);
+  _configurarPanel(elPanelRes, elFichasDest);
+}

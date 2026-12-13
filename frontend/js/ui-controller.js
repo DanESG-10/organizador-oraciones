@@ -1,14 +1,54 @@
 // =========================
 // ui-controller.js
 // Responsabilidad única: gestionar el estado de modo y coordinar la UI.
-// Depende de: corpus.js, dom.js, utils.js, app.js, drag-mode.js (deben cargarse antes).
-// Coordina las acciones globales del HTML (las específicas de modo viven en app.js y drag-mode.js).
-// Para agregar un modo: añadir una entrada en TITULOS, LABELS, ES_DRAG y ACCION_ENVIO.
+// Para agregar un modo: añadir una entrada en TITULOS, LABELS, ES_DRAG y _ejecutarEnvioModo.
 // =========================
 
+import { obtenerEjemplosAleatorios } from './corpus.js';
+import {
+  elInput,
+  elBtnEnviar,
+  elInputWrap,
+  elEstadoMsg,
+  elErrorMsg,
+  elPanelSup,
+  elFichasOrig,
+  elFichasDest,
+  elPanelRes,
+  elBtnRevelar,
+  elBtnVerificar,
+  elAccionesDrag,
+  elOpcionesWrap,
+  elTituloApp,
+  elLabelSuperior,
+  elLabelInferior,
+} from './dom.js';
+import { estado } from './estado.js';
+import {
+  cancelarVuelos,
+  ocultarEstado,
+  ocultarError,
+  resetearEscala,
+  expandirInput,
+  mostrarError,
+} from './utils.js';
+import {
+  mostrarYProcesar,
+  hayResultadoPendiente,
+  limpiarPendiente,
+  setOpcionesDeshabilitadas,
+} from './app.js';
+import {
+  cancelarTimeoutsDrag,
+  cargarPalabrasDrag,
+  verificarRespuesta,
+  reiniciarDrag,
+  iniciarDrag,
+} from './drag-mode.js';
+
 // ── ESTADO DE MODO (vive en estado.js) ────────────────
-function marcarEnvio()   { estado.yaSeEnvio = true;  }
-function resetearEnvio() { estado.yaSeEnvio = false; }
+export function marcarEnvio()   { estado.yaSeEnvio = true;  }
+export function resetearEnvio() { estado.yaSeEnvio = false; }
 
 // ── CONFIGURACIÓN POR MODO ────────────────────────────
 // Agregar un modo nuevo = una entrada en cada tabla, nada más.
@@ -26,12 +66,15 @@ const LABELS = {
 };
 
 // Qué función ejecutar al enviar según el modo activo.
-// app.js y drag-mode.js deben cargarse antes para que estas referencias resuelvan.
-const ACCION_ENVIO = {
-  animacion : mostrarYProcesar,    // app.js
-  retro     : cargarPalabrasDrag,  // drag-mode.js
-  eval      : cargarPalabrasDrag,  // drag-mode.js
-};
+// Construida dentro de una función para evitar referencias cruzadas al evaluar módulos en ciclo.
+function _ejecutarEnvioModo(modo) {
+  const acciones = {
+    animacion : mostrarYProcesar,    // app.js
+    retro     : cargarPalabrasDrag,  // drag-mode.js
+    eval      : cargarPalabrasDrag,  // drag-mode.js
+  };
+  acciones[modo]();
+}
 
 // Si el modo usa drag & drop — controla visibilidad de paneles y botones.
 const ES_DRAG = {
@@ -41,7 +84,7 @@ const ES_DRAG = {
 };
 
 // Cancela cualquier petición, vuelo o timer drag en curso y restaura controles.
-function cancelarOperacionEnCurso() {
+export function cancelarOperacionEnCurso() {
   estado.ejecucion++;
   estado.enviando = false;
   estado.animandoVuelo = false;
@@ -56,11 +99,11 @@ function cancelarOperacionEnCurso() {
   elBtnRevelar.setAttribute('aria-busy', 'false');
   elBtnVerificar.classList.remove('cargando');
   elBtnVerificar.setAttribute('aria-busy', 'false');
-  _setOpcionesDeshabilitadas(false);
+  setOpcionesDeshabilitadas(false);
 }
 
 // ── CAMBIO DE MODO ────────────────────────────────────
-function cambiarModo(modo) {
+export function cambiarModo(modo) {
   cancelarOperacionEnCurso();
 
   estado.modoActivo = modo;
@@ -119,14 +162,13 @@ function _resetearPaneles() {
 }
 
 // ── ACCIONES ──────────────────────────────────────────
-// Acciones principales enlazadas desde index.html
-// (revelarResultado vive en app.js y limpiarPanelInferior en drag-mode.js).
+// Enlazadas desde main.js mediante addEventListener.
 
-function puedeEnviar() {
+export function puedeEnviar() {
   return !estado.enviando && !estado.animandoVuelo && elInput.value.trim().length > 0;
 }
 
-function enviar() {
+export function enviar() {
   if (estado.enviando || estado.animandoVuelo) return;
   if (elInput.value.trim().length === 0) {
     mostrarError(elErrorMsg, 'Escribe o elige una oración primero.');
@@ -134,10 +176,10 @@ function enviar() {
     return;
   }
   if (!puedeEnviar()) return;
-  ACCION_ENVIO[estado.modoActivo]();
+  _ejecutarEnvioModo(estado.modoActivo);
 }
 
-function reintentarEnvio() {
+export function reintentarEnvio() {
   if (estado.enviando || estado.animandoVuelo) return;
   const texto = elInput.value.trim() || estado.ultimoTextoEnviado;
   if (!texto) return;
@@ -147,29 +189,25 @@ function reintentarEnvio() {
   enviar();
 }
 
-elInput.addEventListener('input', () => {
-  if (elErrorMsg.style.display !== 'none') ocultarError(elErrorMsg);
-});
-
-function verificar() {
+export function verificar() {
   verificarRespuesta(estado.modoActivo); // le pasa el modo — drag-mode.js no lo lee solo
 }
 
-function editar() {
+export function editar() {
   expandirInput(elInputWrap, elInput);
   if (!estado.enviando && !estado.animandoVuelo) elBtnEnviar.disabled = false;
 }
 
 // Coordina el reinicio completo del modo drag.
 // drag-mode.js limpia su estado interno — ui-controller hace el resto.
-function reiniciar() {
+export function reiniciar() {
   cancelarOperacionEnCurso();
   reiniciarDrag();       // drag-mode.js — limpia fichas, banco, estado interno
   resetearEnvio();       // ui-controller — resetea su propio flag
   renderizarEjemplos();  // ui-controller — rota los ejemplos del input
 }
 
-function usarEjemplo(texto) {
+export function usarEjemplo(texto) {
   const limpio = texto.trim();
   if (!limpio) return;
 
@@ -190,7 +228,7 @@ function _capitalize(s) {
 }
 
 // ── EJEMPLOS ALEATORIOS ───────────────────────────────
-function renderizarEjemplos() {
+export function renderizarEjemplos() {
   const fila = document.querySelector('.ejemplos-row');
   fila.innerHTML = '';
   obtenerEjemplosAleatorios(4).forEach(texto => {
@@ -202,6 +240,3 @@ function renderizarEjemplos() {
     fila.appendChild(btn);
   });
 }
-
-// Carga ejemplos al iniciar la página
-renderizarEjemplos();

@@ -1,4 +1,4 @@
-const CORPUS = [
+export const CORPUS = [
   "casa la es grande",
   "estudiantes los estudian biblioteca en la",
   "juega niña la con pelota amarilla la",
@@ -27,6 +27,6 @@ const CORPUS = [
 ];
 
 // CORPUS
-function obtenerEjemplosAleatorios(n = 4) {
+export function obtenerEjemplosAleatorios(n = 4) {
   return [...CORPUS].sort(() => Math.random() - 0.5).slice(0, n);
 }

@@ -3,7 +3,7 @@
 // Estado mutable compartido entre los módulos del frontend.
 // =========================
 
-const estado = {
+export const estado = {
   ejecucion: 0,
   enviando: false,
   animandoVuelo: false,

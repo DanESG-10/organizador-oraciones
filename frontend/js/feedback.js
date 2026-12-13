@@ -187,7 +187,7 @@ function _lanzarConfeti() {
   }
 }
 
-function celebrar(panelEl) {
+export function celebrar(panelEl) {
   _limpiarAnimacionPanel(panelEl);
   _mostrarFeedbackIcono('acierto');
   _animarPanel(panelEl, 'panel-correcto', 1200);
@@ -197,13 +197,13 @@ function celebrar(panelEl) {
   }
 }
 
-function parcialAnim(panelEl, proporcion) {
+export function parcialAnim(panelEl, proporcion) {
   _limpiarAnimacionPanel(panelEl);
   _mostrarFeedbackIcono('parcial', proporcion);
   _animarPanel(panelEl, 'panel-parcial', 900);
 }
 
-function errorAnim(panelEl) {
+export function errorAnim(panelEl) {
   _limpiarAnimacionPanel(panelEl);
   _mostrarFeedbackIcono('reintentar');
   _animarPanel(panelEl, 'panel-error', 420);

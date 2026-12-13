@@ -1,4 +1,14 @@
-(function () {
+// =========================
+// ejemplos-drawer.js
+// Cajón lateral de ejemplos precargados desde corpus.js.
+// =========================
+
+import { CORPUS } from './corpus.js';
+import { elInput } from './dom.js';
+import { estado } from './estado.js';
+import { usarEjemplo } from './ui-controller.js';
+
+export function iniciarDrawerEjemplos() {
   const toggle  = document.getElementById("ejToggle");
   const overlay = document.getElementById("ejOverlay");
   const drawer  = document.getElementById("ejDrawer");
@@ -24,10 +34,7 @@
   }
 
   function marcarActiva() {
-    const actual = normalizar(
-      (typeof elInput !== "undefined" && elInput ? elInput.value : "") ||
-      (typeof estado !== "undefined" ? estado.textoEnCurso : ""),
-    );
+    const actual = normalizar(elInput.value || estado.textoEnCurso);
     lista.querySelectorAll(".ej-card").forEach((card) => {
       card.classList.toggle("activa", actual.length > 0 && card.dataset.frase === actual);
     });
@@ -50,7 +57,7 @@
 
   function seleccionarEjemplo(frase) {
     cerrar();
-    if (typeof usarEjemplo === "function") usarEjemplo(frase);
+    usarEjemplo(frase);
   }
 
   // Construir tarjetas con mini-fichas suaves e indicador gráfico de longitud
@@ -98,4 +105,4 @@
   cerrarB.addEventListener("click", cerrar);
   overlay.addEventListener("click", cerrar);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrar(); });
-})();
+}
