@@ -313,6 +313,7 @@ header h1 {
   color: #fff;
   box-shadow: var(--shadow-chip);
   user-select: none;
+  -webkit-user-select: none;
   position: relative;
   letter-spacing: -0.3px;
   white-space: nowrap;
@@ -335,6 +336,21 @@ header h1 {
   color: var(--text-faint);
   font-size: 14px;
   font-style: italic;
+}
+
+.ficha-ghost,
+.ph,
+.panel-label,
+.sep,
+header h1,
+.opciones-titulo,
+#btnEnviar,
+#btnEditar,
+#btnRevelar,
+.ej-btn,
+.opcion-btn {
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 /* ── ANIMACIONES ── */
