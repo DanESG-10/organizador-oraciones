@@ -1,3 +1,4 @@
+import logging
 from collections.abc import Callable
 
 import torch
@@ -7,6 +8,8 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from core.lexico import VERBOS_COPULATIVOS
 from core.modelos import Chunks
 from core.modelos.enunciado import FraseGenerada
+
+logger = logging.getLogger(__name__)
 
 BONUS_VOZ_PASIVA = 1.0
 BONUS_COPULATIVA = 2.5
@@ -33,14 +36,18 @@ class EvaluadorNaturalidad:
         """
         if self.modelo is None:
             if self.mostrar_logs:
-                print(f"🔄 Cargando modelo GPT-2 por primera vez: {settings.GPT2_MODEL}...")
+                logger.info("🔄 Cargando modelo GPT-2 por primera vez: %s...", settings.GPT2_MODEL)
 
             self.tokenizador = AutoTokenizer.from_pretrained(settings.GPT2_MODEL)
             self.modelo = AutoModelForCausalLM.from_pretrained(settings.GPT2_MODEL)
             self.modelo.eval()
 
             if self.mostrar_logs:
-                print("✅ Modelo GPT-2 cargado en memoria correctamente.")
+                logger.info("✅ Modelo GPT-2 cargado en memoria correctamente.")
+
+    def precargar_modelo(self) -> None:
+        """Carga GPT-2 en memoria para que la primera evaluación no espere."""
+        self._cargar_modelo_si_es_necesario()
 
     # -------------------------------------------------------------------------
     # PUNTO DE ENTRADA PRINCIPAL
@@ -56,7 +63,7 @@ class EvaluadorNaturalidad:
 
         if len(frases) == 1:
             if self.mostrar_logs:
-                print("💡 Solo hay una opción disponible. Saltando evaluación de GPT-2.")
+                logger.info("💡 Solo hay una opción disponible. Saltando evaluación de GPT-2.")
             return frases[0]
 
         # Puntuar todas las frases con GPT-2
@@ -92,7 +99,7 @@ class EvaluadorNaturalidad:
 
             if self.mostrar_logs:
                 texto_corto = frase.texto[:50].ljust(50)
-                print(f"📝 '{texto_corto}' → Score: {puntaje:.4f}")
+                logger.info("📝 '%s' → Score: %.4f", texto_corto, puntaje)
 
     def _medir_naturalidad(self, texto: str) -> float:
         """
@@ -210,4 +217,4 @@ class EvaluadorNaturalidad:
                 # El bonus se suma al puntaje base de la candidata; no lo reemplaza.
                 frase.puntaje_naturalidad += bonus
                 if self.mostrar_logs:
-                    print(f"✅ Bonus ({bonus}) aplicado a: '{frase.texto}'")
+                    logger.info("✅ Bonus (%s) aplicado a: '%s'", bonus, frase.texto)
