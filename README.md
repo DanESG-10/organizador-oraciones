@@ -1,8 +1,21 @@
 # Corrector de Oraciones
 
-Aplicación web educativa para practicar el orden sintáctico de oraciones en español. Está pensada para **estudiantes sordos** y para **uso docente** en aula, por lo que prescinde de audio y comunica todo el estado mediante animaciones claras y retroalimentación visual accesible.
-
 <!-- GIFs aquí -->
+
+## Propósito y contexto
+
+**Corrector de Oraciones** es una herramienta de apoyo diseñada para que el docente trabaje el orden sintáctico del español junto con sus estudiantes y supervise el proceso; no está pensada como una aplicación de uso autónomo.
+
+Está diseñada para apoyar a **estudiantes sordos**, personas que aprenden **español como segunda lengua (L2)** y personas con dificultades para aprender sintaxis. Toda la interacción y la retroalimentación son visuales, sin depender del sonido ni del audio.
+
+El proyecto surge de una monografía académica (Propuesta de un aplicativo web para la reorganización de oraciones simples).
+
+### Herramientas utilizadas
+
+- **Análisis lingüístico**: Python (`3.14`), **spaCy** (`3.8.16`) y el modelo en español `es_core_news_lg`.
+- **Modelo de lenguaje**: **Transformers** (`5.17.0`) y **PyTorch** (`2.14.0`) con el modelo `DeepESP/gpt2-spanish`.
+- **Servidor y API**: **FastAPI** (`0.141.1`), **Uvicorn** (`0.53.0`) y **Pydantic** (`2.13.5`).
+- **Frontend**: **HTML, CSS y JavaScript vanilla** con módulos ES nativos, sin frameworks ni herramientas de compilación.
 
 ## Modos de uso
 
@@ -37,7 +50,6 @@ Al terminar la precarga de GPT-2 en consola, abre `http://127.0.0.1:8000` en el 
 - `backend/`: API en FastAPI (`app/main.py`), configuración (`config/settings.py`), pipeline lingüístico (`core/`) y pruebas (`tests/`).
 - `frontend/`: interfaz web en HTML, CSS y JavaScript vanilla con módulos ES, sin frameworks ni paso de compilación.
 - `docs/`: documentos internos de planificación y seguimiento del backend y frontend.
-- `tests/`: pruebas auxiliares de concurrencia del servidor.
 - `prototipos/`: scripts históricos previos a la separación en `backend/` y `frontend/`.
 
 ### Módulos del frontend (`frontend/js/`)
