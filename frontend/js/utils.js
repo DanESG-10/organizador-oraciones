@@ -259,23 +259,36 @@ function expandirInput(elInputWrap, elInput) {
 
 const CONFETI_CANTIDAD = 32;
 
-const SVG_ACIERTO =
-  '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+const SVG_PULGAR_CENTRO =
+  '<g transform="translate(50 50)">' +
+  '<g class="pulgar-pop">' +
+  '<g transform="scale(2) translate(-12 -11)" fill="currentColor">' +
   '<rect x="1" y="9" width="4" height="12" rx="1"/>' +
   '<path d="M23 10c0-1.1-0.9-2-2-2h-6.31l0.95-4.57 0.03-0.32c0-0.41-0.17-0.79-0.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1 0.9 2 2 2h9c0.83 0 1.54-0.5 1.84-1.22l3.02-7.05c0.09-0.23 0.14-0.47 0.14-0.73v-2z"/>' +
-  '</svg>';
+  '</g>' +
+  '</g>' +
+  '</g>';
+
+function _crearSvgAnillo(proporcion, colorFondo, contenidoCentro = '') {
+  const circ = 2 * Math.PI * 41;
+  const circTxt = circ.toFixed(2);
+  const offsetTxt = (circ * (1 - proporcion)).toFixed(2);
+  return (
+    '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+    `<circle class="anillo-fondo" cx="50" cy="50" r="41" fill="none" stroke="${colorFondo}" stroke-width="8"/>` +
+    `<circle class="anillo-progreso" cx="50" cy="50" r="41" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${circTxt}" stroke-dashoffset="${offsetTxt}" transform="rotate(-90 50 50)" style="--anillo-circ:${circTxt};--anillo-offset:${offsetTxt};"/>` +
+    contenidoCentro +
+    '</svg>'
+  );
+}
+
+function _crearSvgAcierto() {
+  return _crearSvgAnillo(1, 'rgba(45, 106, 48, 0.16)', SVG_PULGAR_CENTRO);
+}
 
 function _crearSvgParcial(proporcion) {
   const p = Math.max(0.08, Math.min(0.95, Number(proporcion) || 0.5));
-  const circ = 2 * Math.PI * 41;
-  const circTxt = circ.toFixed(2);
-  const offsetTxt = (circ * (1 - p)).toFixed(2);
-  return (
-    '<svg viewBox="0 0 100 100" aria-hidden="true">' +
-    '<circle class="anillo-fondo" cx="50" cy="50" r="41" fill="none" stroke="rgba(26, 122, 122, 0.18)" stroke-width="8"/>' +
-    `<circle class="anillo-progreso" cx="50" cy="50" r="41" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${circTxt}" stroke-dashoffset="${offsetTxt}" transform="rotate(-90 50 50)" style="--anillo-circ:${circTxt};--anillo-offset:${offsetTxt};"/>` +
-    '</svg>'
-  );
+  return _crearSvgAnillo(p, 'rgba(26, 122, 122, 0.18)');
 }
 
 const SVG_REINTENTAR =
@@ -346,7 +359,7 @@ function _mostrarFeedbackIcono(tipo, proporcion) {
   el.className = `feedback-icono ${tipo}`;
   el.setAttribute('aria-hidden', 'true');
   if (tipo === 'acierto') {
-    el.innerHTML = SVG_ACIERTO;
+    el.innerHTML = _crearSvgAcierto();
   } else if (tipo === 'parcial') {
     el.innerHTML = _crearSvgParcial(proporcion);
   } else {
@@ -355,7 +368,7 @@ function _mostrarFeedbackIcono(tipo, proporcion) {
   document.body.appendChild(el);
 
   const reducido = _prefiereMovimientoReducido();
-  const duraciones = { acierto: 1250, parcial: 1350, reintentar: 1200 };
+  const duraciones = { acierto: 1850, parcial: 1350, reintentar: 1200 };
   const duracionMs = reducido ? 600 : (duraciones[tipo] || 1200);
   const onEnd = reducido
     ? null
