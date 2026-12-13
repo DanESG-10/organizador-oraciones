@@ -24,6 +24,8 @@ from core.servicios.evaluador_oraciones import EvaluadorNaturalidad
 from core.servicios.generar_frases import GeneradorOraciones
 
 logging.basicConfig(level=logging.INFO)
+# Evita que httpx llene la consola registrando cada petición a HuggingFace.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 logger = logging.getLogger(__name__)
 
 
@@ -89,7 +91,7 @@ static_path = root_path.parent / "frontend"
 
 @app.get("/")
 async def read_index():
-    return FileResponse(os.path.join(static_path, "index.html"))
+    return FileResponse(static_path / "index.html")
 
 
 # ============ ENDPOINT ============
