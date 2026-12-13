@@ -1,9 +1,9 @@
 // =========================
 // ui-controller.js
-// Responsabilidad única: gestionar el estado de modo y actualizar la UI.
-// Depende de: utils.js, app.js, drag-mode.js (deben cargarse antes).
-// El HTML no tiene lógica — solo llama a funciones definidas aquí.
-// Para agregar un modo: añadir una entrada en TITULOS, LABELS y ACCION_ENVIO.
+// Responsabilidad única: gestionar el estado de modo y coordinar la UI.
+// Depende de: corpus.js, dom.js, utils.js, app.js, drag-mode.js (deben cargarse antes).
+// Coordina las acciones globales del HTML (las específicas de modo viven en app.js y drag-mode.js).
+// Para agregar un modo: añadir una entrada en TITULOS, LABELS, ES_DRAG y ACCION_ENVIO.
 // =========================
 
 // ── ESTADO DE MODO ────────────────────────────────────
@@ -125,8 +125,8 @@ function _resetearPaneles() {
 }
 
 // ── ACCIONES ──────────────────────────────────────────
-// El HTML llama siempre a estas funciones.
-// No saben nada de app.js ni drag-mode.js — solo consultan las tablas.
+// Acciones principales enlazadas desde index.html
+// (revelarResultado vive en app.js y limpiarPanelInferior en drag-mode.js).
 
 function puedeEnviar() {
   return !enviando && !animandoVuelo && elInput.value.trim().length > 0;

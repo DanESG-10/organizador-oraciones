@@ -1,9 +1,9 @@
 // =========================
 // drag-mode.js – Modos Retroalimentación y Evaluación
-// Depende de: dom.js, utils.js (deben cargarse antes en el HTML)
+// Depende de: dom.js, api.js, utils.js (deben cargarse antes en el HTML)
 // Todas las referencias DOM viven en dom.js.
 // Responsabilidad: drag & drop entre paneles + verificación con FastAPI.
-// Feedback: visual en fichas
+// Feedback: visual en fichas y capa superpuesta accesible.
 // =========================
 
 // ── ESTADO ───────────────────────────────────────────────
@@ -68,7 +68,7 @@ async function cargarPalabrasDrag() {
     elBtnVerificar.disabled = true;
     _setVerificarCargando(true);
 
-    const data = await consultarAPI(texto); // utils.js
+    const data = await consultarAPI(texto); // api.js
     if (miEjecucion !== ejecucion) return;
     oracionCorrecta = data.texto_corregido.trim().split(/\s+/);
     // Recalcula btnVerificar por si el usuario ya bajó todas las fichas mientras cargaba la API

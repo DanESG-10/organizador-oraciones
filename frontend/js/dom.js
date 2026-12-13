@@ -1,11 +1,11 @@
 // =========================
 // dom.js
-// Responsabilidad única: resolver IDs del HTML a referencias vivas.
-// Ningún módulo declara getElementById por su cuenta — todos leen de aquí.
-// Si un ID cambia en el HTML, se corrige en un solo lugar.
+// Responsabilidad única: resolver IDs principales del HTML a referencias vivas.
+// Si un ID compartido cambia en el HTML, se corrige en un solo lugar.
 //
-// EXCEPCIÓN: los botones de modo (.modo-btn) se resuelven dinámicamente
-// en ui-controller.js con 'modo' + capitalize(modo) — no son fijos.
+// EXCEPCIONES:
+// - ui-controller.js resuelve dinámicamente los botones de modo ('modo' + capitalize(modo)).
+// - ejemplos-drawer.js encapsula sus propios IDs del drawer lateral (ejToggle, ejDrawer, etc.).
 // =========================
 
 // ── INPUT ─────────────────────────────────────────────

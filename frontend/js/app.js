@@ -1,8 +1,7 @@
 // =========================
 // app.js — Modo Animación
-// Depende de: dom.js, utils.js (deben cargarse antes en el HTML)
+// Depende de: dom.js, api.js, utils.js (deben cargarse antes en el HTML)
 // Todas las referencias DOM viven en dom.js
-// Sería conveniente separar el modo animación de aquí
 // =========================
 
 // ── ESTADO ───────────────────────────────────────────
@@ -58,7 +57,7 @@ async function mostrarYProcesar() {
     if (miEjecucion !== ejecucion) return;
     _setRevelarCargando(true);
 
-    const data = await consultarAPI(texto); // utils.js
+    const data = await consultarAPI(texto); // api.js
     if (miEjecucion !== ejecucion) return;
 
     estadoPendiente = data;

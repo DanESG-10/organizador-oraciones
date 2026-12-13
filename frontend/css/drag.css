@@ -1,7 +1,7 @@
 /* =========================
    drag.css
-   Estilos específicos para los modos drag.
-   Complementa styles.css — nunca lo sobreescribe.
+   Estilos específicos para los modos drag y feedback visual.
+   Complementa styles.css y ajusta estados propios (paneles drag, fichas arrastrables y feedback).
    ========================= */
 
 /* ── SELECTOR DE MODO ────────────────────────────────

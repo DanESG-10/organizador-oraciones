@@ -1,7 +1,6 @@
 // =========================
 // utils.js
-// colores, animaciones, fichas y feddback
-// pueden separarse pero por ahora se mantienen en utils.
+// Control de ejecución, paleta de fichas, escalado, animaciones y feedback visual.
 // =========================
 
 // ── CONTROL DE EJECUCIÓN Y VUELOS ACTIVOS ──────────────────────────────────
