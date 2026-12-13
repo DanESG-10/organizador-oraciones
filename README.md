@@ -50,7 +50,7 @@ Lets the user drag word chips without partial hints; upon verification, it celeb
 
 ```bash
 git clone https://github.com/DanESG-10/organizador-oraciones
-cd Organizador
+cd organizador-oraciones
 python -m venv venv
 source venv/bin/activate        # On Windows: venv\Scripts\activate
 pip install -r backend/requirements.txt
@@ -61,9 +61,23 @@ Once GPT-2 preloading finishes in the console, open `http://127.0.0.1:8000` in y
 
 ## Project Structure
 
-- `backend/`: FastAPI API (`app/main.py`), configuration (`config/settings.py`), linguistic pipeline (`core/`), and tests (`tests/`).
-- `frontend/`: web interface in HTML, CSS, and vanilla JavaScript with ES modules, with no frameworks or build step.
+- `backend/`: FastAPI server, linguistic engine, and tests.
+- `frontend/`: static web interface.
 - `prototipos/`: historical scripts prior to the split into `backend/` and `frontend/`.
+
+### Backend Modules (`backend/`)
+
+- `app/main.py`: FastAPI server entry point; preloads the models on startup, exposes `POST /api/corregir`, and serves `frontend/`.
+- `config/settings.py`: general configuration (spaCy/GPT-2 model names, app version, and max returned options).
+- `core/lexico.py`: Spanish lexical tables and rules (POS corrections for spaCy, copulative verbs, verbal nouns, verb endings, prepositions, negation, and clitic priority).
+- `core/modelos/`: data structures passed through the pipeline (`Token` for each word, `Actante`/`Chunks` for syntactic groups, and `FraseGenerada` for each candidate sentence and its score).
+- `core/servicios/orquestador.py`: single coordinator (`OrquestadorOraciones`) that runs the four engine stages in order and returns the full result.
+- `core/servicios/analizador.py`: tags each word with spaCy (`es_core_news_lg`) and applies the POS corrections from `lexico.py`.
+- `core/servicios/validar_concor.py`: checks gender and number agreement between words.
+- `core/servicios/chunking/`: groups tokens into syntactic units (verb, noun phrases, adjectives, negation, and ambiguous cases) while keeping each sentence's state isolated.
+- `core/servicios/generar_frases.py`: builds candidate sentences in valid Spanish syntactic order.
+- `core/servicios/evaluador_oraciones.py`: when multiple candidates exist, scores them with `DeepESP/gpt2-spanish` and applies syntactic bonuses to pick the most natural one.
+- `tests/`: engine testing without starting the server (detailed analysis of individual sentences and evaluation over the 56-sentence corpus).
 
 ### Frontend Modules (`frontend/js/`)
 
@@ -81,26 +95,20 @@ Once GPT-2 preloading finishes in the console, open `http://127.0.0.1:8000` in y
 
 ## How It Works
 
-- **Backend**: `OrquestadorOraciones` analyzes the sentence with spaCy (`es_core_news_lg`), groups phrases (verb, actants, modifiers, and ambiguity), generates grammatically concordant candidates, and ranks them with `DeepESP/gpt2-spanish`. FastAPI preloads the model on startup, serializes inference with a lock, and serves both `POST /api/corregir` and the static files from `frontend/`.
-- **Frontend**: static ES-module application served by FastAPI. In Animation mode it queries the API and flies the chips; in Feedback and Evaluation modes it queries once when loading the sentence and validates drag-and-drop attempts locally.
+- **Backend**: `POST /api/corregir` runs `OrquestadorOraciones` (tag → group → generate → rank with GPT-2 when multiple candidates exist), and FastAPI also serves `frontend/`.
+- **Frontend**: in Animation mode it queries the API and animates the chips; in Feedback and Evaluation modes it queries once per sentence and validates drag-and-drop locally.
 
 ## Backend Tests
 
-With the virtual environment activated, run the quick orchestrator tests from the project root:
-
 ```bash
-python backend/tests/test.py
+python backend/tests/test.py   # Detailed analysis of one or several sentences in the console
+python backend/tests/pru.py    # Evaluates the 56-sentence corpus and exports prutest_DeepESP.csv
 ```
 
 ## Known Limitations
 
-- **Punctuation attached to a word**: the frontend splits by whitespace (`"casa."`), whereas the backend separates trailing punctuation (`"casa"`), so attached punctuation can prevent that chip from matching or flying.
-- **Sentences without a verb**: when the text contains no verb, the backend returns the message `"No se pudo construir oración (falta verbo)"` ("Could not construct sentence (missing verb)"), and the frontend currently displays it as word chips.
+- **No punctuation**: this version does not support punctuation marks (`.`, `,`, `;`, etc.).
 - **Desktop mouse only**: drag-and-drop modes use the HTML5 Drag & Drop API, aimed at desktop/projector use with a mouse; touch input on phones or tablets is not supported.
-
-## Design Decisions
-
-- **Mandatory accent marks (tildes)**: word comparison intentionally requires exact accent marks to reinforce proper Spanish spelling, rather than normalizing or ignoring them.
 
 ## More Information
 

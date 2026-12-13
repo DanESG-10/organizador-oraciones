@@ -50,7 +50,7 @@ Permite arrastrar las fichas sin pistas parciales; al verificar celebra si toda 
 
 ```bash
 git clone https://github.com/DanESG-10/organizador-oraciones
-cd Organizador
+cd organizador-oraciones
 python -m venv venv
 source venv/bin/activate        # En Windows: venv\Scripts\activate
 pip install -r backend/requirements.txt
@@ -61,9 +61,23 @@ Al terminar la precarga de GPT-2 en consola, abre `http://127.0.0.1:8000` en el 
 
 ## Estructura del proyecto
 
-- `backend/`: API en FastAPI (`app/main.py`), configuración (`config/settings.py`), pipeline lingüístico (`core/`) y pruebas (`tests/`).
-- `frontend/`: interfaz web en HTML, CSS y JavaScript vanilla con módulos ES, sin frameworks ni paso de compilación.
+- `backend/`: servidor FastAPI, motor lingüístico y pruebas.
+- `frontend/`: interfaz web estática.
 - `prototipos/`: scripts históricos previos a la separación en `backend/` y `frontend/`.
+
+### Módulos del backend (`backend/`)
+
+- `app/main.py`: punto de entrada del servidor FastAPI; precarga los modelos al iniciar, expone `POST /api/corregir` y sirve `frontend/`.
+- `config/settings.py`: configuración general (nombres de modelos spaCy/GPT-2, versión y límite de opciones devueltas).
+- `core/lexico.py`: diccionarios y reglas del español (correcciones de etiquetas POS para spaCy, verbos copulativos, sustantivos verbales, terminaciones, preposiciones, negación y prioridad de clíticos).
+- `core/modelos/`: estructuras de datos que viajan por el pipeline (`Token` para cada palabra, `Actante`/`Chunks` para grupos sintácticos y `FraseGenerada` para cada candidata con su puntaje).
+- `core/servicios/orquestador.py`: coordinador único (`OrquestadorOraciones`) que ejecuta en orden los cuatro pasos del motor y devuelve el resultado completo.
+- `core/servicios/analizador.py`: etiqueta cada palabra con spaCy (`es_core_news_lg`) y aplica las correcciones de `lexico.py`.
+- `core/servicios/validar_concor.py`: comprueba la concordancia de género y número entre palabras.
+- `core/servicios/chunking/`: agrupa los tokens en piezas sintácticas (verbo, frases nominales, adjetivos, negación y casos ambiguos) manteniendo aislado el estado de cada oración.
+- `core/servicios/generar_frases.py`: arma las oraciones candidatas en orden sintáctico válido del español.
+- `core/servicios/evaluador_oraciones.py`: cuando hay varias candidatas, las puntúa con `DeepESP/gpt2-spanish` y aplica bonificaciones sintácticas para elegir la más natural.
+- `tests/`: pruebas del motor sin levantar el servidor (análisis detallado de oraciones puntuales y evaluación del corpus de 56 oraciones).
 
 ### Módulos del frontend (`frontend/js/`)
 
@@ -81,26 +95,20 @@ Al terminar la precarga de GPT-2 en consola, abre `http://127.0.0.1:8000` en el 
 
 ## Cómo funciona
 
-- **Backend**: `OrquestadorOraciones` analiza la oración con spaCy (`es_core_news_lg`), agrupa sintagmas (verbo, actantes, modificadores y ambigüedad), genera candidatas válidas en concordancia y las ordena con `DeepESP/gpt2-spanish`. FastAPI precarga el modelo al arrancar, serializa la inferencia con un lock y sirve tanto `POST /api/corregir` como los archivos estáticos de `frontend/`.
-- **Frontend**: aplicación estática en módulos ES servida desde FastAPI. En Animación consulta la API y vuela las fichas; en Retroalimentación y Evaluación consulta una sola vez al cargar la oración y valida localmente los intentos de arrastrar y soltar.
+- **Backend**: `POST /api/corregir` ejecuta `OrquestadorOraciones` (etiquetar → agrupar → generar → puntuar con GPT-2 si hay varias candidatas), y FastAPI sirve además `frontend/`.
+- **Frontend**: en Animación consulta la API y anima las fichas; en Retroalimentación y Evaluación consulta una sola vez por oración y valida localmente los intentos de arrastrar y soltar.
 
 ## Pruebas del backend
 
-Con el entorno virtual activado, ejecuta las pruebas rápidas del orquestador desde la raíz del proyecto:
-
 ```bash
-python backend/tests/test.py
+python backend/tests/test.py   # Análisis detallado de una o varias oraciones en consola
+python backend/tests/pru.py    # Evalúa el corpus de 56 oraciones y genera prutest_DeepESP.csv
 ```
 
 ## Limitaciones conocidas
 
-- **Puntuación pegada a una palabra**: el frontend separa por espacios (`"casa."`), mientras el backend separa la puntuación final (`"casa"`), por lo que signos pegados pueden impedir el emparejamiento o el vuelo de esa ficha.
-- **Oraciones sin verbo**: cuando el texto no contiene verbo, el backend devuelve el aviso `"No se pudo construir oración (falta verbo)"` y el frontend lo presenta actualmente como fichas.
+- **Sin puntuación**: esta versión no admite signos de puntuación (`.`, `,`, `;`, etc.).
 - **Solo ratón en escritorio**: los modos de arrastrar y soltar usan la API HTML5 de Drag & Drop, orientada a escritorio/proyector con ratón; no cuentan con soporte táctil en móviles ni tabletas.
-
-## Decisiones de diseño
-
-- **Tildes obligatorias**: la comparación de palabras exige tildes exactas de forma intencional para reforzar la ortografía correcta en español, en lugar de normalizarlas o ignorarlas.
 
 ## Más información
 
