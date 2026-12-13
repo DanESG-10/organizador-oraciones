@@ -1,3 +1,4 @@
+import logging
 import sys  # Busca los módulos dentro de la carpeta
 from pathlib import Path
 
@@ -7,6 +8,9 @@ from core.servicios.analizador import Analizador
 from core.servicios.chunking import ConstructorDeChunks
 from core.servicios.evaluador_oraciones import EvaluadorNaturalidad
 from core.servicios.generar_frases import GeneradorOraciones
+
+# Sin esta configuración los mensajes de puntaje del evaluador no se ven.
+logging.basicConfig(level=logging.INFO)
 
 
 def pruebas_rapidas():
@@ -38,13 +42,16 @@ def pruebas_rapidas():
     print("PRUEBAS RÁPIDAS CON GPT-2")
     print("=" * 60)
 
-    # Instancias (Evaluador SIN logs para ser más limpio)
-    evaluador = EvaluadorNaturalidad(mostrar_logs=True)  # Sin logs
+    # Instancias compartidas para no recargar spaCy ni GPT-2 en cada iteración.
+    analizador = Analizador()
+    constructor = ConstructorDeChunks()
+    generador = GeneradorOraciones()
+    evaluador = EvaluadorNaturalidad(mostrar_logs=True)  # Muestra los puntajes de cada candidata
 
     for texto in casos:
-        tokens = analizar_oracion(texto)
-        chunks = generar_chunks(tokens)
-        opciones = generar_frases(chunks)
+        tokens = analizador.analizar_oracion(texto)
+        chunks = constructor.generar_chunks(tokens)
+        opciones = generador.generar_frases(chunks)
         print(f"  fn: {[(fn.texto, fn.genero, fn.numero) for fn in chunks.fn]}")
         print(f"  adj: {chunks.adj}")
         print(f"  verbo_pre: {chunks.verbo_pre}")
@@ -70,25 +77,6 @@ def pruebas_rapidas():
             print("  → No se pudo reorganizar")
 
     print("\n" + "=" * 60)
-
-
-# Funciones wrapper para mantener tu estilo
-def analizar_oracion(texto):
-    """Wrapper para mantener tu estilo original"""
-    analizador = Analizador()
-    return analizador.analizar_oracion(texto)
-
-
-def generar_chunks(tokens):
-    """Wrapper para mantener tu estilo original"""
-    constructor = ConstructorDeChunks()
-    return constructor.generar_chunks(tokens)
-
-
-def generar_frases(chunks):
-    """Wrapper para mantener tu estilo original"""
-    generador = GeneradorOraciones()
-    return generador.generar_frases(chunks)
 
 
 # Ejecutar solo pruebas rápidas:
