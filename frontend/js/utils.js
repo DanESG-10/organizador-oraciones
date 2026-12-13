@@ -76,7 +76,6 @@ function crearFicha(texto, idx, draggable = false) {
 
   if (draggable) {
     ficha.draggable = true;
-    ficha.style.cursor = 'grab';
   }
 
   return ficha;

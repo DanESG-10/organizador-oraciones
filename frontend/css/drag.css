@@ -64,20 +64,20 @@
    Incorrecto → borde ámbar suave
    Las fichas incorrectas siguen siendo arrastrables.
    ─────────────────────────────────────────────────── */
-/* Cursor interactivo en fichas arrastrables (sobreescribe estilo en línea al presionar/confirmar) */
+/* Cursor interactivo en fichas arrastrables */
 .ficha[draggable="true"] {
   cursor: grab;
   transition: opacity var(--transition), box-shadow var(--transition), filter var(--transition);
 }
 
 .ficha[draggable="true"]:active {
-  cursor: grabbing !important;
+  cursor: grabbing;
 }
 
 .ficha.correcta {
   outline: 3px solid rgba(45, 125, 79, 0.40);
   outline-offset: 2px;
-  cursor: default !important;
+  cursor: default;
   /* ya no se mueve — está confirmada */
 }
 
@@ -91,7 +91,7 @@
   opacity: 0.45;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
   filter: brightness(1.06);
-  cursor: grabbing !important;
+  cursor: grabbing;
 }
 
 /* ── HUECO RESERVADO ─────────────────────────────────
@@ -121,11 +121,10 @@
 
 /* ── PANEL EN MODO DRAG ──────────────────────────────
    En modos drag los paneles están siempre activos.
-   Se sobreescribe la opacidad reducida de styles.css.
    ─────────────────────────────────────────────────── */
 .panel-drag {
-  opacity: 1 !important;
-  pointer-events: auto !important;
+  opacity: 1;
+  pointer-events: auto;
   transition: background var(--transition), border-color var(--transition), opacity var(--transition);
 }
 
