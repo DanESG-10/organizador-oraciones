@@ -4,6 +4,20 @@
 // pueden separarse pero por ahora se mantienen en utils.
 // =========================
 
+// ── CONTROL DE EJECUCIÓN Y VUELOS ACTIVOS ──────────────────────────────────
+// Token incremental compartido: invalida peticiones y animaciones al cambiar de modo o reenviar.
+let ejecucion = 0;
+const vuelosActivos = new Set();
+
+function cancelarVuelos() {
+  const activos = [...vuelosActivos];
+  vuelosActivos.clear();
+  activos.forEach(({ anim, finalizar }) => {
+    anim.cancel();
+    finalizar();
+  });
+}
+
 // ── COLORES ──────────────────────────────────────────────────────────────────
 //
 // Sin rojo — genera fatiga visual en sesiones largas.
@@ -107,7 +121,7 @@ function volarFicha(palabra, color, rectO, rectD) {
     const dx = rectD.left - rectO.left;
     const dy = rectD.top  - rectO.top;
 
-    fichaVoladora.animate([
+    const anim = fichaVoladora.animate([
       { transform: 'translate(0,0) scale(1)',                                           opacity: 1 },
       { transform: `translate(${dx*0.5}px,${dy*0.4 - 45}px) scale(1.10)`, opacity: 1, offset: 0.45 },
       { transform: `translate(${dx}px,${dy}px) scale(1)`,                              opacity: 1 },
@@ -115,10 +129,22 @@ function volarFicha(palabra, color, rectO, rectD) {
       duration: 560,
       easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)',
       fill: 'forwards'
-    }).onfinish = () => {
+    });
+
+    let terminado = false;
+    let vuelo;
+    const finalizar = () => {
+      if (terminado) return;
+      terminado = true;
+      vuelosActivos.delete(vuelo);
       fichaVoladora.remove();
       resolve();
     };
+
+    vuelo = { anim, el: fichaVoladora, finalizar };
+    vuelosActivos.add(vuelo);
+    anim.onfinish = finalizar;
+    anim.oncancel = finalizar;
   });
 }
 

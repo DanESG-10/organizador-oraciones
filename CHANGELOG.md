@@ -8,4 +8,4 @@ Registro de cambios relevantes del proyecto **Corrector de Oraciones** a partir 
 - Agregado `docs/FRONTEND_MEJORAS.md` con el plan por etapas del frontend y la sección de `Limitaciones conocidas`.
 
 ### Corregido
-- *(Pendiente de ejecutar las tareas de las etapas 1A–1D de la Fase 1).*
+- **Etapa 1A — Invalidación de vuelos y peticiones al cambiar de modo o reiniciar** (`utils.js`, `app.js`, `drag-mode.js`, `ui-controller.js`): añadido token incremental `ejecucion` y `cancelarVuelos()` sobre las animaciones activas para evitar fichas volando a la esquina `(0,0)`, aparición de "Otras posibilidades" en modo drag y respuestas tardías que sobrescribían el estado al cambiar de modo o reiniciar en pleno vuelo/petición.

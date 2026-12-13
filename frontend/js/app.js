@@ -24,6 +24,9 @@ async function mostrarYProcesar() {
   const texto = elInput.value.trim();
   if (!texto) return;
 
+  const miEjecucion = ++ejecucion;
+  cancelarVuelos();
+
   elBtnEnviar.disabled = true;
   ocultarError(elErrorMsg);
   elOpcionesWrap.style.display = "none";
@@ -37,11 +40,13 @@ async function mostrarYProcesar() {
   const palabrasOrig = texto.split(/\s+/);
   palabrasOrigActuales = palabrasOrig;
 
-  await mostrarOriginales(palabrasOrig);
+  await mostrarOriginales(palabrasOrig, miEjecucion);
+  if (miEjecucion !== ejecucion) return;
   mostrarEstado(elEstadoMsg, elEstadoTexto, "Analizando la oración...");
 
   try {
     const data = await consultarAPI(texto); // utils.js
+    if (miEjecucion !== ejecucion) return;
 
     estadoPendiente = data;
     ocultarEstado(elEstadoMsg);
@@ -50,6 +55,7 @@ async function mostrarYProcesar() {
     elBtnEnviar.disabled = false;
     marcarEnvio(); // ui-controller.js
   } catch (error) {
+    if (miEjecucion !== ejecucion) return;
     ocultarEstado(elEstadoMsg);
     mostrarError(
       elErrorMsg,
@@ -63,12 +69,16 @@ async function mostrarYProcesar() {
 async function revelarResultado() {
   if (!estadoPendiente) return;
 
+  const miEjecucion = ++ejecucion;
+  cancelarVuelos();
+
   elBtnRevelar.classList.remove("visible");
   const data = estadoPendiente;
   estadoPendiente = null;
 
   const palabrasDest = data.texto_corregido.trim().split(/\s+/);
-  await animarVuelo(palabrasOrigActuales, palabrasDest);
+  await animarVuelo(palabrasOrigActuales, palabrasDest, miEjecucion);
+  if (miEjecucion !== ejecucion) return;
 
   const otras = (data.opciones || []).filter(
     (op) =>
@@ -93,7 +103,7 @@ async function revelarResultado() {
 
 // ── RENDERIZADO ───────────────────────────────────────
 
-async function mostrarOriginales(palabras) {
+async function mostrarOriginales(palabras, miEjecucion) {
   resetColores();
   elFichasOrig.innerHTML = "";
 
@@ -103,10 +113,11 @@ async function mostrarOriginales(palabras) {
   });
 
   await wait(palabras.length * 70 + 100);
+  if (miEjecucion !== ejecucion) return;
   await agitarFichas(elFichasOrig);
 }
 
-async function animarVuelo(palabrasOrig, palabrasDest) {
+async function animarVuelo(palabrasOrig, palabrasDest, miEjecucion) {
   elFichasDest.innerHTML = "";
 
   const fantasmas = palabrasDest.map((palabra, i) => {
@@ -119,6 +130,7 @@ async function animarVuelo(palabrasOrig, palabrasDest) {
   });
 
   await wait(60);
+  if (miEjecucion !== ejecucion) return;
 
   const fichasOriginales = Array.from(elFichasOrig.querySelectorAll(".ficha"));
   const usados = new Set();
@@ -127,6 +139,8 @@ async function animarVuelo(palabrasOrig, palabrasDest) {
     const palabra = palabrasDest[i];
     const color = getColor(palabra, i);
     const ghost = fantasmas[i];
+
+    if (miEjecucion !== ejecucion || !ghost.isConnected) return;
 
     let fichaOrig = null;
     for (let j = 0; j < fichasOriginales.length; j++) {
@@ -143,27 +157,34 @@ async function animarVuelo(palabrasOrig, palabrasDest) {
 
     const rectDest = ghost.getBoundingClientRect();
 
-    if (fichaOrig) {
+    if (fichaOrig && fichaOrig.isConnected) {
       const rectOrig = fichaOrig.getBoundingClientRect();
       fichaOrig.style.opacity = "0.2";
       await volarFicha(palabra, color, rectOrig, rectDest);
+      if (miEjecucion !== ejecucion) return;
     }
 
+    if (!ghost.isConnected) return;
     ghost.classList.remove("ficha-ghost");
     ghost.classList.add("ficha", "anim-glow");
     ghost.style.opacity = "1";
 
     await wait(70);
+    if (miEjecucion !== ejecucion) return;
   }
 }
 
 async function reanimar(orig, dest) {
+  const miEjecucion = ++ejecucion;
+  cancelarVuelos();
+
   elFichasDest.innerHTML = '<span class="ph">Reordenando...</span>';
   elFichasOrig
     .querySelectorAll(".ficha")
     .forEach((f) => (f.style.opacity = "1"));
   await wait(160);
-  await animarVuelo(orig, dest);
+  if (miEjecucion !== ejecucion) return;
+  await animarVuelo(orig, dest, miEjecucion);
 }
 
 // ── EVENTOS ───────────────────────────────────────────

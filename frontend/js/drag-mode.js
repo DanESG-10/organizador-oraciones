@@ -21,6 +21,9 @@ async function cargarPalabrasDrag() {
   const texto = elInput.value.trim();
   if (!texto) return;
 
+  const miEjecucion = ++ejecucion;
+  cancelarVuelos();
+
   ocultarError(elErrorMsg);
   oracionCorrecta = []; // resetea respuesta anterior
 
@@ -42,11 +45,13 @@ async function cargarPalabrasDrag() {
   mostrarEstado(elEstadoMsg, elEstadoTexto, "Preparando...");
   try {
     const data = await consultarAPI(texto); // utils.js
+    if (miEjecucion !== ejecucion) return;
     oracionCorrecta = data.texto_corregido.trim().split(/\s+/);
     ocultarEstado(elEstadoMsg);
     // No activamos btnVerificar aquí – lo hace _actualizarVerificar() al mover fichas
     marcarEnvio(); // ui-controller.js
   } catch (error) {
+    if (miEjecucion !== ejecucion) return;
     ocultarEstado(elEstadoMsg);
     mostrarError(
       elErrorMsg,

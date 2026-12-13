@@ -48,6 +48,12 @@ const ES_DRAG = {
 
 // ── CAMBIO DE MODO ────────────────────────────────────
 function cambiarModo(modo) {
+  ejecucion++;
+  cancelarVuelos();
+  ocultarEstado(elEstadoMsg);
+  ocultarError(elErrorMsg);
+  elBtnEnviar.disabled = false;
+
   modoActivo = modo;
 
   // Actualiza botones del selector
@@ -61,9 +67,9 @@ function cambiarModo(modo) {
 
   const esDrag = ES_DRAG[modo];
 
-  // Si ya se envió una oración, resetea los paneles al cambiar de modo.
+  // Si ya se envió una oración o había una petición en vuelo, resetea los paneles al cambiar de modo.
   // El input se conserva siempre — el profesor puede reutilizar la oración.
-  if (yaSeEnvio) {
+  if (yaSeEnvio || elInputWrap.classList.contains('colapsado')) {
     _resetearPaneles();
     resetearEnvio();
   }
@@ -115,6 +121,8 @@ function editar() {
 // Coordina el reinicio completo del modo drag.
 // drag-mode.js limpia su estado interno — ui-controller hace el resto.
 function reiniciar() {
+  ejecucion++;
+  ocultarEstado(elEstadoMsg);
   reiniciarDrag();       // drag-mode.js — limpia fichas, banco, estado interno
   resetearEnvio();       // ui-controller — resetea su propio flag
   renderizarEjemplos();  // ui-controller — rota los ejemplos del input
