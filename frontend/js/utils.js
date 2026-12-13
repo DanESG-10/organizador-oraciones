@@ -7,6 +7,7 @@
 // ── CONTROL DE EJECUCIÓN Y VUELOS ACTIVOS ──────────────────────────────────
 // Token incremental compartido: invalida peticiones y animaciones al cambiar de modo o reenviar.
 let ejecucion = 0;
+let enviando = false;
 const vuelosActivos = new Set();
 
 function cancelarVuelos() {

@@ -21,12 +21,13 @@ function limpiarPendiente() {
 // ── FLUJO PRINCIPAL ───────────────────────────────────
 
 async function mostrarYProcesar() {
+  if (!puedeEnviar()) return;
   const texto = elInput.value.trim();
-  if (!texto) return;
 
   const miEjecucion = ++ejecucion;
   cancelarVuelos();
 
+  enviando = true;
   elBtnEnviar.disabled = true;
   ocultarError(elErrorMsg);
   elOpcionesWrap.style.display = "none";
@@ -52,6 +53,7 @@ async function mostrarYProcesar() {
     ocultarEstado(elEstadoMsg);
     elBtnRevelar.classList.add("visible");
     elPanelRes.classList.add("listo");
+    enviando = false;
     elBtnEnviar.disabled = false;
     marcarEnvio(); // ui-controller.js
   } catch (error) {
@@ -61,6 +63,7 @@ async function mostrarYProcesar() {
       elErrorMsg,
       "No se pudo conectar con el servidor.",
     );
+    enviando = false;
     elBtnEnviar.disabled = false;
     expandirInput(elInputWrap, elInput);
   }
@@ -189,5 +192,5 @@ async function reanimar(orig, dest) {
 
 // ── EVENTOS ───────────────────────────────────────────
 elInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") enviar(); // ui-controller.js — respeta el modo activo (ACCION_ENVIO)
+  if (e.key === "Enter" && puedeEnviar()) enviar(); // ui-controller.js — respeta el modo activo (ACCION_ENVIO)
 });

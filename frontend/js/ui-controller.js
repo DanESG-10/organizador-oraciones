@@ -49,6 +49,7 @@ const ES_DRAG = {
 // ── CAMBIO DE MODO ────────────────────────────────────
 function cambiarModo(modo) {
   ejecucion++;
+  enviando = false;
   cancelarVuelos();
   ocultarEstado(elEstadoMsg);
   ocultarError(elErrorMsg);
@@ -105,7 +106,12 @@ function _resetearPaneles() {
 // El HTML llama siempre a estas funciones.
 // No saben nada de app.js ni drag-mode.js — solo consultan las tablas.
 
+function puedeEnviar() {
+  return !enviando && elInput.value.trim().length > 0;
+}
+
 function enviar() {
+  if (!puedeEnviar()) return;
   ACCION_ENVIO[modoActivo]();
 }
 
@@ -115,13 +121,15 @@ function verificar() {
 
 function editar() {
   expandirInput(elInputWrap, elInput);
-  elBtnEnviar.disabled = false;
+  if (!enviando) elBtnEnviar.disabled = false;
 }
 
 // Coordina el reinicio completo del modo drag.
 // drag-mode.js limpia su estado interno — ui-controller hace el resto.
 function reiniciar() {
   ejecucion++;
+  enviando = false;
+  elBtnEnviar.disabled = false;
   ocultarEstado(elEstadoMsg);
   reiniciarDrag();       // drag-mode.js — limpia fichas, banco, estado interno
   resetearEnvio();       // ui-controller — resetea su propio flag
@@ -129,6 +137,7 @@ function reiniciar() {
 }
 
 function usarEjemplo(texto) {
+  if (enviando) return;
   elInput.value = texto;
   enviar();
 }

@@ -9,3 +9,4 @@ Registro de cambios relevantes del proyecto **Corrector de Oraciones** a partir 
 
 ### Corregido
 - **Etapa 1A — Invalidación de vuelos y peticiones al cambiar de modo o reiniciar** (`utils.js`, `app.js`, `drag-mode.js`, `ui-controller.js`): añadido token incremental `ejecucion` y `cancelarVuelos()` sobre las animaciones activas para evitar fichas volando a la esquina `(0,0)`, aparición de "Otras posibilidades" en modo drag y respuestas tardías que sobrescribían el estado al cambiar de modo o reiniciar en pleno vuelo/petición.
+- **Etapa 1B (tarea 3) — Guard `puedeEnviar()` para evitar doble envío** (`utils.js`, `ui-controller.js`, `app.js`): agregada la bandera compartida `enviando` y `puedeEnviar()` en `Enter`, `enviar()`, `editar()` y `usarEjemplo()` para impedir envíos duplicados o reactivación prematura del botón mientras hay una solicitud en curso.
