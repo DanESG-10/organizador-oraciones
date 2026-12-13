@@ -48,6 +48,7 @@ async function cargarPalabrasDrag() {
     oracionCorrecta = []; // resetea respuesta anterior
 
     palabrasActuales = texto.split(/\s+/);
+    actualizarTamanoFichas(palabrasActuales.length);
     contadorIds = 0;
     resetColores(); // utils.js
 
@@ -456,6 +457,7 @@ function limpiarPanelInferior() {
 // Solo limpia lo propio – ui-controller.js coordina el resto tras llamar aquí.
 function reiniciarDrag() {
   cancelarTimeoutsDrag();
+  actualizarTamanoFichas(0);
 
   palabrasActuales = [];
   oracionCorrecta = [];
@@ -477,6 +479,7 @@ function reiniciarDrag() {
 // Llamada desde ui-controller.js al entrar a un modo drag.
 function iniciarDrag() {
   cancelarTimeoutsDrag();
+  actualizarTamanoFichas(0);
   itemArrastrado = null;
   _limpiarPanel(elFichasOrig, "Aquí aparecen las palabras disponibles.");
   _limpiarPanel(

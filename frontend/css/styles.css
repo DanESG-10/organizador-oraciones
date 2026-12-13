@@ -270,6 +270,7 @@ header h1 {
   min-height: 72px;
   align-items: center;
   justify-content: center;
+  justify-content: safe center;
   /* centradas horizontalmente */
   width: 100%;
   /*overflow-x: auto;*/
@@ -406,6 +407,49 @@ header h1 {
   color: #fff;
   box-shadow: 0 4px 18px rgba(0, 0, 0, .18);
   will-change: transform, opacity;
+}
+
+/* ── ESCALA DE FICHAS SEGÚN LONGITUD DE ORACIÓN (data-tam en #zona) ── */
+.zona[data-tam="m"] .fichas {
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 6px;
+}
+
+.zona[data-tam="m"] .ficha,
+.zona[data-tam="m"] .ficha-ghost,
+.ficha-voladora[data-tam="m"] {
+  font-size: clamp(16px, 1.75vw, 22px);
+  padding: 10px 16px;
+  border-radius: 12px;
+}
+
+.zona[data-tam="s"] .fichas {
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 6px;
+}
+
+.zona[data-tam="s"] .ficha,
+.zona[data-tam="s"] .ficha-ghost,
+.ficha-voladora[data-tam="s"] {
+  font-size: clamp(14px, 1.35vw, 17px);
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+
+.zona[data-tam="xs"] .fichas {
+  flex-wrap: wrap;
+  gap: 6px;
+  align-content: center;
+}
+
+.zona[data-tam="xs"] .ficha,
+.zona[data-tam="xs"] .ficha-ghost,
+.ficha-voladora[data-tam="xs"] {
+  font-size: clamp(13px, 1.2vw, 15px);
+  padding: 6px 10px;
+  border-radius: 9px;
 }
 
 /* ── BOTÓN REVELAR ── */

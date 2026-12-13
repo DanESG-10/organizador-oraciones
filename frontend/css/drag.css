@@ -130,6 +130,24 @@
   background: #2a2a2a;
 }
 
+.zona[data-tam="m"] .ficha-hueco {
+  width: auto;
+  height: 48px;
+  border-radius: 12px;
+}
+
+.zona[data-tam="s"] .ficha-hueco {
+  width: auto;
+  height: 38px;
+  border-radius: 10px;
+}
+
+.zona[data-tam="xs"] .ficha-hueco {
+  width: auto;
+  height: 31px;
+  border-radius: 9px;
+}
+
 /* ── PANEL EN MODO DRAG ──────────────────────────────
    En modos drag los paneles están siempre activos.
    Se sobreescribe la opacidad reducida de styles.css.

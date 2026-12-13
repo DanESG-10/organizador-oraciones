@@ -42,6 +42,7 @@ async function mostrarYProcesar() {
 
     const palabrasOrig = texto.split(/\s+/);
     palabrasOrigActuales = palabrasOrig;
+    actualizarTamanoFichas(palabrasOrig.length);
 
     await mostrarOriginales(palabrasOrig, miEjecucion);
     if (miEjecucion !== ejecucion) return;

@@ -81,6 +81,14 @@ function crearFicha(texto, idx, draggable = false) {
   return ficha;
 }
 
+function actualizarTamanoFichas(totalPalabras) {
+  let tam = 'base';
+  if (totalPalabras >= 12) tam = 'xs';
+  else if (totalPalabras >= 9) tam = 's';
+  else if (totalPalabras >= 6) tam = 'm';
+  elZona.dataset.tam = tam;
+}
+
 
 // ── ANIMACIONES ──────────────────────────────────────────────────────────────
 
@@ -113,6 +121,9 @@ function volarFicha(palabra, color, rectO, rectD) {
   return new Promise(resolve => {
     const fichaVoladora = document.createElement('div');
     fichaVoladora.className = 'ficha-voladora';
+    if (elZona.dataset.tam) {
+      fichaVoladora.dataset.tam = elZona.dataset.tam;
+    }
     fichaVoladora.textContent = palabra;
     fichaVoladora.style.background = color;
     fichaVoladora.style.left  = rectO.left + 'px';
