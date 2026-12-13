@@ -11,11 +11,6 @@ import urllib.error
 import urllib.request
 
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_ENTRADAS = REPO_ROOT / "baseline" / "entradas.json"
-DEFAULT_REFERENCIA = REPO_ROOT / "baseline" / "resultado_1.json"
-
-
 def enviar_peticion(
     url_completa: str,
     ronda: int,
@@ -70,8 +65,8 @@ def main() -> int:
     )
     parser.add_argument("--url", required=True, help="URL base (ej. http://127.0.0.1:8000)")
     parser.add_argument("--endpoint", default="/api/corregir", help="Ruta POST (default /api/corregir)")
-    parser.add_argument("--entradas", type=Path, default=DEFAULT_ENTRADAS)
-    parser.add_argument("--referencia", type=Path, default=DEFAULT_REFERENCIA)
+    parser.add_argument("--entradas", type=Path, required=True, help="JSON de entradas de prueba")
+    parser.add_argument("--referencia", type=Path, required=True, help="JSON de resultados esperados")
     parser.add_argument("--workers", type=int, default=4, help="Hilos simultáneos (default 4)")
     parser.add_argument("--rondas", type=int, default=3, help="Repeticiones de las 15 entradas (default 3)")
     parser.add_argument("--timeout", type=float, default=60.0)

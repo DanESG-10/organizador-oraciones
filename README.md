@@ -34,9 +34,8 @@ Al terminar la precarga de GPT-2 en consola, abre `http://127.0.0.1:8000` en el 
 
 ## Estructura del proyecto
 
-- `backend/`: API en FastAPI (`app/main.py`), configuración (`config/settings.py`), pipeline lingüístico (`core/`) y pruebas de regresión (`tests/`).
+- `backend/`: API en FastAPI (`app/main.py`), configuración (`config/settings.py`), pipeline lingüístico (`core/`) y pruebas (`tests/`).
 - `frontend/`: interfaz web en HTML, CSS y JavaScript vanilla con módulos ES, sin frameworks ni paso de compilación.
-- `baseline/`: entradas y snapshots de referencia (`snapshot_referencia.json`) para verificar que el motor no cambie su comportamiento.
 - `docs/`: documentos internos de planificación y seguimiento del backend y frontend.
 - `tests/`: pruebas auxiliares de concurrencia del servidor.
 - `prototipos/`: scripts históricos previos a la separación en `backend/` y `frontend/`.
@@ -62,13 +61,11 @@ Al terminar la precarga de GPT-2 en consola, abre `http://127.0.0.1:8000` en el 
 
 ## Pruebas del backend
 
-Con el entorno virtual activado, ejecuta la prueba de regresión por snapshot desde la raíz del proyecto:
+Con el entorno virtual activado, ejecuta las pruebas rápidas del orquestador desde la raíz del proyecto:
 
 ```bash
-python backend/tests/snapshot.py --comparar
+python backend/tests/test.py
 ```
-
-Compara la salida del pipeline byte a byte contra `baseline/snapshot_referencia.json`.
 
 ## Limitaciones conocidas
 
@@ -82,5 +79,4 @@ Compara la salida del pipeline byte a byte contra `baseline/snapshot_referencia.
 
 ## Más información
 
-- Registro de cambios: [CHANGELOG.md](CHANGELOG.md)
 - Licencia: [GNU General Public License v3.0](LICENSE)
