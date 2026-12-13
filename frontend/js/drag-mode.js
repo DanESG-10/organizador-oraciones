@@ -18,11 +18,14 @@ let oracionCorrecta = []; // respuesta del backend – se guarda al primer enví
 // =========================
 
 async function cargarPalabrasDrag() {
+  if (!puedeEnviar()) return;
   const texto = elInput.value.trim();
-  if (!texto) return;
 
   const miEjecucion = ++ejecucion;
   cancelarVuelos();
+
+  enviando = true;
+  elBtnEnviar.disabled = true;
 
   ocultarError(elErrorMsg);
   oracionCorrecta = []; // resetea respuesta anterior
@@ -48,6 +51,8 @@ async function cargarPalabrasDrag() {
     if (miEjecucion !== ejecucion) return;
     oracionCorrecta = data.texto_corregido.trim().split(/\s+/);
     ocultarEstado(elEstadoMsg);
+    enviando = false;
+    elBtnEnviar.disabled = false;
     // No activamos btnVerificar aquí – lo hace _actualizarVerificar() al mover fichas
     marcarEnvio(); // ui-controller.js
   } catch (error) {
@@ -57,6 +62,8 @@ async function cargarPalabrasDrag() {
       elErrorMsg,
       "No se pudo conectar con el servidor.",
     );
+    enviando = false;
+    elBtnEnviar.disabled = false;
     expandirInput(elInputWrap, elInput);
   }
 }
