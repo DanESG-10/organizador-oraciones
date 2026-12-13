@@ -46,16 +46,23 @@ const ES_DRAG = {
   eval      : true,
 };
 
-// ── CAMBIO DE MODO ────────────────────────────────────
-function cambiarModo(modo) {
+// Cancela cualquier petición, vuelo o timer drag en curso y restaura controles.
+function cancelarOperacionEnCurso() {
   ejecucion++;
   enviando = false;
   animandoVuelo = false;
+  textoEnCurso = '';
   cancelarVuelos();
   cancelarTimeoutsDrag();
   ocultarEstado(elEstadoMsg);
   ocultarError(elErrorMsg);
   elBtnEnviar.disabled = false;
+  _setOpcionesDeshabilitadas(false);
+}
+
+// ── CAMBIO DE MODO ────────────────────────────────────
+function cambiarModo(modo) {
+  cancelarOperacionEnCurso();
 
   modoActivo = modo;
 
@@ -135,19 +142,23 @@ function editar() {
 // Coordina el reinicio completo del modo drag.
 // drag-mode.js limpia su estado interno — ui-controller hace el resto.
 function reiniciar() {
-  ejecucion++;
-  enviando = false;
-  animandoVuelo = false;
-  elBtnEnviar.disabled = false;
-  ocultarEstado(elEstadoMsg);
+  cancelarOperacionEnCurso();
   reiniciarDrag();       // drag-mode.js — limpia fichas, banco, estado interno
   resetearEnvio();       // ui-controller — resetea su propio flag
   renderizarEjemplos();  // ui-controller — rota los ejemplos del input
 }
 
 function usarEjemplo(texto) {
-  if (enviando || animandoVuelo) return;
-  elInput.value = texto;
+  const limpio = texto.trim();
+  if (!limpio) return;
+
+  if (enviando || animandoVuelo) {
+    const normalizarEspacios = (s) => s.trim().replace(/\s+/g, ' ');
+    if (normalizarEspacios(limpio) === normalizarEspacios(textoEnCurso)) return;
+    cancelarOperacionEnCurso();
+  }
+
+  elInput.value = limpio;
   enviar();
 }
 

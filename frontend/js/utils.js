@@ -9,6 +9,7 @@
 let ejecucion = 0;
 let enviando = false;
 let animandoVuelo = false;
+let textoEnCurso = '';
 const vuelosActivos = new Set();
 
 function cancelarVuelos() {

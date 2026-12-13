@@ -41,6 +41,7 @@ async function cargarPalabrasDrag() {
   cancelarTimeoutsDrag();
 
   enviando = true;
+  textoEnCurso = texto;
   elBtnEnviar.disabled = true;
 
   try {
@@ -78,6 +79,7 @@ async function cargarPalabrasDrag() {
     if (miEjecucion === ejecucion) {
       ocultarEstado(elEstadoMsg);
       enviando = false;
+      textoEnCurso = "";
       elBtnEnviar.disabled = false;
     }
   }

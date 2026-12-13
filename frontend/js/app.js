@@ -28,6 +28,7 @@ async function mostrarYProcesar() {
   cancelarVuelos();
 
   enviando = true;
+  textoEnCurso = texto;
   elBtnEnviar.disabled = true;
 
   try {
@@ -62,6 +63,7 @@ async function mostrarYProcesar() {
     if (miEjecucion === ejecucion) {
       ocultarEstado(elEstadoMsg);
       enviando = false;
+      textoEnCurso = "";
       elBtnEnviar.disabled = false;
     }
   }
@@ -82,6 +84,7 @@ async function revelarResultado() {
   cancelarVuelos();
 
   animandoVuelo = true;
+  textoEnCurso = palabrasOrigActuales.join(" ");
   elBtnEnviar.disabled = true;
   _setOpcionesDeshabilitadas(true);
 
@@ -114,6 +117,7 @@ async function revelarResultado() {
   } finally {
     if (miEjecucion === ejecucion) {
       animandoVuelo = false;
+      textoEnCurso = "";
       elBtnEnviar.disabled = false;
       _setOpcionesDeshabilitadas(false);
     }
@@ -202,6 +206,7 @@ async function reanimar(orig, dest) {
   cancelarVuelos();
 
   animandoVuelo = true;
+  textoEnCurso = orig.join(" ");
   elBtnEnviar.disabled = true;
   _setOpcionesDeshabilitadas(true);
 
@@ -216,6 +221,7 @@ async function reanimar(orig, dest) {
   } finally {
     if (miEjecucion === ejecucion) {
       animandoVuelo = false;
+      textoEnCurso = "";
       elBtnEnviar.disabled = false;
       _setOpcionesDeshabilitadas(false);
     }
