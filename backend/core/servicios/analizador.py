@@ -1,8 +1,17 @@
+"""Convierte el texto de entrada en tokens con categoría gramatical, género y número.
+
+Usa spaCy para etiquetar cada palabra y una tabla propia para corregir las etiquetas
+que spaCy asigna mal. No agrupa palabras en frases ni decide su orden.
+"""
+import logging
+
 import spacy
 from config.settings import settings
 
 from core.lexico import CORRECCIONES_POS
 from core.modelos.token_datos import Token
+
+logger = logging.getLogger(__name__)
 
 
 class Analizador:
@@ -10,9 +19,9 @@ class Analizador:
         """
         Inicializa el analizador léxico cargando el modelo de spaCy.
         """
-        print(f"🔄 Cargando modelo spaCy: {settings.SPACY_MODEL}...")
+        logger.info("🔄 Cargando modelo spaCy: %s...", settings.SPACY_MODEL)
         self.nlp = spacy.load(settings.SPACY_MODEL, exclude=["parser", "ner"])
-        print("✅ Modelo spaCy cargado correctamente")
+        logger.info("✅ Modelo spaCy cargado correctamente")
 
     def extraer_token(self, palabra: str) -> Token:
         """
@@ -42,19 +51,19 @@ class Analizador:
                 num= c.get("num")
             )
         return token
-    
+
     def analizar_oracion(self, oracion: str) -> list[Token]:
         """
         Analiza cada palabra de la oración y devuelve sus tokens corregidos.
         """
         frase = oracion.split()
         tokens = []
-        
+
         for palabra in frase:
             token = self.extraer_token(palabra)
-            
+
             token = self._aplicar_correcciones_pos(token)
-            
+
             tokens.append(token)
-        
+
         return tokens
