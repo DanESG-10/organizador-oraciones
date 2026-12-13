@@ -49,7 +49,7 @@ Permite arrastrar las fichas sin pistas parciales; al verificar celebra si toda 
 ### Instalación y arranque desde un clon limpio
 
 ```bash
-git clone <url-del-repositorio>
+git clone https://github.com/DanESG-10/organizador-oraciones
 cd Organizador
 python -m venv venv
 source venv/bin/activate        # En Windows: venv\Scripts\activate
