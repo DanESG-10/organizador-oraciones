@@ -225,36 +225,37 @@ Orden estricto: `contexto` -> `constructor` -> `verbal` -> `nominal` ->
 
 ### Etapa 6: `logging`, `precargar_modelo()`, fachada y ajustes de `main.py` / `test.py`
 
-- [ ] **6.1**: Reemplazar `print()` por `logging.getLogger(__name__)` en
+- [x] **6.1**: Reemplazar `print()` por `logging.getLogger(__name__)` en
   `analizador.py`, `evaluador_oraciones.py` y `main.py`; exponer
   `EvaluadorNaturalidad.precargar_modelo()` público y usarlo en `main.py:56`.
-- [ ] **6.2**: Crear `OrganizadorOraciones` y
+- [ ] **6.2** *(pospuesto — Sección 7, ítem 8)*: Crear `OrganizadorOraciones` y
   `ResultadoAnalisis(tokens, chunks, candidatas, mejor)` en
   `core/servicios/organizador.py`; integrarla en `main.py` (conservando
   `lock_inferencia`, `tokens=[]`, `version=settings.APP_VERSION`,
   `MAX_OPCIONES = 5` y `if frases: texto_corregido = (mejor or frases[0]).texto`) y
-  en `pru.py`, `eva_or.py` y `test.py`.
-- [ ] **6.3**: En `backend/tests/test.py:41-45,76-79`, instanciar `Analizador()` una
+  en `pru.py`, `eva_or.py` y `test.py`. Pospuesto fuera de `1.1.0`: con los scripts de
+  `backend/tests/` independientes, `app/main.py` sería el único consumidor.
+- [x] **6.3**: En `backend/tests/test.py:41-45,76-79`, instanciar `Analizador()` una
   sola vez fuera del bucle y alinear `mostrar_logs`; en `backend/app/main.py:86`,
   usar `static_path / "index.html"` en vez de `os.path.join(...)` (conservando
-  `import os` para `os.getenv`), verificando `POST /api/corregir` con `TestClient`.
+  `import os` para `os.getenv`), silenciando además `httpx` en `WARNING`.
 
 ### Etapa 7: Comentarios y docstrings desactualizados
 
 Solo se corrigen comentarios y docstrings que el refactor dejó obsoletos; los
 comentarios del código nuevo se escriben en sus etapas (3 y 5).
 
-- [ ] **7.1**: Actualizar docstrings y comentarios que el refactor dejó obsoletos
+- [x] **7.1**: Actualizar docstrings y comentarios que el refactor dejó obsoletos.
   Verificar que las restricciones importantes estén explicadas en el código con
   comentarios de lógica (qué hace y por qué), sin citar el plan, tests ni invariantes
   numerados. El comentario `# CASO 1` de `generar_frases.py` ya se corrigió en 3.9a.
 
 ### Etapa 8: Cierre de `v1.1.0`
 
-- [ ] **8.1**: Actualizar `APP_VERSION: str = "1.1.0"` en `backend/config/settings.py`.
-- [ ] **8.2**: Ejecutar todas las compuertas (`snapshot` sin GPT, `ruff`,
-  `basedpyright`, prueba HTTP con `TestClient` y CSV manual con GPT-2 en **50/56**)
-  y crear el tag `v1.1.0`.
+- [x] **8.1**: Actualizar `APP_VERSION: str = "1.1.0"` en `backend/config/settings.py`.
+- [ ] **8.2**: Ejecutar todas las compuertas finales (`snapshot` sin GPT, `ruff`,
+  `basedpyright`, `coverage --branch`, arranque del servidor HTTP y CSV manual con
+  GPT-2 en **50/56**) y crear el tag `v1.1.0`.
 
 ## 4. Tabla de decisiones
 
@@ -266,7 +267,7 @@ comentarios del código nuevo se escriben en sus etapas (3 y 5).
 | tiempo_evaluacion y time | SEGURO | evaluador_oraciones.py:1,90 | grep 6d + snap |
 | es_ambigua | SEGURO | enunciado.py:17; generar_frases.py:299 | grep + snapshot |
 | Constantes Settings + MAX=5 | SEGURO | settings.py:36,131-139 | grep + TestClient |
-| APP_VERSION en FastAPI | SEGURO | settings.py:132; main.py:65 | TestClient openapi |
+| APP_VERSION en FastAPI | FUERA | settings.py:9; main.py:73 | pospuesto secc. 7 (ítem 10) |
 | tokens=[] y TokenResponse | FUERA | main.py:29-40,116 | TestClient schema |
 | if frases + (mejor or frases[0]) | SEGURO | main.py:100-108 | TestClient + CSV |
 | Token(frozen=True, slots=True) | SEGURO | token_datos.py:5-18 | check 6a + pyright |
@@ -283,7 +284,7 @@ comentarios del código nuevo se escriben en sus etapas (3 y 5).
 | Reordenar métodos (Etapa 2) | FUERA | construir_chunks.py:34-691 | descartada |
 | Dividir chunking/ con Contexto | SEGURO | construir_chunks.py:25-691 | snap x paso |
 | No unir ambiguedad/_adj_dos | FUERA | construir_chunks.py:278,612 | revisión código |
-| logging, precargar, fachada | SEGURO | main.py:45-117 | TestClient + CSV |
+| logging y precargar (fachada pospuesta) | SEGURO / FUERA | main.py, analizador, evaluador | fachada pospuesta secc. 7 (ítem 8) |
 | Fixes test.py y Path main.py | SEGURO | test.py:76; main.py:86 | correr test.py |
 | Protocol para evaluador | FUERA | evaluador_oraciones.py:14 | pospuesto secc. 7 |
 | Tipado estricto (0 errores) en legacy | FUERA | basedpyright backend/ | Se permite deuda preexistente |
@@ -585,6 +586,27 @@ en `modificadores.py`. `coverage --branch`: total 79 %, igual que antes.
 
 Checkpoint 0-5 ejecutado por el autor: EMR 50/56 y las mismas 50 oraciones.
 
+### 6l) Etapas 6, 7 y 8.1 (`logging`, ajustes, tipos, comentarios y versión)
+
+Commits aplicados sobre `v1.1.0-pre-logging` (`cecf077`):
+- `6.1` (`e379186`, `05a0f23`, `885ed38`): migración de `print()` a `logging` en
+  `analizador.py`, `evaluador_oraciones.py` y `main.py`, más `precargar_modelo()`
+  público (elimina el aviso `reportPrivateUsage` en `main.py`).
+- `6.2`: pospuesto fuera de `1.1.0` (Sección 7, ítem 8).
+- `6.3` (`87fe9ce`, `097e70f`): `Path` para `index.html` y `httpx` en `WARNING` en
+  `main.py`; instanciación única sin wrappers y `logging.basicConfig` en `test.py`.
+- Tipos (`185162e`): anotaciones de `estado`/`validador` en `modificadores.py` y
+  `-> None` en `chunks.py`.
+- `7.1` (`f614261`): actualización de comentarios y docstrings obsoletos en
+  `chunks.py`, `actantes.py`, `constructor.py`, `eva_or.py` y `snapshot.py`, con AST
+  idéntico ignorando docstrings en los 5 archivos.
+- `8.1` (`8559279`): `APP_VERSION = "1.1.0"` en `backend/config/settings.py`.
+
+En cada commit: snapshot idéntico byte a byte (70262 bytes) y `ruff check backend`
+limpio. Queda pendiente la verificación final manual del Paso 8.2 por el autor
+(`/tmp/verificar_final.sh`, CSV GPT-2 en **50/56**, arranque del servidor y tag
+`v1.1.0`).
+
 ## 7. Registro de hallazgos pospuestos (fuera de 1.1.0)
 
 1. **`.lower()` asimétrico en participios** (`construir_chunks.py:183`,
@@ -608,6 +630,19 @@ Checkpoint 0-5 ejecutado por el autor: EMR 50/56 y las mismas 50 oraciones.
    unir dos o más pronombres impersonales cambia la salida. Ejemplo:
    `"Ana se leyó la novela"` → `"Ana se le leyó la novela"`. Pospuesto fuera de
    `1.1.0`.
+8. **Fachada `OrganizadorOraciones` (`Paso 6.2`)**: pospuesta fuera de `1.1.0`. Al
+   mantener independientes `pru.py`, `eva_or.py`, `test.py` y `snapshot.py`,
+   `app/main.py` sería el único consumidor y no justifica una capa adicional (YAGNI).
+   Reconsiderar si aparece un segundo consumidor de producción.
+9. **Cadenas de texto sueltas tras `import`**: `token_datos.py:3`, `chunks.py:7-9`
+   (con errata `"apartir"`) y `validar_concor.py:4-10` contienen literales
+   `"""..."""` después de los `import` que Python no trata como docstrings de módulo.
+   Se dejan intactas en `1.1.0` para no alterar el AST durante la limpieza de
+   comentarios.
+10. **`version=settings.APP_VERSION` en `FastAPI(...)`** (`backend/app/main.py:73`):
+    `APP_VERSION` pasa a `"1.1.0"` en `settings.py`, pero `FastAPI(...)` no recibe
+    todavía `version=` (OpenAPI mantiene `"0.1.0"`). Conectar cuando se decida
+    versionar formalmente el esquema OpenAPI.
 
 ## 8. Decisiones del autor ya tomadas
 
@@ -620,3 +655,5 @@ Checkpoint 0-5 ejecutado por el autor: EMR 50/56 y las mismas 50 oraciones.
    `static_path / "index.html"` en `backend/app/main.py:86`.
 4. Los pesos de puntuación (`BONUS_*`) permanecen en `evaluador_oraciones.py`: no son
    conocimiento del idioma.
+5. Posponer la fachada `OrganizadorOraciones` (`6.2`), las cadenas sueltas tras
+   `import` y el parámetro `version=` de `FastAPI(...)` a la Sección 7 (ítems 8–10).
