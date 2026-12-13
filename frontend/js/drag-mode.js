@@ -106,8 +106,23 @@ function _crearFichaDrag(texto, idx) {
   const ficha = crearFicha(texto, idx, true); // utils.js – draggable: true
   ficha.dataset.id = `ficha-${contadorIds++}`;
 
-  ficha.addEventListener("dragstart", () => {
+  ficha.addEventListener("mousedown", () => {
+    window.getSelection()?.removeAllRanges();
+  });
+
+  ficha.addEventListener("dragstart", (e) => {
+    window.getSelection()?.removeAllRanges();
     itemArrastrado = ficha;
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", ficha.dataset.id);
+      const rect = ficha.getBoundingClientRect();
+      e.dataTransfer.setDragImage(
+        ficha,
+        Math.round(e.clientX - rect.left),
+        Math.round(e.clientY - rect.top),
+      );
+    }
     setTimeout(() => ficha.classList.add("arrastrando"), 0);
   });
 
