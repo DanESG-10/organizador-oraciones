@@ -226,7 +226,7 @@
 /* ── RESPONSIVE ──────────────────────────────────────
    En móvil el selector de modo baja debajo del header.
    ─────────────────────────────────────────────────── */
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .modo-selector {
     position: static;
     flex-direction: row;
