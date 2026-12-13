@@ -201,6 +201,7 @@ header h1 {
 
 /* ── ZONA PRINCIPAL — protagonista ── */
 .zona {
+  --escala: 1;
   width: 100%;
   max-width: 90vw;
   display: flex;
@@ -266,7 +267,7 @@ header h1 {
 .fichas {
   display: flex;
   flex-wrap: nowrap;
-  gap: 12px;
+  gap: calc(12px * var(--escala, 1));
   min-height: 72px;
   align-items: center;
   justify-content: center;
@@ -275,6 +276,11 @@ header h1 {
   width: 100%;
   /*overflow-x: auto;*/
   /*padding-bottom: 8px;*/
+}
+
+.zona.zona-wrap .fichas {
+  flex-wrap: wrap;
+  align-content: center;
 }
 
 .sep {
@@ -298,10 +304,10 @@ header h1 {
 
 /* ── BLOQUES DE PALABRAS ── */
 .ficha {
-  padding: 13px 26px;
-  border-radius: var(--radius-chip);
+  padding: calc(13px * var(--escala, 1)) calc(26px * var(--escala, 1));
+  border-radius: calc(var(--radius-chip) * var(--escala, 1));
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: clamp(22px, 3vw, 32px);
+  font-size: calc(clamp(22px, 3vw, 32px) * var(--escala, 1));
   /* grandes para proyección */
   font-weight: 800;
   color: #fff;
@@ -314,10 +320,10 @@ header h1 {
 }
 
 .ficha-ghost {
-  padding: 13px 26px;
-  border-radius: var(--radius-chip);
+  padding: calc(13px * var(--escala, 1)) calc(26px * var(--escala, 1));
+  border-radius: calc(var(--radius-chip) * var(--escala, 1));
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: clamp(22px, 3vw, 32px);
+  font-size: calc(clamp(22px, 3vw, 32px) * var(--escala, 1));
   font-weight: 800;
   opacity: 0;
   pointer-events: none;
@@ -399,57 +405,14 @@ header h1 {
   position: fixed;
   z-index: 9999;
   pointer-events: none;
-  padding: 13px 26px;
-  border-radius: var(--radius-chip);
+  padding: calc(13px * var(--escala, 1)) calc(26px * var(--escala, 1));
+  border-radius: calc(var(--radius-chip) * var(--escala, 1));
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: clamp(22px, 3vw, 32px);
+  font-size: calc(clamp(22px, 3vw, 32px) * var(--escala, 1));
   font-weight: 800;
   color: #fff;
   box-shadow: 0 4px 18px rgba(0, 0, 0, .18);
   will-change: transform, opacity;
-}
-
-/* ── ESCALA DE FICHAS SEGÚN LONGITUD DE ORACIÓN (data-tam en #zona) ── */
-.zona[data-tam="m"] .fichas {
-  gap: 8px;
-  overflow-x: auto;
-  padding: 4px 6px;
-}
-
-.zona[data-tam="m"] .ficha,
-.zona[data-tam="m"] .ficha-ghost,
-.ficha-voladora[data-tam="m"] {
-  font-size: clamp(16px, 1.75vw, 22px);
-  padding: 10px 16px;
-  border-radius: 12px;
-}
-
-.zona[data-tam="s"] .fichas {
-  gap: 6px;
-  overflow-x: auto;
-  padding: 4px 6px;
-}
-
-.zona[data-tam="s"] .ficha,
-.zona[data-tam="s"] .ficha-ghost,
-.ficha-voladora[data-tam="s"] {
-  font-size: clamp(14px, 1.35vw, 17px);
-  padding: 8px 12px;
-  border-radius: 10px;
-}
-
-.zona[data-tam="xs"] .fichas {
-  flex-wrap: wrap;
-  gap: 6px;
-  align-content: center;
-}
-
-.zona[data-tam="xs"] .ficha,
-.zona[data-tam="xs"] .ficha-ghost,
-.ficha-voladora[data-tam="xs"] {
-  font-size: clamp(13px, 1.2vw, 15px);
-  padding: 6px 10px;
-  border-radius: 9px;
 }
 
 /* ── BOTÓN REVELAR ── */

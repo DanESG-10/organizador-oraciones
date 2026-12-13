@@ -113,9 +113,9 @@
    Desaparece cuando el estudiante suelta una ficha encima.
    ─────────────────────────────────────────────────── */
 .ficha-hueco {
-  width: 130px;         /* ancho promedio — ni tan corto como un artículo ni tan largo */
-  height: 58px;         /* misma altura que las fichas */
-  border-radius: var(--radius-chip);
+  width: calc(130px * var(--escala, 1));         /* ancho promedio — ni tan corto como un artículo ni tan largo */
+  height: calc(58px * var(--escala, 1));         /* misma altura que las fichas */
+  border-radius: calc(var(--radius-chip) * var(--escala, 1));
   background: #3a3a3a;
   opacity: 0.35;
   border: 2px dashed #666;
@@ -128,24 +128,6 @@
   opacity: 0.7;
   border-color: var(--accent);
   background: #2a2a2a;
-}
-
-.zona[data-tam="m"] .ficha-hueco {
-  width: auto;
-  height: 48px;
-  border-radius: 12px;
-}
-
-.zona[data-tam="s"] .ficha-hueco {
-  width: auto;
-  height: 38px;
-  border-radius: 10px;
-}
-
-.zona[data-tam="xs"] .ficha-hueco {
-  width: auto;
-  height: 31px;
-  border-radius: 9px;
 }
 
 /* ── PANEL EN MODO DRAG ──────────────────────────────

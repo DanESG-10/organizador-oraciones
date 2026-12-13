@@ -103,7 +103,7 @@ function cambiarModo(modo) {
 function _resetearPaneles() {
   elFichasOrig.innerHTML = '<span class="ph">Aquí aparecerá tu oración...</span>';
   elFichasDest.innerHTML = '<span class="ph">Esperando resultado...</span>';
-  actualizarTamanoFichas(0);
+  resetearEscala();
   expandirInput(elInputWrap, elInput);
   elBtnEnviar.disabled = false;
   elBtnRevelar.classList.remove('visible');

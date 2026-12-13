@@ -81,13 +81,63 @@ function crearFicha(texto, idx, draggable = false) {
   return ficha;
 }
 
-function actualizarTamanoFichas(totalPalabras) {
-  let tam = 'base';
-  if (totalPalabras >= 12) tam = 'xs';
-  else if (totalPalabras >= 9) tam = 's';
-  else if (totalPalabras >= 6) tam = 'm';
-  elZona.dataset.tam = tam;
+// Escala mínima antes de activar wrap en varias filas (ajustable entre 0.55 y 0.8).
+const ESCALA_MIN = 0.7;
+
+function resetearEscala() {
+  elZona.style.setProperty('--escala', '1');
+  elZona.classList.remove('zona-wrap');
 }
+
+function ajustarEscala() {
+  // Restaurar a escala 1 y una sola fila para medir el ancho natural real
+  elZona.style.setProperty('--escala', '1');
+  elZona.classList.remove('zona-wrap');
+
+  const estilosPanel = getComputedStyle(elPanelSup);
+  const padH = parseFloat(estilosPanel.paddingLeft) + parseFloat(estilosPanel.paddingRight);
+  const disponible = elPanelSup.clientWidth - padH;
+  if (disponible <= 0) return;
+
+  const estilosFichas = getComputedStyle(elFichasOrig);
+  const gap = parseFloat(estilosFichas.columnGap || estilosFichas.gap) || 12;
+
+  const medirFila = (fichas) => {
+    if (fichas.length === 0) return 0;
+    let total = 0;
+    for (const f of fichas) {
+      // offsetWidth ignora transform: scale(.86) de anim-aparecer
+      total += f.offsetWidth;
+    }
+    return total + (fichas.length - 1) * gap;
+  };
+
+  const orig = [...elFichasOrig.querySelectorAll('.ficha')];
+  const dest = [...elFichasDest.querySelectorAll('.ficha')];
+  const esDrag = elPanelRes.classList.contains('panel-drag');
+
+  // En drag las palabras se reparten entre ambos paneles; en animación ambos tienen la oración completa.
+  const necesario = esDrag
+    ? medirFila([...orig, ...dest])
+    : Math.max(medirFila(orig), medirFila(dest));
+
+  if (necesario <= 0) return;
+
+  // Margen de 4px solo al reducir para absorber redondeos de tipografía en calc()
+  let escala = necesario <= disponible ? 1 : (disponible - 4) / necesario;
+  if (escala < ESCALA_MIN) {
+    escala = ESCALA_MIN;
+    elZona.classList.add('zona-wrap');
+  }
+
+  elZona.style.setProperty('--escala', escala === 1 ? '1' : escala.toFixed(4));
+}
+
+let resizeEscalaTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeEscalaTimer);
+  resizeEscalaTimer = setTimeout(ajustarEscala, 150);
+});
 
 
 // ── ANIMACIONES ──────────────────────────────────────────────────────────────
@@ -121,8 +171,9 @@ function volarFicha(palabra, color, rectO, rectD) {
   return new Promise(resolve => {
     const fichaVoladora = document.createElement('div');
     fichaVoladora.className = 'ficha-voladora';
-    if (elZona.dataset.tam) {
-      fichaVoladora.dataset.tam = elZona.dataset.tam;
+    const escalaActual = elZona.style.getPropertyValue('--escala');
+    if (escalaActual) {
+      fichaVoladora.style.setProperty('--escala', escalaActual);
     }
     fichaVoladora.textContent = palabra;
     fichaVoladora.style.background = color;

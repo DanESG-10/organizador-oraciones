@@ -42,7 +42,6 @@ async function mostrarYProcesar() {
 
     const palabrasOrig = texto.split(/\s+/);
     palabrasOrigActuales = palabrasOrig;
-    actualizarTamanoFichas(palabrasOrig.length);
 
     await mostrarOriginales(palabrasOrig, miEjecucion);
     if (miEjecucion !== ejecucion) return;
@@ -131,6 +130,8 @@ async function mostrarOriginales(palabras, miEjecucion) {
     const ficha = crearFicha(palabra, i, false);
     elFichasOrig.appendChild(ficha);
   });
+
+  ajustarEscala();
 
   await wait(palabras.length * 70 + 100);
   if (miEjecucion !== ejecucion) return;
