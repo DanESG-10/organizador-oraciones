@@ -24,7 +24,12 @@ def agregar_adjetivos(estado: EstadoOracion, validador: ValidarConcordancia,
         _adj_un_det(estado, validador, chunks, tokens)
 
 
-def _adj_dos_dets(estado, validador, chunks: Chunks, tokens: list[Token]) -> None:
+def _adj_dos_dets(
+    estado: EstadoOracion,
+    validador: ValidarConcordancia,
+    chunks: Chunks,
+    tokens: list[Token],
+) -> None:
     """
     Cuando hay 2 DETs, busca ADJs y valida concordancia contra fn1 y fn2.
     - Concuerda con ambas  → 4 combinaciones ambiguas
@@ -73,7 +78,12 @@ def _adj_dos_dets(estado, validador, chunks: Chunks, tokens: list[Token]) -> Non
 
         estado.indices_usados.add(i)
 
-def _adj_un_det(estado, validador, chunks: Chunks, tokens: list[Token]) -> None:
+def _adj_un_det(
+    estado: EstadoOracion,
+    validador: ValidarConcordancia,
+    chunks: Chunks,
+    tokens: list[Token],
+) -> None:
     """
     Cuando hay 1 DET, busca ADJs y decide dónde colocarlos:
     - Si hay más de 1 actante (NOUN + PROPN/PRON) → adj se adjunta al NOUN que concuerde

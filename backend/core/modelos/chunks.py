@@ -52,12 +52,12 @@ class Chunks:
     combinaciones_ambiguas: list[CombinacionAmbigua] = field(default_factory=list)
     
     def agregar_frase_nominal(self, texto: str, genero: str | None = None, 
-                              numero: str | None = None, es_propio: bool = False):
+                              numero: str | None = None, es_propio: bool = False) -> None:
         """Agrega un actante al chunk."""
         fn = Actante(texto=texto, genero=genero, numero=numero, es_propio=es_propio)
         self.fn.append(fn)
     
-    def agregar_verbo(self, verbo: str):
+    def agregar_verbo(self, verbo: str) -> None:
         """Agrega una palabra al sintagma verbal"""
         self.verbo_pre.append(verbo)
     
