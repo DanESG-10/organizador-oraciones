@@ -199,7 +199,6 @@ header h1 {
   display: flex;
   flex-direction: column;
   gap: 0;
-  flex: 1;
 }
 
 /* ── PANEL ── */
@@ -637,4 +636,15 @@ summary:focus-visible,
   outline: 1.5px solid rgba(124, 92, 214, 0.72);
   outline-offset: 2px;
   box-shadow: 0 0 0 3px rgba(124, 92, 214, 0.16);
+}
+
+/* Pantallas altas / pantalla completa: equilibra el espacio vertical sin afectar pantallas <= 768px */
+@media (min-height: 820px) {
+  body {
+    padding-top: clamp(44px, 7vh, 84px);
+  }
+
+  .panel {
+    padding: 32px 36px 38px;
+  }
 }
