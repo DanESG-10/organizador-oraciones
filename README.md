@@ -49,7 +49,7 @@ Lets the user drag word chips without partial hints; upon verification, it celeb
 ### Installation and Startup from a Clean Clone
 
 ```bash
-git clone <url-del-repositorio>
+git clone https://github.com/DanESG-10/organizador-oraciones
 cd Organizador
 python -m venv venv
 source venv/bin/activate        # On Windows: venv\Scripts\activate
