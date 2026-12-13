@@ -21,6 +21,49 @@ function cancelarVuelos() {
   });
 }
 
+// Flujo común de envío de oración para los 3 modos (Animación, Retroalimentación, Evaluación).
+// Encapsula validaciones, token de ejecución, cancelaciones, consulta a la API, error con Reintentar y limpieza.
+async function solicitarCorreccion({ preparar, setCargando, alExito, alError }) {
+  if (!puedeEnviar()) return;
+  const texto = elInput.value.trim();
+  if (!texto) return;
+
+  const miEjecucion = ++ejecucion;
+  cancelarVuelos();
+  if (typeof cancelarTimeoutsDrag === 'function') cancelarTimeoutsDrag();
+
+  enviando = true;
+  textoEnCurso = texto;
+  ultimoTextoEnviado = texto;
+  elBtnEnviar.disabled = true;
+
+  try {
+    ocultarError(elErrorMsg);
+    await preparar(texto, miEjecucion);
+    if (miEjecucion !== ejecucion) return;
+
+    if (setCargando) setCargando(true);
+    const data = await consultarAPI(texto); // api.js
+    if (miEjecucion !== ejecucion) return;
+
+    alExito(data);
+    marcarEnvio(); // ui-controller.js
+  } catch (error) {
+    if (miEjecucion !== ejecucion) return;
+    if (alError) alError(error);
+    mostrarError(elErrorMsg, obtenerMensajeError(error), true);
+    expandirInput(elInputWrap, elInput);
+  } finally {
+    if (miEjecucion === ejecucion) {
+      if (setCargando) setCargando(false);
+      ocultarEstado(elEstadoMsg);
+      enviando = false;
+      textoEnCurso = '';
+      elBtnEnviar.disabled = false;
+    }
+  }
+}
+
 // ── COLORES ──────────────────────────────────────────────────────────────────
 //
 // Paleta única de las fichas del tablero (sin rojo — evita fatiga visual).

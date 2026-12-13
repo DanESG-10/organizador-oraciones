@@ -38,55 +38,29 @@ function _setVerificarCargando(cargando) {
 // =========================
 
 async function cargarPalabrasDrag() {
-  if (!puedeEnviar()) return;
-  const texto = elInput.value.trim();
+  await solicitarCorreccion({
+    preparar: (texto) => {
+      oracionCorrecta = []; // resetea respuesta anterior
+      palabrasActuales = texto.split(/\s+/);
+      contadorIds = 0;
+      resetColores(); // utils.js
 
-  const miEjecucion = ++ejecucion;
-  cancelarVuelos();
-  cancelarTimeoutsDrag();
+      colapsarInput(elInputWrap); // utils.js
+      _limpiarPanel(elFichasDest, "");
+      _renderizarBanco(palabrasActuales);
+      ajustarEscala();
 
-  enviando = true;
-  textoEnCurso = texto;
-  ultimoTextoEnviado = texto;
-  elBtnEnviar.disabled = true;
-
-  try {
-    ocultarError(elErrorMsg);
-    oracionCorrecta = []; // resetea respuesta anterior
-
-    palabrasActuales = texto.split(/\s+/);
-    contadorIds = 0;
-    resetColores(); // utils.js
-
-    colapsarInput(elInputWrap); // utils.js
-    _limpiarPanel(elFichasDest, "");
-    _renderizarBanco(palabrasActuales);
-    ajustarEscala();
-
-    // Llama a la API una sola vez al cargar – guarda la respuesta en estado.
-    // verificarRespuesta() usará oracionCorrecta sin volver a llamar al backend.
-    elBtnVerificar.disabled = true;
-    _setVerificarCargando(true);
-
-    const data = await consultarAPI(texto); // api.js
-    if (miEjecucion !== ejecucion) return;
-    oracionCorrecta = data.texto_corregido.trim().split(/\s+/);
-    // Recalcula btnVerificar por si el usuario ya bajó todas las fichas mientras cargaba la API
-    _actualizarVerificar();
-    marcarEnvio(); // ui-controller.js
-  } catch (error) {
-    if (miEjecucion !== ejecucion) return;
-    mostrarError(elErrorMsg, obtenerMensajeError(error), true);
-    expandirInput(elInputWrap, elInput);
-  } finally {
-    if (miEjecucion === ejecucion) {
-      _setVerificarCargando(false);
-      ocultarEstado(elEstadoMsg);
-      enviando = false;
-      textoEnCurso = "";
-      elBtnEnviar.disabled = false;
-    }
-  }
+      // Llama a la API una sola vez al cargar – guarda la respuesta en estado.
+      // verificarRespuesta() usará oracionCorrecta sin volver a llamar al backend.
+      elBtnVerificar.disabled = true;
+    },
+    setCargando: _setVerificarCargando,
+    alExito: (data) => {
+      oracionCorrecta = data.texto_corregido.trim().split(/\s+/);
+      // Recalcula btnVerificar por si el usuario ya bajó todas las fichas mientras cargaba la API
+      _actualizarVerificar();
+    },
+  });
 }
 
 // =========================

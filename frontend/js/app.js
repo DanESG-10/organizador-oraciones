@@ -27,62 +27,34 @@ function _setRevelarCargando(cargando) {
 // ── FLUJO PRINCIPAL ───────────────────────────────────
 
 async function mostrarYProcesar() {
-  if (!puedeEnviar()) return;
-  const texto = elInput.value.trim();
+  await solicitarCorreccion({
+    preparar: async (texto, miEjecucion) => {
+      elOpcionesWrap.open = false;
+      elOpcionesWrap.style.display = "none";
+      _setRevelarCargando(false);
+      elBtnRevelar.classList.remove("visible");
+      elPanelRes.classList.remove("listo");
+      elFichasDest.innerHTML = '<span class="ph">Esperando resultado...</span>';
+      estadoPendiente = null;
 
-  const miEjecucion = ++ejecucion;
-  cancelarVuelos();
+      colapsarInput(elInputWrap);
 
-  enviando = true;
-  textoEnCurso = texto;
-  ultimoTextoEnviado = texto;
-  elBtnEnviar.disabled = true;
-
-  try {
-    ocultarError(elErrorMsg);
-    elOpcionesWrap.open = false;
-    elOpcionesWrap.style.display = "none";
-    _setRevelarCargando(false);
-    elBtnRevelar.classList.remove("visible");
-    elPanelRes.classList.remove("listo");
-    elFichasDest.innerHTML = '<span class="ph">Esperando resultado...</span>';
-    estadoPendiente = null;
-
-    colapsarInput(elInputWrap);
-
-    const palabrasOrig = texto.split(/\s+/);
-    palabrasOrigActuales = palabrasOrig;
-
-    await mostrarOriginales(palabrasOrig, miEjecucion);
-    if (miEjecucion !== ejecucion) return;
-    _setRevelarCargando(true);
-
-    const data = await consultarAPI(texto); // api.js
-    if (miEjecucion !== ejecucion) return;
-
-    estadoPendiente = data;
-    _setRevelarCargando(false);
-    elBtnRevelar.classList.add("visible");
-    elPanelRes.classList.add("listo");
-    marcarEnvio(); // ui-controller.js
-  } catch (error) {
-    if (miEjecucion !== ejecucion) return;
-    _setRevelarCargando(false);
-    elBtnRevelar.classList.remove("visible");
-    mostrarError(elErrorMsg, obtenerMensajeError(error), true);
-    expandirInput(elInputWrap, elInput);
-  } finally {
-    if (miEjecucion === ejecucion) {
-      if (elBtnRevelar.classList.contains("cargando")) {
-        _setRevelarCargando(false);
-        elBtnRevelar.classList.remove("visible");
-      }
-      ocultarEstado(elEstadoMsg);
-      enviando = false;
-      textoEnCurso = "";
-      elBtnEnviar.disabled = false;
-    }
-  }
+      const palabrasOrig = texto.split(/\s+/);
+      palabrasOrigActuales = palabrasOrig;
+      await mostrarOriginales(palabrasOrig, miEjecucion);
+    },
+    setCargando: _setRevelarCargando,
+    alExito: (data) => {
+      estadoPendiente = data;
+      _setRevelarCargando(false);
+      elBtnRevelar.classList.add("visible");
+      elPanelRes.classList.add("listo");
+    },
+    alError: () => {
+      _setRevelarCargando(false);
+      elBtnRevelar.classList.remove("visible");
+    },
+  });
 }
 
 function _setOpcionesDeshabilitadas(deshabilitar) {
