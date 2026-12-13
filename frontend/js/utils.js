@@ -174,6 +174,13 @@ function ocultarError(elErrorMsg) {
   elErrorMsg.style.display = 'none';
 }
 
+function obtenerMensajeError(error) {
+  if (!error || error instanceof TypeError || !error.message) {
+    return 'No se pudo conectar con el servidor.';
+  }
+  return error.message;
+}
+
 function colapsarInput(elInputWrap) {
   elInputWrap.classList.add('colapsado');
 }

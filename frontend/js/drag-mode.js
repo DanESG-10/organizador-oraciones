@@ -27,44 +27,42 @@ async function cargarPalabrasDrag() {
   enviando = true;
   elBtnEnviar.disabled = true;
 
-  ocultarError(elErrorMsg);
-  oracionCorrecta = []; // resetea respuesta anterior
-
-  palabrasActuales = texto.split(/\s+/);
-  contadorIds = 0;
-  resetColores(); // utils.js
-
-  _renderizarBanco(palabrasActuales);
-  _limpiarPanel(
-    elFichasDest,
-    "Arrastra aquí las palabras para formar la oración.",
-  );
-
-  colapsarInput(elInputWrap); // utils.js
-
-  // Llama a la API una sola vez al cargar – guarda la respuesta en estado.
-  // verificarRespuesta() usará oracionCorrecta sin volver a llamar al backend.
-  elBtnVerificar.disabled = true;
-  mostrarEstado(elEstadoMsg, elEstadoTexto, "Preparando...");
   try {
+    ocultarError(elErrorMsg);
+    oracionCorrecta = []; // resetea respuesta anterior
+
+    palabrasActuales = texto.split(/\s+/);
+    contadorIds = 0;
+    resetColores(); // utils.js
+
+    _renderizarBanco(palabrasActuales);
+    _limpiarPanel(
+      elFichasDest,
+      "Arrastra aquí las palabras para formar la oración.",
+    );
+
+    colapsarInput(elInputWrap); // utils.js
+
+    // Llama a la API una sola vez al cargar – guarda la respuesta en estado.
+    // verificarRespuesta() usará oracionCorrecta sin volver a llamar al backend.
+    elBtnVerificar.disabled = true;
+    mostrarEstado(elEstadoMsg, elEstadoTexto, "Preparando...");
+
     const data = await consultarAPI(texto); // utils.js
     if (miEjecucion !== ejecucion) return;
     oracionCorrecta = data.texto_corregido.trim().split(/\s+/);
-    ocultarEstado(elEstadoMsg);
-    enviando = false;
-    elBtnEnviar.disabled = false;
     // No activamos btnVerificar aquí – lo hace _actualizarVerificar() al mover fichas
     marcarEnvio(); // ui-controller.js
   } catch (error) {
     if (miEjecucion !== ejecucion) return;
-    ocultarEstado(elEstadoMsg);
-    mostrarError(
-      elErrorMsg,
-      "No se pudo conectar con el servidor.",
-    );
-    enviando = false;
-    elBtnEnviar.disabled = false;
+    mostrarError(elErrorMsg, obtenerMensajeError(error));
     expandirInput(elInputWrap, elInput);
+  } finally {
+    if (miEjecucion === ejecucion) {
+      ocultarEstado(elEstadoMsg);
+      enviando = false;
+      elBtnEnviar.disabled = false;
+    }
   }
 }
 

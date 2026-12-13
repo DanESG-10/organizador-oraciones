@@ -29,43 +29,41 @@ async function mostrarYProcesar() {
 
   enviando = true;
   elBtnEnviar.disabled = true;
-  ocultarError(elErrorMsg);
-  elOpcionesWrap.style.display = "none";
-  elBtnRevelar.classList.remove("visible");
-  elPanelRes.classList.remove("listo");
-  elFichasDest.innerHTML = '<span class="ph">Esperando resultado...</span>';
-  estadoPendiente = null;
-
-  colapsarInput(elInputWrap);
-
-  const palabrasOrig = texto.split(/\s+/);
-  palabrasOrigActuales = palabrasOrig;
-
-  await mostrarOriginales(palabrasOrig, miEjecucion);
-  if (miEjecucion !== ejecucion) return;
-  mostrarEstado(elEstadoMsg, elEstadoTexto, "Analizando la oración...");
 
   try {
+    ocultarError(elErrorMsg);
+    elOpcionesWrap.style.display = "none";
+    elBtnRevelar.classList.remove("visible");
+    elPanelRes.classList.remove("listo");
+    elFichasDest.innerHTML = '<span class="ph">Esperando resultado...</span>';
+    estadoPendiente = null;
+
+    colapsarInput(elInputWrap);
+
+    const palabrasOrig = texto.split(/\s+/);
+    palabrasOrigActuales = palabrasOrig;
+
+    await mostrarOriginales(palabrasOrig, miEjecucion);
+    if (miEjecucion !== ejecucion) return;
+    mostrarEstado(elEstadoMsg, elEstadoTexto, "Analizando la oración...");
+
     const data = await consultarAPI(texto); // utils.js
     if (miEjecucion !== ejecucion) return;
 
     estadoPendiente = data;
-    ocultarEstado(elEstadoMsg);
     elBtnRevelar.classList.add("visible");
     elPanelRes.classList.add("listo");
-    enviando = false;
-    elBtnEnviar.disabled = false;
     marcarEnvio(); // ui-controller.js
   } catch (error) {
     if (miEjecucion !== ejecucion) return;
-    ocultarEstado(elEstadoMsg);
-    mostrarError(
-      elErrorMsg,
-      "No se pudo conectar con el servidor.",
-    );
-    enviando = false;
-    elBtnEnviar.disabled = false;
+    mostrarError(elErrorMsg, obtenerMensajeError(error));
     expandirInput(elInputWrap, elInput);
+  } finally {
+    if (miEjecucion === ejecucion) {
+      ocultarEstado(elEstadoMsg);
+      enviando = false;
+      elBtnEnviar.disabled = false;
+    }
   }
 }
 
