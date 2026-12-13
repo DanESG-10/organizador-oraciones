@@ -4,13 +4,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from core.servicios.analizador import Analizador
-from core.servicios.chunking import ConstructorDeChunks
-from core.servicios.evaluador_oraciones import EvaluadorNaturalidad
-from core.servicios.generar_frases import GeneradorOraciones
+from core.servicios.orquestador import OrquestadorOraciones
 
 # Sin esta configuración los mensajes de puntaje del evaluador no se ven.
-logging.basicConfig(level=logging.INFO)
+logging.basicConfig(level=logging.INFO, format="%(message)s")
 
 
 def pruebas_rapidas():
@@ -42,16 +39,15 @@ def pruebas_rapidas():
     print("PRUEBAS RÁPIDAS CON GPT-2")
     print("=" * 60)
 
-    # Instancias compartidas para no recargar spaCy ni GPT-2 en cada iteración.
-    analizador = Analizador()
-    constructor = ConstructorDeChunks()
-    generador = GeneradorOraciones()
-    evaluador = EvaluadorNaturalidad(mostrar_logs=True)  # Muestra los puntajes de cada candidata
+    # Instancia compartida para no recargar spaCy ni GPT-2 en cada iteración.
+    orquestador = OrquestadorOraciones(mostrar_logs_evaluador=True)  # Muestra los puntajes de cada candidata
 
     for texto in casos:
-        tokens = analizador.analizar_oracion(texto)
-        chunks = constructor.generar_chunks(tokens)
-        opciones = generador.generar_frases(chunks)
+        resultado = orquestador.procesar(texto)
+        tokens = resultado.tokens
+        chunks = resultado.chunks
+        opciones = resultado.candidatas
+        mejor = resultado.mejor
         print(f"  fn: {[(fn.texto, fn.genero, fn.numero) for fn in chunks.fn]}")
         print(f"  adj: {chunks.adj}")
         print(f"  verbo_pre: {chunks.verbo_pre}")
@@ -60,9 +56,6 @@ def pruebas_rapidas():
         print(f"  imper: {chunks.pron_imp}")
         print(f"ambiguedades: {chunks.combinaciones_ambiguas}")
         print(tokens)
-
-        # Usar evaluador (él maneja si carga GPT-2 o no)
-        mejor = evaluador.elegir_mejor_frase(opciones, chunks)
 
         print(f"\n'{texto}'")
         if mejor:

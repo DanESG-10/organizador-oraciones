@@ -4,32 +4,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from core.servicios.analizador import Analizador
-from core.servicios.chunking import ConstructorDeChunks
-from core.servicios.evaluador_oraciones import EvaluadorNaturalidad
-from core.servicios.generar_frases import GeneradorOraciones
+from core.servicios.orquestador import OrquestadorOraciones
 
 from tests.corpus import CORPUS
-
-# ============================================================
-# FUNCIONES WRAPPER
-# ============================================================
-
-
-# Recibe el analizador ya creado para no recargar spaCy (es_core_news_lg) en cada oración.
-def analizar_oracion(analizador, texto):
-    return analizador.analizar_oracion(texto)
-
-
-def generar_chunks(tokens):
-    constructor = ConstructorDeChunks()
-    return constructor.generar_chunks(tokens)
-
-
-def generar_frases(chunks):
-    generador = GeneradorOraciones()
-    return generador.generar_frases(chunks)
-
 
 # ============================================================
 # CLASIFICADOR DE ERROR
@@ -78,9 +55,8 @@ def evaluar_corpus():
     Corre las 56 oraciones del corpus, registra evidencia por capas
     y exporta los resultados a test_DeepESP_puntajegpt.csv
     """
-    # Se carga spaCy una sola vez en memoria (evita agotar la RAM en las 56 iteraciones).
-    analizador = Analizador()
-    evaluador = EvaluadorNaturalidad(mostrar_logs=False)
+    # Se instancia una sola vez para no recargar spaCy ni GPT-2 en las 56 iteraciones.
+    orquestador = OrquestadorOraciones(mostrar_logs_evaluador=False)
     resultados = []
 
     print("\n" + "=" * 60)
@@ -88,19 +64,21 @@ def evaluar_corpus():
     print("=" * 60)
 
     for i, (estructura, gold, entrada) in enumerate(CORPUS, 1):
+        resultado = orquestador.procesar(entrada)
+
         # --- Capa 1: etiquetado ---
-        tokens = analizar_oracion(analizador, entrada)
+        tokens = resultado.tokens
         pos_tags = [(t.texto, t.pos) for t in tokens]
 
         # --- Capa 2: construcción de chunks ---
-        chunks = generar_chunks(tokens)
+        chunks = resultado.chunks
         verbo = chunks.verbo_pre
         fn = [(fn.texto, fn.genero, fn.numero) for fn in chunks.fn]
         adj = chunks.adj
 
         # --- Capa 3: generación y selección ---
-        candidatas = generar_frases(chunks)
-        mejor = evaluador.elegir_mejor_frase(candidatas, chunks)
+        candidatas = resultado.candidatas
+        mejor = resultado.mejor
 
         salida = mejor.texto if mejor else "SIN SALIDA"
         n_candidatas = len(candidatas)

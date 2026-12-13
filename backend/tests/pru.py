@@ -5,33 +5,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from core.lexico import CORRECCIONES_POS
-from core.servicios.analizador import Analizador
-from core.servicios.chunking import ConstructorDeChunks
-from core.servicios.evaluador_oraciones import EvaluadorNaturalidad
-from core.servicios.generar_frases import GeneradorOraciones
+from core.servicios.orquestador import OrquestadorOraciones
 
 from tests.corpus import CORPUS
 
 
-# Recibe el analizador ya creado para no recargar spaCy (es_core_news_lg) en cada oración.
-def analizar_oracion(analizador, texto):
-    return analizador.analizar_oracion(texto)
-
-
-def generar_chunks(tokens):
-    constructor = ConstructorDeChunks()
-    return constructor.generar_chunks(tokens)
-
-
-def generar_frases(chunks):
-    generador = GeneradorOraciones()
-    return generador.generar_frases(chunks)
-
-
 def evaluar_corpus():
-    # Se carga spaCy una sola vez en memoria (evita agotar la RAM en las 56 iteraciones).
-    analizador = Analizador()
-    evaluador = EvaluadorNaturalidad(mostrar_logs=False)
+    # Se instancia una sola vez para no recargar spaCy ni GPT-2 en las 56 iteraciones.
+    orquestador = OrquestadorOraciones(mostrar_logs_evaluador=False)
     resultados_finales = []
     correctas_global = 0
 
@@ -41,10 +22,9 @@ def evaluar_corpus():
 
     for i, (estructura, gold, entrada) in enumerate(CORPUS, 1):
         # Proceso del sistema
-        tokens = analizar_oracion(analizador, entrada)
-        chunks = generar_chunks(tokens)
-        candidatas = generar_frases(chunks)
-        mejor = evaluador.elegir_mejor_frase(candidatas, chunks)
+        resultado = orquestador.procesar(entrada)
+        candidatas = resultado.candidatas
+        mejor = resultado.mejor
 
         salida = mejor.texto if mejor else "SIN SALIDA"
         es_correcto = salida.strip().lower() == gold.strip().lower()

@@ -17,13 +17,10 @@ sys.path.insert(0, str(root_path))
 
 from config.settings import settings
 
-# Servicios que procesan la oración y generan sus alternativas.
-from core.servicios.analizador import Analizador
-from core.servicios.chunking import ConstructorDeChunks
-from core.servicios.evaluador_oraciones import EvaluadorNaturalidad
-from core.servicios.generar_frases import GeneradorOraciones
+# Orquestador que coordina las cuatro capas del procesamiento de oraciones.
+from core.servicios.orquestador import OrquestadorOraciones
 
-logging.basicConfig(level=logging.INFO)
+logging.basicConfig(level=logging.INFO, format="%(message)s")
 # Evita que httpx llene la consola registrando cada petición a HuggingFace.
 logging.getLogger("httpx").setLevel(logging.WARNING)
 logger = logging.getLogger(__name__)
@@ -54,15 +51,12 @@ async def lifespan(app: FastAPI):
     # El lock serializa la inferencia; la variable permite desactivarlo explícitamente.
     usar_lock = os.getenv("USAR_LOCK_INFERENCIA", "1") != "0"
     app.state.lock_inferencia = threading.Lock() if usar_lock else nullcontext()
-    app.state.analizador = Analizador()
-    app.state.constructor_chunks = ConstructorDeChunks()
-    app.state.generador = GeneradorOraciones()
-    evaluador = EvaluadorNaturalidad(mostrar_logs=True)
+    orquestador = OrquestadorOraciones(mostrar_logs_evaluador=True)
 
     # Precarga GPT-2 para que la primera petición no espere a cargar el modelo.
     logger.info("🔄 Forzando carga de GPT-2 en memoria...")
-    evaluador.precargar_modelo()
-    app.state.evaluador = evaluador
+    orquestador.precargar_modelo()
+    app.state.orquestador = orquestador
     logger.info("✅ GPT-2 cargado y listo en memoria")
 
     logger.info("✅ Todo listo. Servidor esperando peticiones.")
@@ -98,20 +92,14 @@ async def read_index():
 @app.post("/api/corregir", response_model=CorreccionResponse)
 def corregir(request: CorreccionRequest, http_request: Request):
     state = http_request.app.state
+    orquestador: OrquestadorOraciones = state.orquestador
     with state.lock_inferencia:
-        tokens_obj = state.analizador.analizar_oracion(request.texto)
+        resultado = orquestador.procesar(request.texto)
 
-        chunks = state.constructor_chunks.generar_chunks(tokens_obj)
-        frases = state.generador.generar_frases(chunks)
-
-        texto_corregido = request.texto
-        if len(frases) > 0:
-            if len(frases) > 1:
-                # El modelo se precarga al iniciar y aquí compara varias candidatas.
-                mejor = state.evaluador.elegir_mejor_frase(frases, chunks)
-                texto_corregido = mejor.texto if mejor else frases[0].texto
-            else:
-                texto_corregido = frases[0].texto
+    frases = resultado.candidatas
+    texto_corregido = (
+        (resultado.mejor or frases[0]).texto if frases else request.texto
+    )
 
     return CorreccionResponse(
         texto_original=request.texto,
